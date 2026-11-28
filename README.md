@@ -1,6 +1,6 @@
 # Jogametrics — мультиспортивная аналитика
 
-**Сайт:** https://jogametrics.vercel.app
+**Сайт:** https://jogametrics.vercel.app · **Репозиторий:** https://github.com/yandioamnde/jogametrics
 
 **Презентация:** [docs/presentation/Jogametrics-presentation.pdf](docs/presentation/Jogametrics-presentation.pdf) (исходник — [docs/presentation/index.html](docs/presentation/index.html))
 
@@ -31,7 +31,7 @@ Jogametrics — открытый веб-сайт спортивной анали
 
 ### Локальный запуск
 ```bash
-git clone https://github.com/<аккаунт>/jogametrics.git
+git clone https://github.com/yandioamnde/jogametrics.git
 cd jogametrics
 node build.mjs        # собирает public/index.html и vercel.json
 node server.mjs       # http://localhost:8080

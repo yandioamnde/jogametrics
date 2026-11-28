@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 96" width="800" height="192" role="img" aria-label="Jogametrics sport icons">
+  <rect width="400" height="96" rx="14" fill="#111417"/>
+  <g fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- football -->
+    <g transform="translate(22 18) scale(1.6)" stroke="#51cf66"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 3v4.6M20.6 9.3l-5.1.8M17.4 19.1l-3.2-4.9M6.6 19.1l3.2-4.9M3.4 9.3l5.1.8"/></g>
+    <!-- basketball -->
+    <g transform="translate(100 18) scale(1.6)" stroke="#ff8a3d"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/><path d="M5.7 5.6c2.7 3.3 2.7 9.5 0 12.8M18.3 5.6c-2.7 3.3-2.7 9.5 0 12.8"/></g>
+    <!-- ice hockey -->
+    <g transform="translate(178 18) scale(1.6)" stroke="#4dabf7"><path d="M15.5 3l-5.2 14.3a2.6 2.6 0 0 1-2.4 1.7H3.5v-2.6h3.6"/><ellipse cx="17.3" cy="17.6" rx="3.7" ry="1.5"/><path d="M13.6 17.6v1.3c0 .8 1.7 1.5 3.7 1.5s3.7-.7 3.7-1.5v-1.3"/></g>
+    <!-- tennis -->
+    <g transform="translate(256 18) scale(1.6)" stroke="#da77f2"><circle cx="12" cy="12" r="9"/><path d="M5.2 6.1c3.3 2.9 3.3 8.9 0 11.8M18.8 6.1c-3.3 2.9-3.3 8.9 0 11.8"/></g>
+    <!-- volleyball -->
+    <g transform="translate(334 18) scale(1.6)" stroke="#ffd43b"><circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5"/><path d="M12 3c3.6 2.2 5.1 6.4 3.9 10.2M19.8 16.5c-3.7 1.5-8.2.9-10.7-2.3M4.2 16.5C3.6 12.6 5.9 8.4 9.4 6.4"/></g>
+  </g>
+</svg>

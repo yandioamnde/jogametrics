@@ -1,0 +1,15 @@
+{
+  "name": "jogametrics",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogametrics multi-sport analytics with a protected live-data gateway",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "dev": "node build.mjs && node server.mjs",
+    "check-sources": "node scripts/check-sources.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  }
+}

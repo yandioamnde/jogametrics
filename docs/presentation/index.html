@@ -1,0 +1,202 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Jogametrics — презентация</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Armata&family=Exo+2:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root{--bg:#111417;--surface:#181C21;--surface-2:#1E2329;--line:#262C34;--ink:#F1F3F5;--ink-2:#9CA4B0;--ink-3:#6B7482;--accent:#E5C158;--pos:#22C55E;--neg:#E5484D;
+    --soccer:#51CF66;--basketball:#FF8A3D;--hockey:#4DABF7;--tennis:#DA77F2;--volleyball:#FFD43B}
+  @page{size:1280px 720px;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0b0d10;color:var(--ink);font-family:Armata,"Exo 2",system-ui,sans-serif}
+  .slide{width:1280px;height:720px;margin:24px auto;background:var(--bg);position:relative;overflow:hidden;padding:64px 72px;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+  @media print{.slide{margin:0}body{background:var(--bg)}}
+  .slide::after{content:attr(data-n);position:absolute;right:40px;bottom:28px;font:12px "JetBrains Mono",monospace;color:var(--ink-3)}
+  .kick{font:600 13px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:76px;line-height:1;margin:0 0 18px;letter-spacing:-.02em}
+  h2{font-size:44px;line-height:1.1;margin:0 0 26px;letter-spacing:-.01em}
+  p,li{font-size:22px;line-height:1.5;color:var(--ink-2)}
+  ul{margin:0;padding-left:26px} li{margin:6px 0} b{color:var(--ink)}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:36px;flex:1;min-height:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .card h3{margin:0 0 8px;font-size:22px}
+  .card p{font-size:17px;margin:0}
+  .shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);min-height:0}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+  .big{font:600 64px/1 "JetBrains Mono",monospace;color:var(--accent)}
+  .stat .l{font-size:16px;color:var(--ink-2);margin-top:8px}
+  .sp{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:20px;margin:0 10px 10px 0}
+  .sp i{width:12px;height:12px;border-radius:50%}
+  table{width:100%;border-collapse:collapse;font-size:18px}
+  td,th{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink-2)}
+  th{font:600 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+  td b{color:var(--ink)}
+  .tag{display:inline-block;font:600 12px "JetBrains Mono",monospace;padding:3px 8px;border-radius:6px;background:rgba(229,193,88,.14);color:var(--accent);margin-right:6px}
+  .logo{display:flex;align-items:center;gap:18px;margin-bottom:40px}
+  .logo svg{width:64px;height:64px}
+  .logo span{font-size:34px}
+  .flow{display:flex;align-items:center;gap:14px;margin:10px 0 22px}
+  .flow .card{flex:1;text-align:center;padding:18px}
+  .flow .arrow{color:var(--accent);font-size:30px}
+  .title-bg{position:absolute;inset:0;background:radial-gradient(circle at 78% 30%,rgba(229,193,88,.16),transparent 45%),radial-gradient(circle at 15% 85%,rgba(77,171,247,.10),transparent 40%)}
+</style>
+</head>
+<body>
+
+<section class="slide" data-n="01">
+  <div class="title-bg"></div>
+  <div class="logo"><svg viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="6" fill="none" stroke="#E5C158" stroke-width="2.1"/><path d="M7 16.5l3.5-4 3 2.5 5-6" fill="none" stroke="#F1F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.5" cy="9" r="2" fill="#E5C158"/></svg><span>Jogametrics</span></div>
+  <div class="kick">Хакатон · ноябрь 2026</div>
+  <h1>Пять видов спорта.<br>Настоящие данные.<br>Один сайт.</h1>
+  <p style="max-width:760px">Открытая мультиспортивная аналитика: live-матчи, составы, статистика игроков, тренеры и новости — с защитой и честными пометками источников.</p>
+  <p class="mono" style="margin-top:auto;font-size:18px;color:var(--accent)">jogametrics.vercel.app</p>
+</section>
+
+<section class="slide" data-n="02">
+  <div class="kick">Проблема</div>
+  <h2>Болельщик и аналитик собирают картину по кусочкам</h2>
+  <div class="grid3" style="margin-top:10px">
+    <div class="card"><h3>Разрозненность</h3><p>Счёт — в одном приложении, составы — в другом, статистика и тренеры — в третьем. Для разных видов спорта это ещё и разные сервисы.</p></div>
+    <div class="card"><h3>Устаревание</h3><p>Многие проекты показывают данные прошлого сезона или «демо» без пометок. Пользователь не понимает, чему верить.</p></div>
+    <div class="card"><h3>Риск</h3><p>Открытые сайты с данными уязвимы: XSS, открытые прокси, перегрузка источников, встраивание сайта в чужие страницы.</p></div>
+  </div>
+  <p style="margin-top:34px"><b>Цель:</b> один открытый и защищённый сайт, где по каждому виду спорта видны актуальные данные 2026-27 и понятно, откуда взята каждая цифра.</p>
+</section>
+
+<section class="slide" data-n="03">
+  <div class="kick">Решение</div>
+  <h2>Что умеет Jogametrics</h2>
+  <div>
+    <span class="sp"><i style="background:var(--soccer)"></i>Футбол · 19 турниров</span>
+    <span class="sp"><i style="background:var(--basketball)"></i>Баскетбол · 4</span>
+    <span class="sp"><i style="background:var(--hockey)"></i>Хоккей · 3</span>
+    <span class="sp"><i style="background:var(--tennis)"></i>Теннис · 2</span>
+    <span class="sp"><i style="background:var(--volleyball)"></i>Волейбол · 3</span>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <ul>
+      <li><b>Live-матчи,</b> таблицы, рейтинги ATP/WTA</li>
+      <li><b>Реальные составы</b> на поле по фактической схеме</li>
+      <li><b>Статистика 2026-27,</b> одинаковая во всех разделах</li>
+      <li><b>Действующие тренеры</b> (Wikidata) и рынок тренеров</li>
+    </ul>
+    <ul>
+      <li><b>Новости и трансферы</b> по выбранному виду спорта</li>
+      <li><b>Проверенные фото</b> игроков (имя + вид спорта + клуб)</li>
+      <li><b>Сообщество:</b> оценки, прогнозы, форум (Demo)</li>
+      <li><b>Мобильная версия,</b> тёмная и светлая темы</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="04">
+  <div class="kick">Продукт</div>
+  <h2 style="margin-bottom:18px">Дашборд и Live Data Hub</h2>
+  <div class="grid2">
+    <div class="shot"><img src="../design/screenshots/02-dashboard.png" alt="Дашборд"></div>
+    <div class="shot"><img src="../design/screenshots/03-live-data-hub.png" alt="Live Data Hub"></div>
+  </div>
+</section>
+
+<section class="slide" data-n="05">
+  <div class="kick">Продукт</div>
+  <h2 style="margin-bottom:18px">Матч: реальные составы и статистика</h2>
+  <div class="grid2" style="grid-template-columns:1.5fr 1fr">
+    <div class="shot"><img src="../design/screenshots/04-match-lineups.png" alt="Составы"></div>
+    <ul style="align-self:center">
+      <li>Официальный состав ESPN: номера, позиции, замены, карточки, голы</li>
+      <li>Линии строятся по схеме матча (3-4-2-1, 4-2-3-1…)</li>
+      <li>Фото привязано к игроку; если проверенного фото нет — инициалы</li>
+      <li>Для будущих матчей — прогноз по последнему реальному составу</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="06">
+  <div class="kick">Данные</div>
+  <h2>Источники и честные пометки</h2>
+  <table>
+    <tr><th>Источник</th><th>Что даёт</th></tr>
+    <tr><td><b>ESPN public API</b></td><td>Матчи, таблицы, составы, статистика 2026-27, рейтинги, новости, переходы НБА/НХЛ</td></tr>
+    <tr><td><b>Wikidata</b></td><td>Действующие главные тренеры 180 клубов (на ноябрь 2026)</td></tr>
+    <tr><td><b>TheSportsDB · Wikipedia</b></td><td>Волейбол, SHL, проверенные фото игроков</td></tr>
+    <tr><td><b>Transfermarkt · fixturedownload</b></td><td>Встроенные 500 игроков, трансферы, история матчей</td></tr>
+  </table>
+  <p style="margin-top:22px"><span class="tag">ESPN · live</span><span class="tag">Data</span><span class="tag">Derived</span><span class="tag">Demo</span> — каждый блок показывает, откуда данные. Прошедшие результаты автоматически подтягиваются при открытии страницы.</p>
+</section>
+
+<section class="slide" data-n="07">
+  <div class="kick">Архитектура</div>
+  <h2>Простая и без зависимостей</h2>
+  <div class="flow">
+    <div class="card"><b>Браузер</b><p>одностраничное приложение,<br>чистый JS/CSS</p></div><div class="arrow">→</div>
+    <div class="card"><b>Шлюз /api</b><p>белый список, кэш,<br>лимиты запросов</p></div><div class="arrow">→</div>
+    <div class="card"><b>Источники</b><p>ESPN, TheSportsDB,<br>Wikipedia</p></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>0 npm-зависимостей</h3><p>Node.js 22+, встроенные модули. Сборка — один скрипт <span class="mono">build.mjs</span>.</p></div>
+    <div class="card"><h3>Vercel + edge-кэш</h3><p>Serverless-функция шлюза; ответы кэшируются, при сбое источника отдаются последние данные.</p></div>
+    <div class="card"><h3>22 автотеста</h3><p><span class="mono">npm test</span>: данные, безопасность, ограничение запросов, метаданные страницы.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-n="08">
+  <div class="kick">Защита</div>
+  <h2>Открытый, но защищённый</h2>
+  <div class="grid2">
+    <ul>
+      <li><b>CSP по sha256-хэшу:</b> никакого <span class="mono">unsafe-inline</span> и <span class="mono">eval</span></li>
+      <li><b>Запрет фреймов,</b> HSTS, nosniff, Referrer- и Permissions-Policy</li>
+      <li><b>Экранирование</b> всех внешних строк и белый список хостов изображений</li>
+    </ul>
+    <ul>
+      <li><b>Шлюз — не открытый прокси:</b> фиксированные маршруты и проверка параметров</li>
+      <li><b>Лимиты:</b> ~90 запросов в минуту на IP, ответ 429 с Retry-After</li>
+      <li><b>Запросы с других сайтов</b> отклоняются (403) даже из кэша</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="09">
+  <div class="kick">Качество</div>
+  <h2>Ревью «глазами жюри» — и исправления</h2>
+  <div class="grid3">
+    <div class="stat card"><div class="big">146</div><div class="l">экранов проверено автоматически: 2 темы, мобильная ширина, все вкладки</div></div>
+    <div class="stat card"><div class="big">23</div><div class="l">сыгранных матча, которые «застряли» в снимке данных, теперь получают реальный счёт автоматически</div></div>
+    <div class="stat card"><div class="big">180</div><div class="l">команд с актуальным главным тренером вместо устаревших данных</div></div>
+  </div>
+  <p style="margin-top:26px">Также исправлены: единые цифры статистики во всех разделах, переключение разделов по виду спорта, метаданные страницы, фото игроков, единое название «Football».</p>
+</section>
+
+<section class="slide" data-n="10">
+  <div class="kick">Команда</div>
+  <h2>Кто сделал Jogametrics</h2>
+  <table>
+    <tr><th>Участник</th><th>Роль</th></tr>
+    <tr><td><b>Asanali Ktanov</b></td><td>Тимлид, эксперт предметной области</td></tr>
+    <tr><td><b>Iskander Burkutov</b></td><td>UX-дизайнер</td></tr>
+    <tr><td><b>Adilet Muratbekov</b></td><td>Backend-разработчик</td></tr>
+    <tr><td><b>Sarsenbayev Tair</b></td><td>Frontend-разработчик</td></tr>
+  </table>
+  <p style="margin-top:22px;font-size:18px">ИИ-инструменты: <b>Claude Code (Anthropic), модель Claude Sonnet 5.5</b> — разработка, ревью, документация.</p>
+</section>
+
+<section class="slide" data-n="11">
+  <div class="title-bg"></div>
+  <div class="kick">Попробуйте</div>
+  <h1 style="font-size:64px">jogametrics.vercel.app</h1>
+  <p>Исходный код, инструкция по запуску и материалы дизайна — в репозитории проекта на GitHub.</p>
+  <div class="grid3" style="margin-top:auto">
+    <div class="card"><h3>Запуск</h3><p class="mono" style="font-size:15px">node build.mjs<br>node server.mjs</p></div>
+    <div class="card"><h3>Проверка</h3><p class="mono" style="font-size:15px">npm test</p></div>
+    <div class="card"><h3>Документация</h3><p class="mono" style="font-size:15px">README.md<br>docs/</p></div>
+  </div>
+</section>
+
+</body>
+</html>

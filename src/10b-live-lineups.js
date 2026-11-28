@@ -1,0 +1,191 @@
+/* =====================================================================
+   Real line-ups for the match page (#match/:id → Line-ups tab)
+   1. find the same fixture on ESPN (same day, both clubs matched by name)
+      → official starting XI, formation, shirt numbers, positions, subs, cards, goals
+   2. no official XI yet / fixture not on ESPN → each club's most recent real XI
+      (clearly labelled "Projected")
+   3. offline / source down → embedded estimate (goalkeeper-safe, no invented numbers)
+   Every player's photo and link belong to that same player: a Transfermarkt portrait
+   when the player is in the embedded 500-player set, otherwise the ESPN headshot,
+   otherwise initials — never somebody else's picture.
+   ===================================================================== */
+const LL_COMP={epl:'eng.1','la-liga':'esp.1','serie-a':'ita.1',bundesliga:'ger.1','ligue-1':'fra.1','champions-league':'uefa.champions','europa-league':'uefa.europa'};
+const llKey=n=>strip(cn(String(n||'')));
+function llSim(a,b){const x=llKey(a),y=llKey(b);if(!x||!y)return 0;if(x===y)return 1;
+  const xs=x.split(' ').filter(w=>w.length>2),ys=new Set(y.split(' ').filter(w=>w.length>2));
+  const ov=xs.filter(w=>ys.has(w)).length;return ov?ov/Math.max(xs.length,ys.size):0}
+const llUtcDay=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+
+function llFindEvent(m,evs){
+  let best=null;
+  for(const e of evs){const v=dhEv(e);const eh=v.h.team||{},ea=v.a.team||{};
+    const st=llSim(m.h,eh.displayName)+llSim(m.a,ea.displayName),sw=llSim(m.h,ea.displayName)+llSim(m.a,eh.displayName);
+    const sc=Math.max(st,sw);if(sc<1.2)continue;
+    if(Math.abs(new Date(v.date)-m.ko)>36*3600e3)continue;
+    if(!best||sc>best.sc)best={e,sc,hId:st>=sw?eh.id:ea.id,aId:st>=sw?ea.id:eh.id,state:v.state};
+  }
+  if(best)return best;
+  /* fallback for spelling differences on one side ("Stade Brestois 29" vs "Brest"): one club matches
+     exactly, kick-off is within 3 hours, and that club plays in no other event that day */
+  for(const side of ['h','a']){
+    const hits=evs.map(e=>{const v=dhEv(e);const eh=v.h.team||{},ea=v.a.team||{};
+      const sh=llSim(m[side],eh.displayName),sa=llSim(m[side],ea.displayName);
+      return{e,v,eh,ea,home:sh>=0.99,away:sa>=0.99}}).filter(x=>(x.home||x.away)&&Math.abs(new Date(x.v.date)-m.ko)<=3*3600e3);
+    if(hits.length!==1)continue;
+    const x=hits[0];const mine=x.home?x.eh:x.ea,other=x.home?x.ea:x.eh;
+    return{e:x.e,sc:1,hId:side==='h'?mine.id:other.id,aId:side==='h'?other.id:mine.id,state:x.v.state};
+  }
+  return null;
+}
+function llMatchRP(ath,club){
+  const n=fold(ath.displayName||''),parts=n.split(' '),ln=fold(ath.lastName||parts[parts.length-1]||'');
+  const pool=typeof plTeamPlayers==='function'?plTeamPlayers(club):[];
+  let p=pool.find(q=>fold(q.n)===n)||pool.find(q=>{const f=fold(q.n);return ln.length>2&&f.endsWith(' '+ln)&&f[0]===n[0]});
+  if(!p){const all=RP.filter(q=>fold(q.n)===n);if(all.length===1)p=all[0]}
+  return p||null;
+}
+function llPerson(x,club,league){
+  const a=x.athlete||{};const rp=llMatchRP(a,club);
+  const photo=rp&&typeof playerPhotoUrl==='function'&&playerPhotoUrl(rp.id)||(a.id&&DH_ID.test(a.id)?`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`:'');
+  const href=rp?lk('player',rp.id):(a.id&&DH_ID.test(a.id)?lk('dplayer','soccer',league,a.id):'#data');
+  const name=a.displayName||a.fullName||'';
+  return{club,name,short:cut(a.lastName||lastNames(name),13),num:x.jersey||'',pos:(x.position&&x.position.abbreviation)||'',photo,href,st:dhStatMap(x.stats),subIn:!!x.subbedIn,subOut:!!x.subbedOut,rp};
+}
+function llRate(P,res){const s=P.st,gk=P.pos==='G';
+  const v=6.4+(+s.totalGoals||0)*1.0+(+s.goalAssists||0)*0.6+(+s.shotsOnTarget||0)*0.12+(+s.saves||0)*0.22-(+s.yellowCards||0)*0.35-(+s.redCards||0)*1.6-(+s.ownGoals||0)*0.8-(gk?(+s.goalsConceded||0)*0.2:0)+res;
+  return Math.round(clamp(v,4.5,9.9)*10)/10}
+function llAv(P,size){const u=dhSafeUrl(P.photo);
+  return `<span class="pn-av"${size?` style="width:${size}px;height:${size}px"`:''}${typeof phAttrs==='function'?phAttrs(P.name,'soccer',P.club):''}>${u?`<img src="${esc(u)}" alt="${esc(P.name)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:''}<span>${esc(initials(P.name).slice(0,2))}</span>`}
+
+function llSide(name,r,league,done,res){
+  const rows=dhLineRows(r);
+  const nodes=[];
+  rows.forEach((arr,li)=>arr.forEach((x,i)=>{const P=llPerson(x,name,league);
+    nodes.push({P,li,i,n:arr.length,rows:rows.length,rating:done?llRate(P,res):null})}));
+  const bench=(r.roster||[]).filter(x=>!x.starter).map(x=>llPerson(x,name,league));
+  return{name,form:r.formation||'',nodes,bench,avgR:done&&nodes.length?avg(nodes,n=>n.rating):null};
+}
+function llNode(N,side,isMotm,done){
+  const xPct=N.rows>1?6+N.li*(40/(N.rows-1)):10;let y=10+(N.i+1)/(N.n+1)*80;
+  const X=side==='h'?xPct:100-xPct;if(side==='a')y=100-y;
+  const P=N.P,s=done?P.st:{},ev=[];
+  if(isMotm)ev.push('<span class="pn-ev motm" title="Player of the Match (derived)">★</span>');
+  if(+s.totalGoals)ev.push(`<span class="pn-ev goal" title="${+s.totalGoals} goal(s)">${+s.totalGoals>1?+s.totalGoals:'●'}</span>`);
+  if(+s.goalAssists)ev.push(`<span class="pn-ev ast" title="${+s.goalAssists} assist(s)">A</span>`);
+  if(+s.yellowCards)ev.push('<span class="pn-ev yc" title="Yellow card"></span>');
+  if(+s.redCards)ev.push('<span class="pn-ev yc" style="background:#e03131" title="Red card"></span>');
+  if(done&&P.subOut)ev.push('<span class="pn-ev sub" title="Substituted off">⇄</span>');
+  const pill=N.rating!=null?`<span class="pn-rate" style="background:${rateColor(N.rating)}">${N.rating.toFixed(1)}</span>`:`<span class="pn-rate" style="background:#262c34;color:#e5e9f0" title="Position">${esc(P.pos==='G'?'GK':P.pos)}</span>`;
+  return `<a class="pn-node" href="${P.href}" style="left:${X}%;top:${y}%" title="${esc(P.name+(P.pos?' · '+P.pos:''))}">${llAv(P)}${ev.join('')}</span>${pill}<span class="pn-lbl"><span class="faint">${esc(P.num)}</span> ${esc(P.short)}</span></a>`;
+}
+function llCoach(team){const c=typeof coachOf==='function'?coachOf(team):null;
+  return `<a class="coach-pill" href="${lk('coach',team)}">${c&&c.img?`<img class="coach-av" src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av fb">${esc(initials(c?c.name:team).slice(0,2))}</span>`}<div><div class="faint" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em">Manager</div><b>${esc(c?c.name:'Head coach')}</b></div></a>`}
+function llBench(S,title,done){
+  return `<div class="card" style="overflow:hidden"><div class="grp-h">${crest(S.name,16)} ${esc(S.name)} · ${esc(title)} (${S.bench.length})</div>
+    ${S.bench.length?`<div class="sq-grid">${S.bench.map(P=>`<a class="sq-item" href="${P.href}">${dhPic(P.photo,P.name,32,'',{s:'soccer',c:P.club})}<div style="min-width:0;flex:1"><div class="pn" style="font-size:13px">${esc(P.name)}</div><div class="faint" style="font-size:11px">${esc([P.num?'#'+P.num:'',P.pos==='G'?'GK':P.pos].filter(Boolean).join(' · '))}${done&&P.subIn?' · <b class="pos">came on ↑</b>':''}</div></div></a>`).join('')}</div>`:'<div class="empty">No substitutes listed.</div>'}</div>`}
+
+function llRender(m,H,A,info){
+  const done=info.kind==='match'&&info.state!=='pre';
+  const nodes=[...H.nodes.map(n=>[n,'h']),...A.nodes.map(n=>[n,'a'])];
+  const motm=done?nodes.slice().sort((a,b)=>b[0].rating-a[0].rating)[0]:null;
+  const avgPill=S=>S.avgR!=null?`<span class="hp-avg" style="background:${rateColor(S.avgR)}">${S.avgR.toFixed(2)}</span>`:'';
+  return `<div class="ll-note card">${info.kind==='match'
+      ?`<b>${info.state==='pre'?'Confirmed line-ups':'Official line-ups'}</b> · ${esc(dhDay(info.date))} · ESPN ${dhTag('espn')} <a href="${lk('dmatch','soccer',info.league,info.id)}">Full match stats →</a>${done?'<span class="faint"> · ratings derived from ESPN player stats</span>':''}`
+      :`<b>Projected XI</b> — each club's most recent real starting line-up${info.lastH?` (${esc(H.name)}: ${esc(info.lastH)}`:''}${info.lastA?`; ${esc(A.name)}: ${esc(info.lastA)})`:info.lastH?')':''}. Official line-ups replace this about an hour before kick-off. ${dhTag('espn')}`}</div>
+    <div class="card hpitch-wrap">
+      <div class="hpitch-bar">
+        <div class="hp-team"><a href="${lk('team',m.h)}" style="text-decoration:none;display:flex;align-items:center;gap:8px">${crest(m.h,24)}<b>${esc(m.h)}</b></a>${avgPill(H)}</div>
+        <div class="hp-forms"><div class="hp-f"><span class="mono">${esc(H.form)}</span>${kitSvg(m.h,24)}</div><div class="hp-f"><span class="mono">${esc(A.form)}</span>${kitSvg(m.a,24)}</div></div>
+        <div class="hp-team r">${avgPill(A)}<a href="${lk('team',m.a)}" style="text-decoration:none;display:flex;align-items:center;gap:8px"><b>${esc(m.a)}</b>${crest(m.a,24)}</a></div>
+      </div>
+      <div class="hpitch" role="region" aria-label="Match line-ups pitch">
+        <svg class="hpitch-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="500" y1="0" x2="500" y2="560" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+          <circle cx="500" cy="280" r="76" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+          <circle cx="500" cy="280" r="4" fill="rgba(255,255,255,.22)"/>
+          <rect x="0" y="128" width="136" height="304" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+          <rect x="0" y="206" width="52" height="148" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+          <rect x="864" y="128" width="136" height="304" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+          <rect x="948" y="206" width="52" height="148" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
+        </svg>
+        ${nodes.map(([n,s])=>llNode(n,s,motm&&motm[0]===n,done)).join('')}
+      </div>
+      <div class="hpitch-coaches">${llCoach(m.h)}<div class="faint" style="font-size:11px;text-align:center">${done?'★ MOTM · ● Goal · A Assist · ⇄ Subbed off':'Pills show each player\'s listed position'}</div>${llCoach(m.a)}</div>
+    </div>
+    <div class="cgrid" style="margin-top:12px">${llBench(H,info.kind==='match'?'Substitutes':'Bench in last match',done)}${llBench(A,info.kind==='match'?'Substitutes':'Bench in last match',done)}</div>`;
+}
+
+function llFallback(m,why){
+  return `<div class="ll-note card"><b>Estimated line-up</b> — ${esc(why)}. Built from the embedded 500-player dataset, so clubs with missing players show empty slots instead of guesses.</div>${_llOrigLineups(m)}`}
+
+/* projected: latest completed match of each club in this competition */
+function llProjected(m,league,ids){
+  const withIds=(hId,aId)=>dhAsync([['schedule',{sport:'soccer',league,id:hId}],['schedule',{sport:'soccer',league,id:aId}]],(sH,sA)=>{
+    const last=sd=>dhBad(sd)?null:(sd.events||[]).filter(e=>dhEv(e).state==='post').sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||null;
+    const eH=last(sH),eA=last(sA);
+    if(!eH||!eA)return llFallback(m,'no recent line-ups published for one of the clubs');
+    return dhAsync([['summary',{sport:'soccer',league,id:eH.id}],['summary',{sport:'soccer',league,id:eA.id}]],(smH,smA)=>{
+      const pick=(sm,id)=>dhBad(sm)?null:(sm.rosters||[]).find(r=>r.team&&String(r.team.id)===String(id)&&(r.roster||[]).some(x=>x.starter));
+      const rH=pick(smH,hId),rA=pick(smA,aId);
+      if(!rH||!rA)return llFallback(m,'recent line-ups are not available');
+      const desc=(e,id)=>{const v=dhEv(e);const opp=[v.h,v.a].map(dhSide).find(s=>String(s.id)!==String(id));return `vs ${opp?opp.name:'?'}, ${dhDay(v.date)}`};
+      return llRender(m,llSide(m.h,rH,league,false,0),llSide(m.a,rA,league,false,0),{kind:'proj',lastH:desc(eH,hId),lastA:desc(eA,aId)});
+    },dhSkel(5));
+  },dhSkel(5));
+  if(ids)return withIds(ids.h,ids.a);
+  return dhAsync([['teams',{sport:'soccer',league}]],td=>{
+    if(dhBad(td))return llFallback(m,'the live line-up source is unavailable');
+    const teams=((((td.sports||[])[0]||{}).leagues||[])[0]||{}).teams||[];
+    const find=n=>{let b=null;teams.forEach(({team:t})=>{const s=llSim(n,t.displayName);if(s>=0.5&&(!b||s>b.s))b={s,id:t.id}});return b&&b.id};
+    const h=find(m.h),a=find(m.a);
+    if(!h||!a)return llFallback(m,'one of the clubs is not listed by the live source for this competition');
+    return withIds(h,a);
+  },dhSkel(5));
+}
+
+const _llOrigLineups=renderSoccerLineups;
+renderSoccerLineups=function(m){
+  const league=m&&LL_COMP[m.comp];
+  if(!league||!isFinite(m.ko))return _llOrigLineups(m);
+  const days=uniq([llUtcDay(m.ko),llUtcDay(m.ko-864e5)]);
+  return `<div class="ll">${dhAsync(days.map(d=>['scoreboard',{sport:'soccer',league,dates:d}]),(...sbs)=>{
+    if(sbs.every(dhBad))return llFallback(m,'the live line-up source is unavailable');
+    const hit=llFindEvent(m,sbs.filter(x=>!dhBad(x)).flatMap(x=>x.events||[]));
+    if(!hit)return llProjected(m,league,null);
+    return dhAsync([['summary',{sport:'soccer',league,id:hit.e.id}]],sm=>{
+      if(dhBad(sm))return llProjected(m,league,{h:hit.hId,a:hit.aId});
+      const rs=sm.rosters||[];const get=id=>rs.find(r=>r.team&&String(r.team.id)===String(id)&&(r.roster||[]).some(x=>x.starter));
+      const rH=get(hit.hId),rA=get(hit.aId);
+      if(!rH||!rA)return llProjected(m,league,{h:hit.hId,a:hit.aId});
+      const st=((((sm.header||{}).competitions||[])[0]||{}).status||{}).type||{};
+      const done=st.state&&st.state!=='pre';
+      const sc=id=>{const c=((((sm.header||{}).competitions||[])[0]||{}).competitors||[]).find(c=>String(c.team&&c.team.id)===String(id));return c?+c.score:0};
+      const res=(a,b)=>!done?0:sc(a)>sc(b)?0.35:sc(a)<sc(b)?-0.3:0;
+      return llRender(m,llSide(m.h,rH,league,done,res(hit.hId,hit.aId)),llSide(m.a,rA,league,done,res(hit.aId,hit.hId)),{kind:'match',state:st.state,date:hit.e.date,league,id:hit.e.id});
+    },dhSkel(6));
+  },dhSkel(6))}</div>`;
+};
+
+/* ---------------- results sync ----------------
+   The embedded fixtures are a snapshot. On load, every fixture from the last 12 days that
+   should be over but is still "not started" is looked up on ESPN (same day, both clubs
+   matched by name) and given its real final score, so tables, form and the coach market
+   stay current without a rebuild. */
+async function llSyncResults(){
+  if(typeof MATCHES==='undefined')return;
+  const now=Date.now();
+  const pend=MATCHES.filter(m=>m.src==='fx'&&m.st==='ns'&&LL_COMP[m.comp]&&isFinite(m.ko)&&m.ko<now-110*60e3&&m.ko>now-12*864e5);
+  if(!pend.length)return;
+  const keys=new Set();pend.forEach(m=>[llUtcDay(m.ko),llUtcDay(m.ko-864e5)].forEach(d=>keys.add(LL_COMP[m.comp]+'|'+d)));
+  const ev={};
+  await Promise.all([...keys].map(async k=>{const[league,dates]=k.split('|');try{const d=await dhGet('scoreboard',{sport:'soccer',league,dates});(ev[league]=ev[league]||[]).push(...(d.events||[]))}catch(e){}}));
+  let n=0;
+  pend.forEach(m=>{const hit=llFindEvent(m,ev[LL_COMP[m.comp]]||[]);if(!hit||hit.state!=='post')return;
+    const cs=((hit.e.competitions||[])[0]||{}).competitors||[];const sc=id=>{const c=cs.find(x=>String((x.team||{}).id)===String(id));if(!c)return NaN;return +(c.score&&typeof c.score==='object'?c.score.displayValue:c.score)};
+    const hs=sc(hit.hId),as=sc(hit.aId);if(!isFinite(hs)||!isFinite(as))return;
+    m.st='ft';m.hs=hs;m.as=as;m.synced=true;n++});
+  LL_SYNC.n=n;LL_SYNC.at=Date.now();
+  if(n)render();
+}
+const LL_SYNC={n:0,at:0};
+setTimeout(()=>{llSyncResults().catch(e=>console.warn('[results sync]',e))},400);

@@ -1,0 +1,79 @@
+/* =====================================================================
+   Player photo finder — fills avatars that are still showing initials.
+   Any avatar rendered with data-pn (name), data-ps (sport) and optionally
+   data-pc (club) is looked up, in order:
+     1. TheSportsDB player search — accepted only for the same name, same sport,
+        and (when a club is known) the same club, or a single exact-name match
+     2. Wikipedia page summary — accepted only for the same name and a description
+        that names the sport (e.g. "Austrian footballer"); "<name> (footballer)" etc.
+        is tried when the plain title is ambiguous
+   Nothing verified → the initials stay. Results are remembered per browser.
+   ===================================================================== */
+const PH_SPORT={soccer:{tsdb:'Soccer',re:/foot ?ball|soccer/i,dis:['footballer','soccer']},basketball:{tsdb:'Basketball',re:/basketball/i,dis:['basketball']},
+  hockey:{tsdb:'Ice Hockey',re:/ice hockey/i,dis:['ice hockey']},tennis:{tsdb:'Tennis',re:/tennis/i,dis:['tennis']},volleyball:{tsdb:'Volleyball',re:/volleyball/i,dis:['volleyball']}};
+const PH={mem:new Map(),q:[],busy:0,key:'jm.photos.v1',queued:new Set(),bad:new Set()};
+(function(){try{const o=JSON.parse(localStorage.getItem(PH.key)||'{}');const now=Date.now();Object.entries(o).forEach(([k,v])=>{if(v&&(v.u||now-v.t<7*864e5))PH.mem.set(k,v)})}catch(e){}})();
+function phSave(){try{const o={};[...PH.mem.entries()].slice(-800).forEach(([k,v])=>o[k]=v);localStorage.setItem(PH.key,JSON.stringify(o))}catch(e){}}
+const phKey=(n,s)=>fold(n)+'|'+s;
+const phSame=(a,b)=>{const x=fold(a).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),y=fold(b).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();return !!x&&x===y};
+
+async function phTsdb(name,sport,club){
+  const S=PH_SPORT[sport];if(!S||!/^[\p{L}\p{N} .'-]{2,40}$/u.test(name))return'';
+  const d=await dhGet('tsdbsearch',{q:name});
+  const c=(d.player||[]).filter(p=>p.strSport===S.tsdb&&(phSame(p.strPlayer,name)||(p.strPlayerAlternate&&phSame(p.strPlayerAlternate,name))));
+  const withImg=c.filter(p=>p.strCutout||p.strThumb||p.strRender);
+  let pick=null;
+  if(club)pick=withImg.find(p=>llSim(club,p.strTeam)>=0.5||(p.strTeam2&&llSim(club,p.strTeam2)>=0.5));
+  if(!pick&&c.length===1&&withImg.length===1)pick=withImg[0];
+  return pick?dhSafeUrl(pick.strCutout||pick.strThumb||pick.strRender):'';
+}
+async function phWiki(name,sport){
+  const S=PH_SPORT[sport];if(!S)return'';
+  const titles=[name,...S.dis.map(d=>`${name} (${d})`)];
+  for(const t of titles){
+    if(!/^[\p{L}\p{N} .'()-]{2,80}$/u.test(t))continue;
+    let d;try{d=await dhGet('wikisum',{title:t})}catch(e){continue}
+    if(!d||d.type!=='standard'||!d.thumbnail||!d.thumbnail.source)continue;
+    const base=String(d.title||'').replace(/\s*\(.*\)$/,'');
+    if(!phSame(base,name))continue;
+    if(!S.re.test(d.description||''))continue;
+    return dhSafeUrl(d.thumbnail.source);
+  }
+  return'';
+}
+async function phLookup(name,sport,club){
+  const k=phKey(name,sport);const hit=PH.mem.get(k);if(hit)return hit.u;
+  let u='';
+  try{u=await phTsdb(name,sport,club)}catch(e){}
+  if(!u){try{u=await phWiki(name,sport)}catch(e){}}
+  PH.mem.set(k,{u,t:Date.now()});phSave();
+  return u;
+}
+function phApply(u,name,sport){
+  document.querySelectorAll('[data-pn]').forEach(el=>{
+    if(PH.bad.has(u)||el.dataset.ps!==sport||!phSame(el.dataset.pn,name)||el.querySelector('img'))return;
+    const img=document.createElement('img');img.src=u;img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.dataset.onerror='rm';
+    el.insertBefore(img,el.firstChild);el.dataset.pfound='1';
+  })}
+function phPump(){
+  while(PH.busy<2&&PH.q.length){
+    const it=PH.q.shift();PH.busy++;
+    phLookup(it.n,it.s,it.c).then(u=>{if(u)phApply(u,it.n,it.s)}).finally(()=>{PH.busy--;PH.queued.delete(phKey(it.n,it.s));phPump()});
+  }
+}
+function phScan(){
+  document.querySelectorAll('[data-pn]').forEach(el=>{
+    if(el.querySelector('img'))return;
+    const n=el.dataset.pn,s=el.dataset.ps,c=el.dataset.pc||'';if(!n||!PH_SPORT[s])return;
+    const k=phKey(n,s);const hit=PH.mem.get(k);
+    if(hit){if(hit.u)phApply(hit.u,n,s);return}
+    if(PH.queued.has(k))return;PH.queued.add(k);PH.q.push({n,s,c});
+  });
+  phPump();
+}
+let _phT=null;const phSoon=()=>{clearTimeout(_phT);_phT=setTimeout(phScan,250)};
+new MutationObserver(phSoon).observe(document.body,{childList:true,subtree:true});
+/* an image that fails to load is removed by the CSP shim; look for a better one */
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('[data-pn]')){if(t.closest('[data-pfound]'))PH.bad.add(t.src);phSoon()}},true);
+phSoon();
+const phAttrs=(name,sport,club)=>name&&sport?` data-pn="${esc(name)}" data-ps="${esc(sport)}"${club?` data-pc="${esc(club)}"`:''}`:'';

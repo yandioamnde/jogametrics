@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="520" height="128" role="img" aria-label="Jogametrics">
+  <rect width="260" height="64" rx="14" fill="#111417"/>
+  <g transform="translate(14 13) scale(1.46)">
+    <rect x="2" y="2" width="22" height="22" rx="6" fill="none" stroke="#E5C158" stroke-width="2.1"/>
+    <path d="M7 16.5l3.5-4 3 2.5 5-6" fill="none" stroke="#F1F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="18.5" cy="9" r="2" fill="#E5C158"/>
+  </g>
+  <text x="66" y="41" fill="#F1F3F5" font-family="Armata, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.3">Jogametrics</text>
+</svg>

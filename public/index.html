@@ -1089,6 +1089,112 @@ a.dh-mrow:hover{background:var(--surface-2)}
 }
 @media (min-width:861px){header .hdr-acts{margin-left:auto}}
 
+
+/* === modules.css === */
+/* ===================== deep modules ===================== */
+/* tactics */
+.tc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tc-tog{cursor:pointer;gap:6px}.tc-tog em{font-style:normal;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.tc-pitchwrap{overflow-x:auto}
+.tc-pitch{display:block;width:100%;min-width:520px;height:auto;border-radius:10px}
+.tc-grass{fill:#15301f}
+.tc-lines *{fill:none;stroke:rgba(255,255,255,.32);stroke-width:.3}
+.tc-heat{fill:#ff7a45}
+.tc-trap{fill:rgba(239,68,68,.16);stroke:#ef4444;stroke-width:.5;stroke-dasharray:1.6 1}
+.tc-trapn{fill:#ffd0d0;font:700 5px "JetBrains Mono",monospace;text-anchor:middle}
+.tc-pass{stroke:rgba(229,193,88,.7);stroke-linecap:round}
+.tc-shot{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:.3}.tc-shot.goal{fill:#e5c158;stroke:#111}
+.tc-node circle{fill:#0f1215;stroke:#fff;stroke-width:.5}.tc-node.away circle{stroke:#ffd43b}
+.tc-node text{fill:#fff;font:600 2.6px Armata,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0b120d;stroke-width:.6px}
+.tc-node text.n{font-size:2.8px;stroke:none}
+.tc-flow,.vl-chart,.hl-bars,.sk-vc svg{display:block;width:100%;height:auto}
+.tc-flow text,.hl-bars text,.sk-vc text{fill:var(--ink-3);font:10px "JetBrains Mono",monospace}
+.hl-bars text{text-anchor:middle}
+.tc-axis{stroke:var(--line);stroke-width:1}
+.tc-mbar.h{fill:color-mix(in srgb,var(--accent) 38%,transparent)}.tc-mbar.a{fill:color-mix(in srgb,var(--ink-3) 45%,transparent)}
+.tc-xg{fill:none;stroke-width:2}.tc-xg.h{stroke:var(--accent)}.tc-xg.a{stroke:var(--ink-2)}
+.tc-g{fill:var(--ink);stroke:var(--bg)}.tc-r{fill:#ef4444}.tc-s{fill:#4dabf7}
+/* roles and market */
+.role{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:4px;padding:2px 6px;border:1px solid currentColor;vertical-align:middle}
+.role.player{color:var(--pos)}.role.scout{color:#4dabf7}.role.coach{color:#e8a33d}
+.vchk{display:inline-flex;align-items:center;font-size:10px;font-weight:700;color:#08130c;background:var(--pos);border-radius:999px;padding:3px 8px}
+.sc-card.boosted{border-color:color-mix(in srgb,var(--pos) 55%,var(--line))}
+.sc-boost{font:700 10px/1 "JetBrains Mono",monospace;color:var(--pos);text-transform:uppercase;letter-spacing:.08em}
+.sc-q{flex:1;min-width:200px}.sc-filters .sc-q input{max-width:none}
+.sc-check{flex-direction:row!important;align-items:center;gap:6px!important;font-size:13px!important;color:var(--ink)!important}
+.sc-count{font-size:12px;margin-bottom:8px}
+.sc-face img{width:100%;height:100%;object-fit:cover}
+.sc-load.low{color:var(--pos);border-color:var(--pos)}.sc-load.elevated{color:#e8a33d;border-color:#e8a33d}
+.sc-st.pending{color:#4dabf7;border-color:#4dabf7}.sc-st.negotiating{color:#e8a33d;border-color:#e8a33d}
+.of-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px 12px;margin:0}
+.of-dl dt{font-size:10px;text-transform:uppercase;color:var(--ink-3)}.of-dl dd{margin:0;font-size:13px}
+.sc-time{padding:4px 0}.sc-tl{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;padding:10px 14px;border-left:3px solid var(--accent);margin:6px 10px;align-items:center}
+.sc-photo{display:flex;gap:12px;align-items:center;margin-top:6px}
+.sc-attr{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.sc-attr label{display:grid;grid-template-columns:1fr 28px;text-transform:capitalize;font-size:12px}.sc-attr input{grid-column:1/-1;width:100%}.sc-attr output{grid-row:1;grid-column:2;text-align:right}
+.sc-minor{color:#e8a33d}
+.sk-n{text-transform:capitalize}
+/* video lab */
+.vl-prog{display:grid;grid-template-columns:1fr 48px;gap:10px;align-items:center;margin-top:12px}
+.vl-prog .sc-meter{height:10px}
+.vl-area{fill:color-mix(in srgb,var(--accent) 35%,transparent);stroke:var(--accent);stroke-width:1.5}.vl-burst{fill:color-mix(in srgb,var(--pos) 18%,transparent)}
+/* skills and compare */
+.sk-map{min-width:0}.sk-main{fill:var(--accent)}.sk-alt{fill:rgba(255,255,255,.25)}.sk-lab{fill:#111;font:700 4px Armata,sans-serif;text-anchor:middle}
+.sk-line{fill:none;stroke-width:2}.sk-line.s0{stroke:var(--accent)}.sk-line.s1{stroke:#4dabf7}
+.sk-pt{cursor:pointer;stroke:var(--bg)}.sk-pt.s0{fill:var(--accent)}.sk-pt.s1{fill:#4dabf7}.sk-pt:focus{r:7;outline:none}
+.sk-tip{font-size:12px;color:var(--ink-2);min-height:18px;margin-top:4px}
+.sk-r2{width:100%;max-width:340px;height:auto}.sk-r2 text{fill:var(--ink);font:700 10px "JetBrains Mono",monospace;text-anchor:middle}
+.sk-grid{fill:none;stroke:var(--line)}
+.sk-p.s0{fill:color-mix(in srgb,var(--accent) 28%,transparent);stroke:var(--accent);stroke-width:2}
+.sk-p.s1{fill:color-mix(in srgb,#4dabf7 25%,transparent);stroke:#4dabf7;stroke-width:2}
+.sk-leg{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin:0 8px}
+.sk-leg::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.sk-leg.s1::before{background:#4dabf7}.sk-leg.s-act::before{background:var(--neg)}.sk-leg.s-past::before{background:#e8a33d}
+/* health */
+.hl-sil{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5}
+.in-z{fill:color-mix(in srgb,var(--ink-3) 22%,transparent)}
+.in-z.past{fill:color-mix(in srgb,#e8a33d 70%,transparent)}.in-z.active{fill:var(--neg)}
+.in-z.on{fill:var(--accent)}.in-z.active.on{fill:var(--neg);stroke:var(--accent);stroke-width:4}
+.hl-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hl-bars{margin:6px 0}.hl-bars rect{fill:var(--ink-3)}.hl-bars rect.now{fill:var(--accent)}
+.hl-rec{align-items:center}.hl-rec select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
+.hl-chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px}
+.in-ratio.elevated{border-color:#e8a33d}.in-ratio.low{border-color:var(--pos)}.in-ratio{margin:10px 0}
+/* reviews */
+.rv{margin-top:14px;scroll-margin-top:80px}
+.rv-jump{display:flex;justify-content:flex-end;margin:8px 0}
+.rv-stars{position:relative;display:inline-block;color:var(--line);letter-spacing:1px;white-space:nowrap}
+.rv-stars>span{position:absolute;left:0;top:0;overflow:hidden;color:var(--accent)}
+.rv-item{border-top:1px solid var(--line);padding:12px 0}.rv-item p{margin:8px 0}
+.rv-h{display:flex;gap:10px;align-items:center;font-size:13px}
+.rv-reply{margin:6px 0 0 18px;padding-left:10px;border-left:2px solid var(--line);font-size:13px}
+.rv input[type=range]{width:100%}
+/* messages */
+.msg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:stretch}
+.msg-list{overflow:auto;max-height:640px}
+.msg-list select,.msg-form select{width:100%;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+.msg-row{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line);color:var(--ink);align-items:center}
+.msg-row>span:last-child{display:block;min-width:0;font-size:13px}.msg-row .faint{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-row.on{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
+.msg-main{display:flex;flex-direction:column;min-width:0;height:640px;overflow:hidden}
+.msg-head{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);position:static;background:transparent}
+.msg-back{display:none}
+.msg-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg-b{align-self:flex-start;max-width:min(440px,92%);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.msg-b.me{align-self:flex-end;background:var(--accent-soft)}.msg-b p{margin:0 0 4px;overflow-wrap:anywhere}.msg-b>.faint{font-size:10px}
+.msg-card{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px;margin:4px 0;display:flex;flex-direction:column;gap:6px}
+.msg-card .of-card{border:0;box-shadow:none;padding:0}
+.msg-k{font:700 10px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.msg-form{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px;max-height:46%;overflow:auto}
+.msg-send{display:flex;gap:8px}.msg-send input{flex:1;min-width:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font:inherit}
+.msg-draft{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
+@media (max-width:760px){
+  .msg{grid-template-columns:1fr}.msg .msg-main{display:none}.msg.open .msg-list{display:none}.msg.open .msg-main{display:flex}.msg-back{display:inline-block}
+  .sc-tl{grid-template-columns:1fr}
+}
+.tc-pitch{max-width:840px;margin:0 auto}
+.sk-map{max-width:420px}
+
 </style>
 
 <header>
@@ -2520,7 +2626,7 @@ function describeMatch(m){const a=TI[m.h],b=TI[m.a];let s=`${m.h} ${m.st==='ns'?
   return s}
 function squadTable(roster){return roster.length?`<div class="tblw"><table class="ptbl"><thead><tr><th>Pos</th><th>Player</th><th class="r hide-s">Age</th><th class="r">Value</th><th class="r">Score</th><th class="hide-s">Status</th></tr></thead><tbody>${roster.map(p=>{const inj=plInjury(p);const last=(p.d.inj||[])[0];return`<tr style="cursor:default"><td class="mono">${p.pos}</td><td><span style="display:inline-flex;align-items:center;gap:8px">${playerAvatar(p,26)}${plLink(p)}</span></td><td class="r mono hide-s">${p.age}</td><td class="r mono">${fm(p.val)}</td><td class="r mono">${plScore(p).toFixed(1)}</td><td class="hide-s">${inj?`<span class="bdg bad">Injured · back ${esc(fmtD(inj[3]))}</span>`:last?`<span class="faint" style="font-size:12px">last: ${esc(last[1])}</span>`:'<span class="faint" style="font-size:12px">no injury on record</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No tracked players for this team. The dataset holds the 500 most valuable footballers.</div>'}
 function vMatch(id){const m=findMatch(id);if(!m)return notFound('Match','#matches');const done=m.st==='ft',live=isLive(m),soc=m.sport==='soccer';
-  const tl=[['lineups','Line-ups'],...(soc?[['tactics','Tactical report']]:[]),['stats','Match stats'],['table','Table'],['odds','Win chances'],['h2h','Head to head']];const tab=curTab('match',done||live?'stats':'lineups');
+  const tl=[['lineups','Line-ups'],...(soc?[['tactics','Tactics Analysis']]:[]),['stats','Match stats'],['table','Table'],['odds','Win chances'],['h2h','Head to head']];const tab=curTab('match',done||live?'stats':'lineups');
   const big=m.st==='ns'?`<div class="mh-t">${m.ko?esc(new Date(m.ko).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'TBD'}</div><div class="faint" style="font-size:12px">${m.ko?esc(rel(m.ko)):''}</div>`:`<div class="mh-s">${m.hs}<span class="faint">–</span>${m.as}</div><div class="${live?'pos':'faint'}" style="font-size:12px">${live?'● '+esc(clock(m)):'Full time'}</div>`;
   const side=(n,al)=>`<a class="mh-team ${al}" href="${lk('team',n)}">${crest(n,64)}<b>${esc(n)}</b><span class="faint" style="font-size:12px">${TI[n]&&TI[n].rank?'Elo '+TI[n].elo+' · '+ord(TI[n].rank):''}</span></a>`;
   const compId=matchComp(m);let body='';
@@ -2846,9 +2952,12 @@ function vMsPlayer(mp){
 /* ---------- player ---------- */
 function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPlayer(MS_BY_ID[id]);const p=PLI[+id];if(!p)return notFound('Player','#players');const tab=curTab('pl'+p.id,'overview');const L=plLatest(p),inj=plInjury(p),fan=plFan(p),score=plScore(p),gk=isGK(p);
   const ds=p.ch==null||p.ch<=-1?0:p.val-p.val/(1+p.ch);const watch=SD.watch.includes(p.id);
-  const tabL=[['overview','Overview & stats'],['transfers','Transfers & value'],['injuries','Injuries & discipline'],['reviews','Fan reviews']];
+  const tabL=[['overview','Overview & stats'],['dossier','Scouting dossier'],['skills','Skills insight'],['health','Health'],['transfers','Transfers & value'],['injuries','Injuries & discipline'],['reviews','Fan reviews']];
   const lastI=(p.d.inj||[])[0];const status=inj?`<span class="bdg bad">Injured · back around ${esc(fmtD(inj[3]))}</span>`:`<span class="bdg ok">No current injury on record</span>`;
   let body='';
+  if(tab==='dossier')body=skDossier(p);
+  if(tab==='skills')body=skProBlock(p);
+  if(tab==='health')body=hlProBlock(p);
   if(tab==='overview'){const by=pseasons(p);const show=UI.pss?by:by.slice(0,6);const tot=by.reduce((t,g)=>{t.apps+=g.apps;t.g+=g.g;t.a+=g.a;t.cs+=g.cs;t.ga+=g.ga;t.yc+=g.yc;t.rc+=g.rc;return t},{apps:0,g:0,a:0,cs:0,ga:0,yc:0,rc:0});
     const axes=playerAttrs(p);
     const form=lastOf(p.tk,12);
@@ -5215,219 +5324,487 @@ rankBlock=function(){const sp=sdSport();if(!sp)return _sdRank();
 };
 
 
+/* === 10f-store.js === */
+/* =====================================================================
+   storageAdapter — the only place the new modules read or write data.
+   A driver implements: load() -> snapshot | Promise, upsert(collection,row,snapshot),
+   remove(collection,id,snapshot), replace(snapshot). Swapping localStorage for a
+   REST backend (for example Supabase /rest/v1/<collection>) means writing one
+   driver with fetch(); no view code changes.
+   Video files go to IndexedDB through storageAdapter.media.
+   All seed rows are fictional and carry demo:true.
+   ===================================================================== */
+const JM_DB_KEY='jm.db.v1';
+const localDriver={name:'local',
+  load(){try{return JSON.parse(localStorage.getItem(JM_DB_KEY)||'null')}catch(e){return null}},
+  replace(s){try{localStorage.setItem(JM_DB_KEY,JSON.stringify(s));return true}catch(e){return false}},
+  upsert(c,row,s){return this.replace(s)},
+  remove(c,id,s){return this.replace(s)}};
+const mediaDriver=(function(){const mem=new Map();let db=null;
+  const open=()=>db||(db=new Promise(res=>{try{const r=indexedDB.open('jm.media',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}));
+  const run=(mode,fn)=>open().then(d=>d?new Promise(res=>{const tx=d.transaction('v',mode);const q=fn(tx.objectStore('v'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>res(null)}):null);
+  return{put:(id,blob)=>{mem.set(id,blob);return run('readwrite',s=>s.put(blob,id))},
+    get:id=>mem.has(id)?Promise.resolve(mem.get(id)):run('readonly',s=>s.get(id)),
+    remove:id=>{mem.delete(id);return run('readwrite',s=>s.delete(id))}}})();
+
+const JM_COLS=['people','accounts','offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses'];
+const storageAdapter={driver:localDriver,media:mediaDriver,data:null,
+  init(){const apply=s=>{this.data=s&&s.v===1?s:jmSeed();JM_COLS.forEach(c=>{if(!Array.isArray(this.data[c]))this.data[c]=[]});this.data.meta=this.data.meta||{}};
+    const r=this.driver.load();
+    if(r&&typeof r.then==='function'){apply(null);r.then(s=>{apply(s);render()})}else{apply(r);if(!r){jmMigrate(this.data);this.driver.replace(this.data)}}},
+  list(c){return this.data[c].slice()},
+  get(c,id){return this.data[c].find(x=>x.id===id)||null},
+  put(c,row){const a=this.data[c],i=a.findIndex(x=>x.id===row.id);if(i>=0)a[i]=row;else a.unshift(row);this.saved(this.driver.upsert(c,row,this.data));return row},
+  remove(c,id){this.data[c]=this.data[c].filter(x=>x.id!==id);this.saved(this.driver.remove(c,id,this.data))},
+  meta(k,def){const v=this.data.meta[k];return v===undefined?def:v},
+  setMeta(k,v){this.data.meta[k]=v;this.saved(this.driver.replace(this.data))},
+  clearDemo(){JM_COLS.forEach(c=>{this.data[c]=this.data[c].filter(x=>!x.demo||/^me/.test(x.id))});this.data.meta.demoCleared=true;this.saved(this.driver.replace(this.data))},
+  reset(){this.data=jmSeed();this.saved(this.driver.replace(this.data))},
+  saved(ok){if(ok===false&&typeof toast==='function')toast('Browser storage is full or blocked: this change will not survive a reload')}};
+const jmId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- identity and roles ---------- */
+const JM_ROLES={player:'Player',scout:'Scout',coach:'Coach'};
+const jmRole=()=>JM_ROLES[storageAdapter.meta('role')]?storageAdapter.meta('role'):'player';
+const jmMeId=(role=jmRole())=>role==='player'?'me':'me-'+role;
+const jmPerson=id=>storageAdapter.get('people',id)||storageAdapter.get('accounts',id);
+const jmName=id=>{const p=jmPerson(id);return p&&p.name||'Unknown user'};
+const jmRoleOf=id=>{const p=jmPerson(id);return p?p.role||'player':'player'};
+const roleBdg=id=>{const r=jmRoleOf(id);return `<span class="role ${r}">${JM_ROLES[r]}</span>`};
+const jmOrg=id=>{const p=jmPerson(id);return p?p.org||p.club||'':''};
+
+/* ---------- seed ---------- */
+const JM_ATTRS={Technical:['finishing','passing','dribbling','defending'],Tactical:['positioning','decisions','pressing'],Physical:['speed','strength','stamina','agility'],Mental:['composure','leadership','workrate']};
+const JM_ATTR_KEYS=Object.values(JM_ATTRS).flat();
+function jmAttrs(seed,boost){const r=rnd('attr'+seed),o={};JM_ATTR_KEYS.forEach(k=>o[k]=Math.round(clamp(44+r()*36+((boost||{})[k]||0),20,95)));return o}
+const JM_BOOST={ST:{finishing:22,speed:8,defending:-18},Winger:{dribbling:20,speed:18,agility:14,defending:-12},CAM:{passing:18,decisions:12},CM:{passing:14,stamina:14,positioning:8},CDM:{defending:16,positioning:14,pressing:12},CB:{defending:24,strength:16,finishing:-18},FB:{stamina:18,speed:10,defending:10},GK:{composure:18,positioning:14,finishing:-24,dribbling:-16}};
+function jmSeed(){
+  const now=Date.now(),day=d=>iso(now-d*DAY);
+  const P=(id,name,age,pos,pos2,city,country,nat,club,avail,h,w,foot,st,spd,video,extra)=>Object.assign({id,demo:true,role:'player',name,age,sport:'soccer',pos,pos2,city,country,nationality:nat,club,avail,height:h,weight:w,foot,
+    stats:{apps:st[0],goals:st[1],assists:st[2],yc:st[3],injDays:st[4]},topSpeed:spd,topSpeedSrc:'self-reported',attrs:jmAttrs(id,JM_BOOST[pos]),
+    history:[{club,from:'2025',to:'now',level:'Academy',apps:st[0],goals:st[1]},{club:city+' Youth School',from:'2019',to:'2025',level:'Youth',apps:'',goals:''}],
+    bio:'Fictional demo profile for testing the marketplace.',videoScore:video||0,load:st[4]>30?'high':st[4]>12?'elevated':'low',shareHealth:true,views:Math.round(rnd('v'+id)()*60),created:now-(rnd('c'+id)()*40)*DAY},extra||{});
+  const people=[
+    P('p1','Arman Seitov',19,'ST','Winger','Almaty','Kazakhstan','Kazakh','Almaty Apex Academy','Open to Trials',182,74,'right',[24,17,6,2,4],33.1,78),
+    P('p2','Dias Kenes',21,'CM','CDM','Astana','Kazakhstan','Kazakh','Astana Steppe FC','Free Agent',178,72,'left',[28,4,11,5,16],30.4,71),
+    P('p3','Nursultan Abay',18,'Winger','ST','Shymkent','Kazakhstan','Kazakh','Shymkent Southern Stars','Open to Trials',174,66,'right',[22,9,12,1,0],34.0,84),
+    P('p4','Yerlan Ospan',22,'CB','FB','Oskemen','Kazakhstan','Kazakh','Oskemen Ridge Academy','Free Agent',191,84,'right',[30,3,1,7,44],30.1,0),
+    P('p5','Timur Zhak',19,'GK','','Pavlodar','Kazakhstan','Kazakh','Pavlodar River Youth','Open to Trials',193,85,'right',[18,0,0,1,8],27.6,62),
+    P('p6','Alikhan Mur',20,'FB','Winger','Karaganda','Kazakhstan','Kazakh','Karaganda Forge FC','Under Contract',177,70,'left',[26,2,9,4,6],32.2,0),
+    P('p7','Sanzhar Bek',17,'CAM','CM','Aktobe','Kazakhstan','Kazakh','Aktobe West Academy','Open to Trials',172,63,'both',[20,8,10,0,0],31.0,69),
+    P('p8','Jasur Karim',20,'CDM','CB','Tashkent','Uzbekistan','Uzbek','Tashkent Chinor Academy','Free Agent',184,78,'right',[27,2,5,8,10],30.8,0),
+    P('p9','Bektur Asan',23,'ST','','Bishkek','Kyrgyzstan','Kyrgyz','Bishkek Summit SC','Free Agent',186,80,'right',[25,13,3,3,22],31.7,58),
+    P('p10','Tiago Marinho',18,'Winger','CAM','Porto','Portugal','Portuguese','Porto Marinha Academy','Open to Trials',171,64,'left',[29,11,14,2,0],34.4,88),
+    P('p11','Lukas Brandt',21,'CB','CDM','Leipzig','Germany','German','Leipzig Nordpark U23','Under Contract',189,82,'right',[31,2,2,6,3],31.5,0),
+    P('p12','Kwame Asare',19,'CM','CAM','Accra','Ghana','Ghanaian','Accra Coastal Stars','Free Agent',180,73,'right',[26,6,8,3,9],32.8,75),
+    P('p13','Madina Tole',18,'Outside hitter','Opposite','Shymkent','Kazakhstan','Kazakh','Shymkent Spike Club','Open to Trials',184,70,'right',[22,0,0,0,0],'',0,{sport:'volleyball'}),
+    P('p14','Nurlan Berik',23,'Point guard','Shooting guard','Karaganda','Kazakhstan','Kazakh','Karaganda Forge Basket','Free Agent',188,82,'right',[26,312,141,9,12],'',0,{sport:'basketball'})];
+  const me=P('me','Your Player Profile',19,'CM','CAM','Almaty','Kazakhstan','','My Academy','Open to Trials',178,72,'right',[18,5,7,2,10],'',0,{demo:true,bio:'Edit this template to create your own profile.',views:3,shareHealth:false,load:''});
+  people.unshift(me);
+  const A=(id,name,role,org,city,bio)=>({id,demo:!/^me/.test(id),role,name,org,city,bio});
+  const accounts=[A('me-scout','You (scout)','scout','Your scouting desk','Almaty',''),A('me-coach','You (coach)','coach','Your team','Almaty',''),
+    A('a1','Gulnara Saken','scout','Steppe Talent Network (demo)','Astana','Youth scout, midfielders and wingers.'),A('a2','Marat Dzhun','coach','Almaty Apex Academy','Almaty','U21 head coach.'),
+    A('a3','Rui Valente','scout','Atlantic Pathways (demo)','Porto','European trial placements.'),A('a4','Sabine Koch','coach','Leipzig Nordpark U23','Leipzig','Development coach.'),
+    A('a5','Yaw Mensima','scout','Gulf of Guinea Scouting (demo)','Accra','West African academies.'),A('a6','Olzhas Temir','coach','Oskemen Ridge Academy','Oskemen','Academy director.')];
+  const O=(id,from,to,club,type,role,start,dur,loc,terms,note,status,ago)=>({id,demo:true,from,to,club,type,role,start,duration:dur,location:loc,terms,note,status,ts:now-ago*DAY});
+  const offers=[O('o1','a2','me','Almaty Apex Academy','Trial Invite','Central midfielder',day(-12),'1 week','Almaty','Accommodation and meals covered','We watched your last two matches.','Pending',1),
+    O('o2','a1','me','Astana Steppe FC','Academy Spot','Attacking midfielder',day(-30),'1 season','Astana','Stipend and schooling support','Come for a talk first.','Pending',3),
+    O('o3','a3','me','Porto Marinha Academy','Trial Invite','Midfielder',day(-45),'10 days','Porto','Travel not included','','Declined',9),
+    O('o4','me-scout','p3','Your scouting desk','Trial Invite','Winger',day(-20),'1 week','Almaty','Travel covered','Guardian welcome to attend.','Pending',2),
+    O('o5','me-scout','p12','Your scouting desk','Semi-Pro Contract','Central midfielder',day(-60),'6 months','Almaty','Monthly stipend','','Accepted',6)];
+  const M=(from,to,text,h,card)=>({id:jmId('m'),demo:true,thread:[from,to].sort().join('~'),from,to,text,card:card||null,ts:now-h*3600e3});
+  const messages=[M('a2','me','Salem! I coach the U21s here. Would a one-week trial work for you?',30),M('a2','me','The formal invite is attached.',29,{type:'offer',ref:'o1'}),M('me','a2','Thank you, coach. What should I bring?',27),
+    M('a1','me','Your passing range stood out. Can you share your profile?',70),M('me','a1','Of course, here it is.',68,{type:'cv',ref:'me'}),
+    M('me-scout','p12','Hello Kwame, we have a six-month offer for you.',140),M('p12','me-scout','Received. I accept and will confirm travel dates.',130)];
+  const injuries=[{id:'i1',demo:true,owner:'me',zone:'hamstring',date:day(120),severity:'Moderate',status:'Recovered',notes:'Sprinting in training'},{id:'i2',demo:true,owner:'me',zone:'ankle',date:day(9),severity:'Minor',status:'Recovering',notes:'Rolled it on a poor pitch'}];
+  const sessions=[];[[24,[300,5]],[17,[310,6]],[10,[330,6]],[3,[360,6]]].forEach(([ago,[min,rpe]],i)=>[0,2].forEach((o,k)=>sessions.push({id:'s'+i+k,demo:true,owner:'me',date:day(ago-o+1),type:k?'Match':'Training',minutes:k?90:min-90,rpe})));
+  const fin=(typeof MATCHES!=='undefined'?MATCHES:[]).filter(m=>m.src==='fx'&&m.st==='ft').sort((a,b)=>b.ko-a.ko).slice(0,4);
+  const txt=['Brave pressing from the first minute and it paid off.','The low block was disciplined, but the transitions were wasteful.','A tactical masterclass in the second half.','Pure chaos. Neither midfield could slow it down.'];
+  const tg=[['HighPress'],['LowBlock'],['TacticalMasterclass'],['Chaotic']];
+  const reviews=[];fin.forEach((m,i)=>[['a1',4.5],['a4',3.5]].forEach(([by,r],k)=>reviews.push({id:'r'+i+k,demo:true,key:m.id,by,rating:k?r-(i%2)*.5:r,tags:tg[(i+k)%4],motm:'',text:txt[(i+k)%4],spoiler:false,up:[],replies:k?[]:[{id:'rp'+i,by:'a2',text:'Agreed, the midfield battle decided it.',ts:now-5*3600e3}],ts:now-(i+k+1)*7*3600e3})));
+  const analyses=people.filter(p=>p.videoScore).map(p=>({id:'v-'+p.id,demo:true,owner:p.id,source:'demo',score:p.videoScore,ts:p.created,metrics:null}));
+  const mlists=[{id:'l1',demo:true,by:'a1',title:'Pressing worth studying',items:fin.slice(0,3).map(m=>({key:m.id,title:`${m.h} ${m.hs}–${m.as} ${m.a}`,href:lk('match',m.id)}))}];
+  return{v:1,meta:{role:'player'},people,accounts,offers,messages,reviews,mlists,injuries,sessions,checks:[],highlights:[{id:'h1',demo:true,owner:'p1',title:'Finishing compilation (demo entry, no video)',tag:'#Finishing',url:'',mediaId:'',ts:now-5*DAY}],analyses}}
+/* carry over data saved by the previous scouting version */
+function jmMigrate(db){try{const s=JSON.parse(localStorage.getItem('jm.scout.v1')||'null');if(s&&s.me&&s.me.name){const o=s.me,me=db.people.find(p=>p.id==='me');
+    Object.assign(me,{demo:false,name:o.name,age:o.age||me.age,sport:o.sport||me.sport,pos:o.pos||me.pos,pos2:o.pos2||'',city:o.city||'',country:o.country||'',height:o.height||'',weight:o.weight||'',foot:o.foot||'right',bio:o.bio||'',stats:{apps:o.apps||0,goals:o.goals||0,assists:o.assists||0,yc:o.yc||0,injDays:o.injDays||0}})}
+  const w=JSON.parse(localStorage.getItem('jm.load.v1')||'null');if(w){(w.weeks||[]).forEach((x,i)=>db.sessions.unshift({id:'old'+i,owner:'me',date:x.w,type:'Training',minutes:+x.min||0,rpe:+x.rpe||1}))}}catch(e){}}
+storageAdapter.init();
+
+
 /* === 11-tactics.js === */
 /* =====================================================================
-   Per-match tactical report (football) — rule-based, no AI service.
-   Built only from the ESPN match summary: formations, team stats,
-   shot/corner commentary and key events.
-   #dmatch/soccer/:league/:id/tactics  and the "Tactical report" tab on #match/:id
+   Tactics Analysis on every modern match page
+   #dmatch/:sport/:league/:id/tactics  and the "Tactics Analysis" tab on #match/:id
+   REAL (from ESPN): line-ups, formations, substitutions, team stats, and the
+   pitch location of shots, goals, fouls, corners and offsides.
+   ESTIMATED (modelled here, labelled on screen): average positions, passing
+   links, in/out-of-possession shapes, xG (location only) and PPDA.
+   The written report is deterministic; an AI narrative is optional and server-side.
    ===================================================================== */
+const TP={phase:'in',side:'h',half:1,pos:true,pass:true,trap:false,heat:false,ai:{}};
 const tcNum=v=>{const n=parseFloat(String(v==null?'':v).replace('%',''));return isFinite(n)?n:null};
 function tcStats(d,teamId){const t=((d.boxscore||{}).teams||[]).find(x=>String((x.team||{}).id)===String(teamId));const m={};((t||{}).statistics||[]).forEach(s=>m[s.name]=tcNum(s.displayValue));return m}
 const tcMin=x=>Math.floor(((x||{}).value||0)/60)+1;
+function tcTeams(d){const hc=((d.header||{}).competitions||[])[0]||{};const cs=hc.competitors||[];
+  return{H:dhSide(cs.find(c=>c.homeAway==='home')||cs[0]),A:dhSide(cs.find(c=>c.homeAway==='away')||cs[1]),state:((hc.status||{}).type||{}).state||'pre',date:hc.date}}
+/* located match events; commentary repeats some plays, so de-duplicate by play id */
+function tcEvents(d){const seen=new Set(),out=[];
+  (d.commentary||[]).forEach(c=>{const p=c.play;if(!p||!p.team||!p.type)return;const key=p.id||c.sequence;if(seen.has(key))return;seen.add(key);
+    const x=+p.fieldPositionX,y=+p.fieldPositionY;
+    out.push({type:p.type.text||'',team:p.team.displayName,x,y,has:isFinite(x)&&isFinite(y)&&(x>0||y>0),period:(p.period||{}).number||1,min:tcMin(p.clock),who:(((p.participants||[])[0]||{}).athlete||{}).displayName||''})});
+  return out}
+const tcIsShot=e=>/^Goal|Shot|Penalty - (Scored|Saved|Missed)|Woodwork/i.test(e.type);
+const tcIsGoal=e=>/^Goal|Penalty - Scored/i.test(e.type);
+/* location-only expected goals: distance and visible goal angle. x runs 0-100 toward the opposing goal */
+function tcXg(e){if(/Penalty/i.test(e.type))return .76;if(!e.has)return null;const dx=Math.max(.5,(100-e.x)*1.05),dy=(e.y-50)*.68,dist=Math.hypot(dx,dy);
+  const angle=Math.atan2(7.32*dx,dx*dx+dy*dy-13.4);const v=1/(1+Math.exp(-(-1.1+1.5*(angle<0?angle+Math.PI:angle)-.11*dist)));
+  return Math.round(clamp(v*(/Header/i.test(e.type)?.65:1),.01,.9)*100)/100}
 function tcShape(f){const p=String(f||'').split('-').map(Number).filter(n=>n>0);if(!p.length)return'Formation not published.';
   const back=p[0],front=p[p.length-1],mid=p.slice(1,-1).reduce((a,b)=>a+b,0);
-  const b=back===3?'a back three, so width comes from the wide midfielders':back===5?'a back five that protects the box first':'a back four with full-backs covering the flanks';
-  const m=mid>=5?'a crowded midfield built to control the centre':mid===4?'a balanced four across midfield':'a light midfield that gets the ball forward early';
-  const a=front>=3?'three forwards stretching the last line':front===2?'a strike pair':'a lone striker with support from behind';
-  return `${f}: ${b}, ${m}, and ${a}.`}
-function tcBuild(s){const poss=s.possessionPct,pass=s.totalPasses,acc=pass?s.accuratePasses/pass*100:null,long=pass?s.totalLongBalls/pass*100:null;
+  return `${f}: ${back===3?'a back three, with width from the wide midfielders':back===5?'a back five protecting the box':'a back four with full-backs covering the flanks'}, ${mid>=5?'a crowded midfield':mid===4?'a balanced midfield four':'a light midfield'}, and ${front>=3?'three forwards':front===2?'a strike pair':'a lone striker'}.`}
+function tcBuild(s,f){const poss=s.possessionPct,pass=s.totalPasses,acc=pass?s.accuratePasses/pass*100:null,long=pass?s.totalLongBalls/pass*100:null;
   if(poss==null)return{label:'Not enough data',text:'The source has not published passing data.'};
   const label=long!=null&&long>=16?'Direct':poss>=56?'Patient possession':poss<=44?'Counter-minded':'Mixed';
-  return{label,text:`${Math.round(poss)}% of the ball${acc!=null?`, ${Math.round(acc)}% pass accuracy`:''}${long!=null?`, ${Math.round(long)}% of passes played long`:''}.`}}
-function tcPress(s,opp){if(opp.possessionPct==null)return null;const acts=(s.totalTackles||0)+(s.interceptions||0)+(s.foulsCommitted||0);return acts/Math.max(opp.possessionPct/10,1)}
-const tcPressLabel=v=>v==null?'–':v>=7?'High intensity':v>=5?'Medium intensity':'Low intensity';
-function tcShots(d,teamName){const out=[];(d.commentary||[]).forEach(c=>{const p=c.play;if(!p||!p.team||p.team.displayName!==teamName)return;const t=(p.type||{}).text||'';
-  const w=/^Goal|Penalty - Scored/i.test(t)?3:/Shot On Target|Penalty - Saved/i.test(t)?2:/Shot (Off|Blocked)|Woodwork|Penalty - Missed/i.test(t)?1:/Corner/i.test(t)?.5:0;
-  if(w)out.push({m:tcMin(p.clock),w,t})});return out}
-function tcBins(shots){const b=Array(6).fill(0);shots.forEach(s=>b[Math.min(5,Math.floor((s.m-1)/15))]+=s.w);return b}
+  return{label,text:`${Math.round(poss)}% of the ball${acc!=null?`, ${Math.round(acc)}% pass accuracy`:''}${long!=null?`, ${Math.round(long)}% of passes long`:''}. Modelled build-up shape: ${String(f||'').startsWith('3')||poss>=50?'3-2-5':'2-4-4'}.`}}
+/* PPDA estimate: opponent passes per defensive action, whole pitch (the feed has no zone split for passes) */
+function tcPpda(s,opp){const acts=(s.totalTackles||0)+(s.interceptions||0)+(s.foulsCommitted||0);return acts&&opp.totalPasses?opp.totalPasses/acts:null}
+const tcPressLabel=v=>v==null?'–':v<=9?'High press':v<=14?'Medium block':'Low block';
 const TC_BIN=['1–15','16–30','31–45+','46–60','61–75','76–90+'];
-function tcTurning(d,H,A,bh,ba){
-  const ev=(d.keyEvents||[]).filter(e=>!e.shootout&&e.team);const side=e=>String(e.team.id||'')===String(H.id)||e.team.displayName===H.name?'h':'a';
-  const name=s=>s==='h'?H.name:A.name;let h=0,a=0;const c=[];
-  const subs=ev.filter(e=>/substitution/i.test((e.type||{}).text||'')).map(e=>({s:side(e),m:tcMin(e.clock)}));
-  ev.forEach(e=>{const t=(e.type||{}).text||'',m=tcMin(e.clock),s=side(e),who=((e.participants||[])[0]||{}).athlete;const n=who?who.displayName:'';
-    if(e.scoringPlay){const before=h-a;s==='h'?h++:a++;const after=h-a;
+const tcWeight=t=>/^Goal|Penalty - Scored/i.test(t)?3:/Shot On Target|Penalty - Saved/i.test(t)?2:/Shot|Woodwork|Penalty - Missed/i.test(t)?1:/Corner/i.test(t)?.5:0;
+const tcBins=ev=>{const b=Array(6).fill(0);ev.forEach(e=>{const w=tcWeight(e.type);if(w)b[Math.min(5,Math.floor((e.min-1)/15))]+=w});return b};
+function tcKey(d){return(d.keyEvents||[]).filter(e=>!e.shootout&&e.team).map(e=>({type:(e.type||{}).text||'',scoring:!!e.scoringPlay,teamName:e.team.displayName,teamId:String(e.team.id||''),min:tcMin(e.clock),who:(((e.participants||[])[0]||{}).athlete||{}).displayName||'',players:(e.participants||[]).map(p=>(p.athlete||{}).displayName)}))}
+function tcTurning(key,H,A,bh,ba){
+  const side=e=>e.teamId===String(H.id)||e.teamName===H.name?'h':'a';const name=s=>s==='h'?H.name:A.name;let h=0,a=0;const c=[];
+  const subs=key.filter(e=>/substitution/i.test(e.type)).map(e=>({s:side(e),m:e.min}));
+  key.forEach(e=>{const s=side(e),m=e.min;
+    if(e.scoring){const before=h-a;s==='h'?h++:a++;const after=h-a;
       const kind=after===0?'equalised':before===0?'went ahead':Math.abs(after)<Math.abs(before)?'pulled one back':'extended the lead';
       const fresh=subs.find(x=>x.s===s&&m-x.m>=0&&m-x.m<=12);
-      c.push({m,w:(after===0||before===0?4:2)+m/60+(fresh?.5:0),title:`${name(s)} ${kind} (${h}–${a})`,text:`${n?n+' scored. ':''}${fresh?`It came ${m-fresh.m} minutes after a substitution.`:''}`})}
-    else if(/red card/i.test(t))c.push({m,w:6,title:`${name(s)} down to ten`,text:`${n?n+' was sent off. ':''}The rest of the match was played with a numbers disadvantage.`})});
-  for(let i=1;i<6;i++){const sw=(bh[i]-ba[i])-(bh[i-1]-ba[i-1]);if(Math.abs(sw)>=4){const s=sw>0?'h':'a';
-    c.push({m:i*15+1,w:1+Math.abs(sw)/4,title:`Momentum swung to ${name(s)}`,text:`Their shot and corner pressure jumped in minutes ${TC_BIN[i]}.`})}}
+      c.push({m,w:(after===0||before===0?4:2)+m/60+(fresh?.5:0),title:`${name(s)} ${kind} (${h}–${a})`,text:`${e.who?e.who+' scored. ':''}${fresh?`It came ${m-fresh.m} minutes after a substitution.`:''}`})}
+    else if(/red card/i.test(e.type))c.push({m,w:6,title:`${name(s)} down to ten`,text:`${e.who?e.who+' was sent off. ':''}The rest of the match was played a player short.`})});
+  for(let i=1;i<6;i++){const sw=(bh[i]-ba[i])-(bh[i-1]-ba[i-1]);if(Math.abs(sw)>=4)c.push({m:i*15+1,w:1+Math.abs(sw)/4,title:`Momentum swung to ${name(sw>0?'h':'a')}`,text:`Their shot and corner pressure jumped in minutes ${TC_BIN[i]}.`})}
   return c.sort((x,y)=>y.w-x.w).slice(0,3).sort((x,y)=>x.m-y.m)}
-function tcReport(d){
-  const hc=((d.header||{}).competitions||[])[0]||{};const cs=hc.competitors||[];
-  const H=dhSide(cs.find(c=>c.homeAway==='home')||cs[0]),A=dhSide(cs.find(c=>c.homeAway==='away')||cs[1]);
-  const st=(hc.status||{}).type||{};
-  const sh=tcStats(d,H.id),sa=tcStats(d,A.id);
-  if(st.state==='pre'||sh.possessionPct==null)return'<div class="card empty">The tactical report appears once the match has started and the source publishes statistics.</div>';
-  const rf=id=>((d.rosters||[]).find(r=>String((r.team||{}).id)===String(id))||{}).formation;
-  const shh=tcShots(d,H.name),sha=tcShots(d,A.name),bh=tcBins(shh),ba=tcBins(sha),mx=Math.max(1,...bh,...ba);
-  const bHome=tcBuild(sh),bAway=tcBuild(sa),pH=tcPress(sh,sa),pA=tcPress(sa,sh);
-  const threat=s=>`${s.totalShots||0} shots, ${s.shotsOnTarget||0} on target${s.totalShots?` (${Math.round((s.shotsOnTarget||0)/s.totalShots*100)}%)`:''}, ${s.wonCorners||0} corner${s.wonCorners===1?'':'s'}, ${s.totalCrosses||0} cross${s.totalCrosses===1?'':'es'}.`;
-  const more=sum(bh)>sum(ba)?H:sum(ba)>sum(bh)?A:null;const ball=sh.possessionPct>sa.possessionPct?H:A;
-  const lead=+H.score>+A.score?H:+A.score>+H.score?A:null;
-  const summary=`${st.state==='in'?'So far, ':''}${ball.name} had more of the ball${more?`${more===ball?' and':', but'} ${more.name} created more shot and corner pressure`:', with chances evenly shared'}. ${lead?`${lead.name} ${st.state==='in'?'lead':'won'} ${Math.max(H.score,A.score)}–${Math.min(H.score,A.score)}.`:`It ${st.state==='in'?'is':'finished'} ${H.score}–${A.score}.`}`;
-  const col=(T,s,b,p)=>`<div class="card pad"><div class="blk-h">${dhLogo(T.logo,T.name,22)} ${esc(T.name)}</div>
-    <div class="tc-k">Shape</div><p>${esc(tcShape(rf(T.id)))}</p>
-    <div class="tc-k">Build-up · <b>${esc(b.label)}</b></div><p>${esc(b.text)}</p>
-    <div class="tc-k">Pressing · <b>${tcPressLabel(p)}</b></div><p>${p!=null?`${p.toFixed(1)} tackles, interceptions and fouls for every 10% of opponent possession.`:'–'}</p>
-    <div class="tc-k">Threat</div><p>${esc(threat(s))}</p></div>`;
-  const tp=tcTurning(d,H,A,bh,ba);
-  return `<div class="card pad tc-sum"><div class="blk-h">Tactical report ${DERIVED}<span>rule-based · from ESPN match data</span></div><p>${esc(summary)}</p></div>
-    <div class="dh-2col tc-cols">${col(H,sh,bHome,pH)}${col(A,sa,bAway,pA)}</div>
-    <div class="card pad"><div class="blk-h">Momentum <span>shots and corners per 15 minutes</span></div><div class="tc-mom">${TC_BIN.map((l,i)=>`<div class="tc-bin" title="${l}: ${esc(H.name)} ${bh[i]}, ${esc(A.name)} ${ba[i]}"><div class="tc-up"><i style="height:${bh[i]/mx*100}%"></i></div><div class="tc-dn"><i style="height:${ba[i]/mx*100}%"></i></div><span class="mono">${l}</span></div>`).join('')}</div><div class="faint" style="font-size:12px">Above the line: ${esc(H.name)} · below: ${esc(A.name)}</div></div>
-    <div class="card pad" style="margin-top:12px"><div class="blk-h">Turning points</div>${tp.length?tp.map(x=>`<div class="tc-tp"><span class="mono">${x.m}'</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.text)}</div></div></div>`).join(''):'<div class="faint">No decisive swings: no goals, red cards or sharp momentum changes.</div>'}</div>
-    <p class="faint" style="font-size:12px">Pressing intensity is a proxy from defensive actions; the source has no tracking data.</p>`;
-}
-const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcReport(d),dhSkel(6));
+function tcBattle(H,A,sh,sa,fh,fa){
+  const long=s=>s.totalPasses?s.totalLongBalls/s.totalPasses:0;
+  if(Math.abs(long(sh)-long(sa))>=.06){const d=long(sh)>long(sa);return{title:'Direct play against circulation',text:`${(d?H:A).name} went long far more often, while ${(d?A:H).name} circulated. Second balls in midfield were the contest.`}}
+  if(String(fh).startsWith('3')!==String(fa).startsWith('3'))return{title:'Wing-backs against full-backs',text:`${(String(fh).startsWith('3')?H:A).name} used a back three, creating a wide mismatch with the opposing four.`};
+  if(Math.abs((sh.totalCrosses||0)-(sa.totalCrosses||0))>=8){const t=(sh.totalCrosses||0)>(sa.totalCrosses||0)?H:A,o=t===H?A:H;return{title:'Crosses against the box defence',text:`${t.name} kept delivering from wide areas, testing ${o.name} in the air.`}}
+  const ph=tcPpda(sh,sa),pa=tcPpda(sa,sh);return{title:'The midfield press',text:ph&&pa?`${(ph<pa?H:A).name} pressed harder (estimated PPDA ${Math.min(ph,pa).toFixed(1)} against ${Math.max(ph,pa).toFixed(1)}).`:'Neither side gave a clear pressing signal in the published data.'}}
 
-/* Live Data match page: Match centre | Tactical report */
+/* ---------- pitch model ---------- */
+/* starting XI for the chosen half; the 2nd-half view applies substitutions made up to minute 46 */
+function tcEleven(roster,key,teamId,teamName,half){
+  const r=Object.assign({},roster,{roster:(roster.roster||[]).map(x=>Object.assign({},x))});
+  if(half===2)key.filter(e=>/substitution/i.test(e.type)&&(e.teamId===String(teamId)||e.teamName===teamName)&&e.min<=47).forEach(e=>{
+    const[inN,outN]=e.players;const o=r.roster.find(x=>x.starter&&(x.athlete||{}).displayName===outN),i=r.roster.find(x=>(x.athlete||{}).displayName===inN);
+    if(o&&i){i.starter=true;i.position=o.position;i.formationPlace=o.formationPlace;o.starter=false}});
+  return r}
+function tcRole(ab){const a=String(ab||'').toUpperCase();if(a==='G'||a==='GK')return'GK';if(/^(CD|CB|SW|D)(-|$)/.test(a))return'CB';if(/^(LB|RB|LWB|RWB)/.test(a))return'FB';if(/^(DM|CDM|LDM|RDM)/.test(a))return'DM';if(/^(CAM|AM)(-[LR])?$/.test(a))return'AM';if(/^(LW|RW|LF|RF)|^W/.test(a))return'W';if(/^(F|CF|ST|S)(-|$)/.test(a))return'F';if(/^(LM|RM)/.test(a))return'WM';return'CM'}
+/* returns [{x,y,p}] with x 0-100 attacking to the right, y 0 = left touchline */
+function tcLayout(r,phase){
+  const rows=dhLineRows(r);const all=rows.flat();if(!all.length)return[];
+  const P=all.map(p=>{const ab=(p.position||{}).abbreviation||'';return{p,role:tcRole(ab),lat:dhSideOrd(ab)}});
+  const gk=P.find(q=>q.role==='GK')||P[0];const out=P.filter(q=>q!==gk);
+  const spread=(list,x,lo,hi)=>list.sort((a,b)=>a.lat-b.lat).map((q,i)=>({p:q.p,x,y:list.length===1?(lo+hi)/2:lo+i*(hi-lo)/(list.length-1)}));
+  const back3=String(r.formation||'').startsWith('3');
+  const att={F:6,W:5,AM:4,WM:3.4,FB:3.2,CM:2.6,DM:1.8,CB:1};
+  const sorted=out.slice().sort((a,b)=>att[b.role]-att[a.role]);
+  if(phase==='in'){
+    const wide=sorted.filter(q=>q.lat===0||q.lat===4);const widths=[wide.find(q=>q.lat===0),wide.find(q=>q.lat===4)].filter(Boolean);
+    const front=[...widths,...sorted.filter(q=>!widths.includes(q))].slice(0,5);const rest=sorted.filter(q=>!front.includes(q));
+    const back=rest.slice(-3),mid=rest.slice(0,-3);
+    return[{p:gk.p,x:7,y:50},...spread(back,28,22,78),...spread(mid,50,35,65),...spread(front,79,9,91)]}
+  const nB=back3?5:4,nF=back3?1:2;const def=sorted.slice().reverse();
+  const back=def.slice(0,nB),front=sorted.filter(q=>!back.includes(q)).slice(0,nF),mid=sorted.filter(q=>!back.includes(q)&&!front.includes(q));
+  return[{p:gk.p,x:6,y:50},...spread(back,22,12,88),...spread(mid,39,14,86),...spread(front,55,38,62)]}
+const tcShapeName=(phase,f)=>phase==='in'?'3-2-5 build-up':String(f||'').startsWith('3')?'5-4-1 block':'4-4-2 mid-block';
+function tcGrid(ev,cols=6,rows=4){const g=Array.from({length:cols*rows},()=>0);ev.filter(e=>e.has).forEach(e=>{g[Math.min(rows-1,Math.floor(e.y/100*rows))*cols+Math.min(cols-1,Math.floor(e.x/100*cols))]++});return g}
+const tcPitchLines=`<g class="tc-lines"><rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/><rect x="0" y="24.84" width="5.5" height="18.32"/><rect x="99.5" y="24.84" width="5.5" height="18.32"/></g>`;
+function tcPitch(d){
+  const T=tcTeams(d),team=TP.side==='h'?T.H:T.A,key=tcKey(d),sx=x=>(x*1.05).toFixed(1),sy=y=>(y*.68).toFixed(1);
+  const raw=(d.rosters||[]).find(r=>String((r.team||{}).id)===String(team.id)&&(r.roster||[]).some(x=>x.starter));
+  const ev=tcEvents(d).filter(e=>e.team===team.name&&(TP.half===1?e.period===1:e.period>=2));
+  const R=raw&&tcEleven(raw,key,team.id,team.name,TP.half);const nodes=R?tcLayout(R,TP.phase):[];
+  let layers='';
+  if(TP.heat){const g=tcGrid(ev),mx=Math.max(1,...g);layers+=g.map((v,i)=>v?`<rect class="tc-heat" x="${(i%6)*17.5}" y="${Math.floor(i/6)*17}" width="17.5" height="17" style="opacity:${(.12+.6*v/mx).toFixed(2)}"><title>${v} located events</title></rect>`:'').join('')}
+  if(TP.trap){const g=tcGrid(ev.filter(e=>/Foul/i.test(e.type)&&e.x>45));g.map((v,i)=>({v,i})).filter(c=>c.v).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>layers+=`<g><rect class="tc-trap" x="${(c.i%6)*17.5}" y="${Math.floor(c.i/6)*17}" width="17.5" height="17"/><text class="tc-trapn" x="${(c.i%6)*17.5+8.7}" y="${Math.floor(c.i/6)*17+10}">${c.v}</text></g>`)}
+  if(TP.pass&&nodes.length){const seen=new Set(),links=[];nodes.forEach((a,i)=>nodes.map((b,j)=>({j,d:Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68)})).filter(o=>o.j!==i).sort((x,y)=>x.d-y.d).slice(0,3).forEach(o=>{const k=Math.min(i,o.j)+'-'+Math.max(i,o.j);if(!seen.has(k)){seen.add(k);links.push({a,b:nodes[o.j],d:o.d})}}));
+    const s=tcStats(d,team.id),vol=clamp((s.totalPasses||350)/450,.5,1.5),mid=n=>/^(CM|DM|CB|AM)$/.test(tcRole((n.p.position||{}).abbreviation))?1.35:1;
+    layers+=links.map(l=>`<line class="tc-pass" x1="${sx(l.a.x)}" y1="${sy(l.a.y)}" x2="${sx(l.b.x)}" y2="${sy(l.b.y)}" style="stroke-width:${clamp(14/l.d*vol*mid(l.a)*mid(l.b),.25,2.2).toFixed(2)}"/>`).join('')}
+  layers+=ev.filter(e=>tcIsShot(e)&&e.has&&!/Penalty/.test(e.type)).map(e=>`<circle class="tc-shot${tcIsGoal(e)?' goal':''}" cx="${sx(e.x)}" cy="${sy(e.y)}" r="${(.7+tcXg(e)*4).toFixed(1)}"><title>${esc(e.min+"' "+e.who+' · '+e.type+' · xG '+tcXg(e))}</title></circle>`).join('');
+  if(TP.pos)layers+=nodes.map(n=>{const a=n.p.athlete||{};return`<g class="tc-node${TP.side==='a'?' away':''}"><title>${esc((a.displayName||'')+' · '+((n.p.position||{}).abbreviation||''))}</title><circle cx="${sx(n.x)}" cy="${sy(n.y)}" r="3"/><text class="n" x="${sx(n.x)}" y="${(+sy(n.y)+1).toFixed(1)}">${esc(n.p.jersey||'')}</text><text x="${sx(n.x)}" y="${(+sy(n.y)+6.2).toFixed(1)}">${esc(cut(a.lastName||lastNames(a.displayName||''),11))}</text></g>`}).join('');
+  const btn=(k,v,l)=>`<button class="${String(TP[k])===String(v)?'on':''}" data-tp="${k}" data-v="${v}">${esc(l)}</button>`;
+  const tog=(k,l,tag)=>`<label class="chip tc-tog"><input type="checkbox" data-tpl="${k}" ${TP[k]?'checked':''}> ${l} <em>${tag}</em></label>`;
+  return `<div class="blk-h">Pitch analysis <span>${esc(team.name)} · attacking left to right · ${esc(tcShapeName(TP.phase,R&&R.formation))}</span></div>
+    <div class="tc-ctl"><div class="seg">${btn('phase','in','In possession')}${btn('phase','out','Out of possession')}</div><div class="seg">${btn('side','h',cut(T.H.name,16))}${btn('side','a',cut(T.A.name,16))}</div><div class="seg">${btn('half',1,'1st half')}${btn('half',2,'2nd half')}</div></div>
+    <div class="chips" style="margin:8px 0">${tog('pos','Average positions','model')}${tog('pass','Passing network','model')}${tog('trap','Pressing traps','real fouls')}${tog('heat','Action heatmap','real events')}</div>
+    <div class="tc-pitchwrap"><svg class="tc-pitch" viewBox="-2 -2 109 72" role="img" aria-label="Tactical pitch for ${esc(team.name)}"><rect class="tc-grass" x="-2" y="-2" width="109" height="72"/>${tcPitchLines}${layers}</svg></div>
+    ${nodes.length?'':'<div class="faint">The line-up has not been published, so positions cannot be drawn.</div>'}
+    <div class="faint" style="font-size:12px;margin-top:6px">Circles sized by xG are real shot locations. Traps ring the three busiest zones where this team committed fouls in the attacking half. Positions and passing links are <b>modelled from the formation</b>: the free feed has no tracking or passing data.</div>`}
+/* momentum areas + cumulative xG lines, 0-95 minutes */
+function tcFlow(d){
+  const T=tcTeams(d),ev=tcEvents(d),key=tcKey(d),end=Math.max(90,...ev.map(e=>e.min),...key.map(e=>e.min));
+  const W=600,H=230,L=34,R=10,mid=115,x=m=>L+(W-L-R)*m/end;
+  const bins=Math.ceil(end/5),ph=Array(bins).fill(0),pa=Array(bins).fill(0);
+  ev.forEach(e=>{const w=tcWeight(e.type)+(/Corner|Shot|Goal/i.test(e.type)?0:0);if(!w)return;(e.team===T.H.name?ph:pa)[Math.min(bins-1,Math.floor((e.min-1)/5))]+=w});
+  const mx=Math.max(3,...ph,...pa);const bar=(v,i,up)=>v?`<rect class="tc-mbar ${up?'h':'a'}" x="${x(i*5)+1}" y="${up?mid-v/mx*88:mid}" width="${Math.max(2,x(5)-x(0)-2)}" height="${(v/mx*88).toFixed(1)}"><title>Minutes ${i*5+1}-${i*5+5}: pressure ${v}</title></rect>`:'';
+  const cum=name=>{let s=0;const pts=[[0,0]];ev.filter(e=>e.team===name&&tcIsShot(e)).sort((a,b)=>a.min-b.min).forEach(e=>{const g=tcXg(e);if(g==null)return;pts.push([e.min,s]);s+=g;pts.push([e.min,s])});pts.push([end,s]);return{pts,s}};
+  const ch=cum(T.H.name),ca=cum(T.A.name),gm=Math.max(1,ch.s,ca.s);const path=(c,up)=>c.pts.map(([m,v],i)=>(i?'L':'M')+x(m).toFixed(1)+' '+(up?mid-v/gm*88:mid+v/gm*88).toFixed(1)).join('');
+  const marks=key.filter(e=>e.scoring||/red card|substitution/i.test(e.type)).map(e=>{const up=e.teamName===T.H.name,y=up?14:H-26,cx=x(e.min).toFixed(1);
+    return `<g><title>${esc(`${e.min}' ${e.teamName}: ${e.type}${e.who?' · '+e.who:''}`)}</title>${e.scoring?`<circle class="tc-g" cx="${cx}" cy="${y}" r="5"/>`:/red/i.test(e.type)?`<rect class="tc-r" x="${cx-3}" y="${y-5}" width="6" height="10"/>`:`<path class="tc-s" d="M${cx} ${y-4}l4 7h-8z"/>`}</g>`}).join('');
+  return `<div class="blk-h">Momentum and xG flow <span>xG estimated from shot location: ${esc(T.H.name)} ${ch.s.toFixed(2)} · ${esc(T.A.name)} ${ca.s.toFixed(2)}</span></div>
+    <svg class="tc-flow" viewBox="0 0 ${W} ${H}" role="img" aria-label="Momentum and expected goals timeline">${ph.map((v,i)=>bar(v,i,true)).join('')}${pa.map((v,i)=>bar(v,i,false)).join('')}
+    <line class="tc-axis" x1="${L}" x2="${W-R}" y1="${mid}" y2="${mid}"/><path class="tc-xg h" d="${path(ch,true)}"/><path class="tc-xg a" d="${path(ca,false)}"/>${marks}
+    ${[0,15,30,45,60,75,90].map(m=>`<text x="${x(m)}" y="${H-6}">${m}'</text>`).join('')}<text x="4" y="20">${esc(cut(T.H.abbr||T.H.name,4))}</text><text x="4" y="${H-30}">${esc(cut(T.A.abbr||T.A.name,4))}</text></svg>
+    <div class="faint" style="font-size:12px">Bars: shot and corner pressure per 5 minutes. Lines: cumulative xG. ● goal · ▮ red card · ▲ substitution. Home above the axis, away below.</div>`}
+function tcReport(d,league,id){
+  const T=tcTeams(d),H=T.H,A=T.A,sh=tcStats(d,H.id),sa=tcStats(d,A.id);
+  if(T.state==='pre'||sh.possessionPct==null)return'<div class="card empty">Tactics Analysis opens once the match has started and the source publishes statistics.</div>';
+  const rf=t=>((d.rosters||[]).find(r=>String((r.team||{}).id)===String(t.id))||{}).formation;
+  const ev=tcEvents(d),key=tcKey(d),bh=tcBins(ev.filter(e=>e.team===H.name)),ba=tcBins(ev.filter(e=>e.team===A.name));
+  const threat=s=>`${s.totalShots||0} shots, ${s.shotsOnTarget||0} on target, ${s.wonCorners||0} corner${s.wonCorners===1?'':'s'}, ${s.totalCrosses||0} crosses.`;
+  const more=sum(bh)>sum(ba)?H:sum(ba)>sum(bh)?A:null,ball=sh.possessionPct>sa.possessionPct?H:A,lead=+H.score>+A.score?H:+A.score>+H.score?A:null;
+  const summary=`${T.state==='in'?'So far, ':''}${ball.name} had more of the ball${more?`${more===ball?' and':', but'} ${more.name} created more shot and corner pressure`:', with chances evenly shared'}. ${lead?`${lead.name} ${T.state==='in'?'lead':'won'} ${Math.max(H.score,A.score)}–${Math.min(H.score,A.score)}.`:`It ${T.state==='in'?'is':'finished'} ${H.score}–${A.score}.`}`;
+  const col=(t,s,o)=>{const b=tcBuild(s,rf(t)),p=tcPpda(s,o);return`<div class="card pad"><div class="blk-h">${dhLogo(t.logo,t.name,22)} ${esc(t.name)}</div>
+    <div class="tc-k">Shape</div><p>${esc(tcShape(rf(t)))}</p><div class="tc-k">Build-up · <b>${esc(b.label)}</b></div><p>${esc(b.text)}</p>
+    <div class="tc-k">Pressing · <b>${tcPressLabel(p)}</b></div><p>${p!=null?`Estimated PPDA ${p.toFixed(1)} (opponent passes per tackle, interception or foul, whole pitch; lower means more pressing).`:'Not enough data.'}</p>
+    <div class="tc-k">Threat</div><p>${esc(threat(s))}</p></div>`};
+  const tp=tcTurning(key,H,A,bh,ba),battle=tcBattle(H,A,sh,sa,rf(H),rf(A)),ck=league+'/'+id,ai=TP.ai[ck];
+  TP.cur={league,id,d};
+  return `<div class="card pad tc-sum"><div class="blk-h">Automated tactical report ${DERIVED}<span>rule-based · from ESPN match data</span></div><p>${esc(summary)}</p></div>
+    <div class="card pad" style="margin-bottom:12px" id="tcpitch">${tcPitch(d)}</div>
+    <div class="card pad" style="margin-bottom:12px">${tcFlow(d)}</div>
+    <div class="dh-2col tc-cols">${col(H,sh,sa)}${col(A,sa,sh)}</div>
+    <div class="dh-2col tc-cols"><div class="card pad"><div class="blk-h">Key tactical battle</div><b>${esc(battle.title)}</b><p class="muted">${esc(battle.text)}</p></div>
+    <div class="card pad"><div class="blk-h">Turning points</div>${tp.length?tp.map(x=>`<div class="tc-tp"><span class="mono">${x.m}'</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.text)}</div></div></div>`).join(''):'<div class="faint">No decisive swings: no goals, red cards or sharp momentum changes.</div>'}</div></div>
+    <div class="card pad"><div class="blk-h">AI narrative <span>optional · needs a key on the server</span></div><div id="tcai">${ai?`<p style="white-space:pre-line">${esc(ai.text)}</p><div class="faint" style="font-size:12px">${esc(ai.note)}</div>`:`<button class="btn sm" data-tcai="${esc(ck)}">Write AI narrative</button>`}</div></div>
+    <div class="btns" style="margin-top:10px"><button class="btn sm" data-msgcard="tactics" data-ref="${esc(ck)}" data-title="${esc(H.name+' '+H.score+'–'+A.score+' '+A.name)}">Share this analysis in chat</button></div>`}
+const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcReport(d,league,id),dhSkel(6));
+/* basketball, hockey, volleyball: statistical edges from the box score */
+function tcOther(sport,d){const T=tcTeams(d);const bx=((d.boxscore||{}).teams||[]);if(bx.length<2)return'<div class="card empty">No team statistics are published for this match yet.</div>';
+  const H=T.H,A=T.A,h=tcStats(d,H.id),a=tcStats(d,A.id);const label={};(bx[0].statistics||[]).forEach(s=>label[s.name]=s.label||s.displayName||s.name);
+  const edges=Object.keys(h).filter(k=>h[k]!=null&&a[k]!=null&&(h[k]+a[k])>0&&!/streak|last|avg|per game|against/i.test(label[k]||k)).map(k=>({k,h:h[k],a:a[k],d:Math.abs(h[k]-a[k])/((h[k]+a[k])/2)})).sort((x,y)=>y.d-x.d).slice(0,6);
+  return `<div class="card pad tc-sum"><div class="blk-h">Match analysis ${DERIVED}<span>${esc(dhSportName(sport))} · rule-based from the box score</span></div><p>${esc(+H.score>+A.score?H.name:+A.score>+H.score?A.name:'Neither side')} ${+H.score===+A.score?'is ahead':'came out ahead'} (${esc(H.score)}–${esc(A.score)}). The biggest statistical gaps are below.</p></div>
+    <div class="card dh-stats"><div class="dh-tbl-h">${esc(H.name)} · biggest edges · ${esc(A.name)}</div>${edges.map(e=>`<div class="dh-srow"><span class="mono">${e.h}</span><span class="dh-sl">${esc(label[e.k]||e.k)}</span><span class="mono">${e.a}</span><div class="dh-sbar"><i style="width:${Math.round(e.h/(e.h+e.a)*100)}%"></i><b style="width:${Math.round(e.a/(e.h+e.a)*100)}%"></b></div></div>`).join('')||'<div class="empty">No comparable statistics.</div>'}</div>`}
 const _tcDMatch=vDMatch;
 vDMatch=function(p){const [sport,league,id,view]=dhParts(p);const lg=dhLeague(sport,league);
-  if(sport!=='soccer'||!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
-  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactical report</a></div>`;
+  if(sport==='tennis'||!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
+  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactics Analysis</a></div>`;
   if(view!=='tactics')return `<div class="dh" style="padding-bottom:0">${bar}</div>`+_tcDMatch(p);
-  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactical report</div>${bar}${tcLoad(league,id)}</div>`};
-
-/* original match page: find the same fixture on ESPN, then report on it */
+  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactics Analysis</div>${bar}${sport==='soccer'?tcLoad(league,id):dhAsync([['summary',{sport,league,id}]],d=>dhBad(d)?dhErr(d):tcOther(sport,d),dhSkel(5))}</div>`};
+/* embedded match page: find the same fixture on ESPN; otherwise summarise what the page itself knows */
+function tcOffline(m,why){return `<div class="card pad tc-sum"><div class="blk-h">Tactical summary ${DERIVED}<span>offline fallback</span></div><p>${esc(describeMatch(m))}</p><p>${esc(m.h)}: ${esc(tcShape((coachOf(m.h)||{}).form||''))}</p><p>${esc(m.a)}: ${esc(tcShape((coachOf(m.a)||{}).form||''))}</p><div class="faint" style="font-size:12px">${esc(why)}</div></div>`}
 function matchTactics(m){
   const league=LL_COMP[m.comp];
-  if(!league||!isFinite(m.ko))return notice('Tactical reports are available for football matches in the five big leagues and European cups.');
+  if(!league||!isFinite(m.ko))return tcOffline(m,'The live source does not cover this competition, so only embedded data is used.');
   const days=uniq([llUtcDay(m.ko),llUtcDay(m.ko-864e5)]);
   return dhAsync(days.map(d=>['scoreboard',{sport:'soccer',league,dates:d}]),(...sbs)=>{
     const hit=llFindEvent(m,sbs.filter(x=>!dhBad(x)).flatMap(x=>x.events||[]));
-    return hit?tcLoad(league,hit.e.id):'<div class="card empty">This fixture was not found on the live source, so there is no data to analyse.</div>'},dhSkel(5));
+    return hit&&hit.state!=='pre'?tcLoad(league,hit.e.id):tcOffline(m,hit?'The match has not started: live analysis appears after kick-off.':'This fixture could not be loaded from the live source.')},dhSkel(5));
 }
+const tcRedraw=()=>{const box=document.getElementById('tcpitch');if(box&&TP.cur)box.innerHTML=tcPitch(TP.cur.d)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tp]');if(b){TP[b.dataset.tp]=b.dataset.tp==='half'?+b.dataset.v:b.dataset.v;tcRedraw();return}
+  const ai=e.target.closest&&e.target.closest('[data-tcai]');if(!ai)return;const ck=ai.dataset.tcai,[league,id]=ck.split('/');const box=document.getElementById('tcai');box.innerHTML=dhSkel(2);
+  const done=(text,note)=>{TP.ai[ck]={text,note};const x=document.getElementById('tcai');if(x)x.innerHTML=`<p style="white-space:pre-line">${esc(text)}</p><div class="faint" style="font-size:12px">${esc(note)}</div>`};
+  fetch('/api/aireport?'+new URLSearchParams({sport:'soccer',league,id}),{headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.text)done(j.text,'AI-written from the match statistics by '+(j.model||'a language model')+'. It can be wrong: check it against the data above.');
+    else done('No AI narrative: '+(j.error||'the service is unavailable')+'.','The rule-based report above is complete without it.')}).catch(()=>done('No AI narrative: the server could not be reached.','The rule-based report above works without it.'))});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tpl){TP[t.dataset.tpl]=t.checked;tcRedraw()}});
 
 
 /* === 12-scout.js === */
 /* =====================================================================
-   Scouting: player CV (#cv), talent marketplace (#scout), offers (#offers)
-   Demo scope: everything lives in this browser. Nothing is sent anywhere.
-   Seed profiles are fictional. Shared CV links carry the profile in the URL
-   hash, so every field is re-validated and escaped when a link is opened.
+   Roles, player CVs, highlight hub, talent marketplace and offers
+   #marketplace (#scout) · #cv · #cv/p/:id (scout-ready view) · #cv/view/:data · #offers
+   Data goes through storageAdapter only. Shared CV links carry the profile in the
+   URL hash, so every field is re-validated and escaped when a link is opened.
    ===================================================================== */
-const SC_KEY='jm.scout.v1';
-const SC_AVAIL=['Free agent','Open to trials','Under contract'];
+const SC_AVAIL=['Free Agent','Open to Trials','Under Contract'];
 const SC_SPORTS=['soccer','basketball','hockey','tennis','volleyball'];
-const SC=(function(){const d={me:null,offers:[]};try{const s=JSON.parse(localStorage.getItem(SC_KEY)||'null');if(s){d.me=s.me||null;d.offers=Array.isArray(s.offers)?s.offers:[]}}catch(e){}return d})();
-const scSave=()=>{try{localStorage.setItem(SC_KEY,JSON.stringify({me:SC.me,offers:SC.offers}))}catch(e){}};
-const SC_F={sport:'all',pos:'',city:'',min:16,max:45,avail:'all',comp:0,load:'all'};
-const scSeed=[['s1','Arman S.',19,'soccer','Striker','Winger','Almaty','Open to trials',182,74,'right',[24,17,6],'typical'],
- ['s2','Dias K.',21,'soccer','Central midfielder','Defensive midfielder','Astana','Free agent',178,72,'left',[28,4,11],'typical'],
- ['s3','Madina T.',18,'volleyball','Outside hitter','Opposite','Shymkent','Open to trials',184,70,'right',[22,0,0],'low'],
- ['s4','Nurlan B.',23,'basketball','Point guard','Shooting guard','Karaganda','Free agent',188,82,'right',[26,12,7],'caution'],
- ['s5','Ilya P.',20,'hockey','Defenceman','','Ust-Kamenogorsk','Under contract',186,88,'left',[31,3,14],'typical'],
- ['s6','Aliya N.',17,'tennis','Singles','Doubles','Almaty','Open to trials',172,61,'right',[19,0,0],'typical'],
- ['s7','Yerlan A.',22,'soccer','Centre-back','Right-back','Aktobe','Free agent',191,84,'right',[30,3,1],'high'],
- ['s8','Timur Z.',19,'soccer','Goalkeeper','','Pavlodar','Open to trials',193,85,'right',[18,0,0],'typical']]
- .map(r=>({id:r[0],demo:true,name:r[1],age:r[2],sport:r[3],pos:r[4],pos2:r[5],city:r[6],country:'Kazakhstan',avail:r[7],height:r[8],weight:r[9],foot:r[10],apps:r[11][0],goals:r[11][1],assists:r[11][2],yc:2,injDays:r[12]==='high'?46:6,clubs:'Academy side | 2022–2025',bio:'Fictional demo profile used to show how the marketplace works.',video:'',load:r[12]}));
-
+const SC_TAGS=['#Finishing','#PressResistance','#1v1Defending','#Passing','#Pace','#Goalkeeping','#SetPieces','#Other'];
+const OF_TYPES=['Trial Invite','Academy Spot','Semi-Pro Contract','Pro Contract'];
+const SC_F={q:'',sport:'all',pos:'',city:'',min:16,max:45,avail:'all',score:0,speed:0,foot:'all',low:false,sort:'boost'};
+const SC_SEEN=new Set();
 /* ---------- validation ---------- */
 const scStr=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u0009\u000b-\u001f]/g,'').slice(0,n).trim();
-const scInt=(v,lo,hi)=>{const n=Math.round(+v);return isFinite(n)&&String(v).trim()!==''?Math.min(hi,Math.max(lo,n)):''};
+const scInt=(v,lo,hi)=>{const n=Math.round(+v);return isFinite(n)&&String(v==null?'':v).trim()!==''?Math.min(hi,Math.max(lo,n)):''};
 function scVideo(u){try{const x=new URL(String(u||''));if(x.protocol!=='https:')return null;const h=x.hostname.replace(/^www\.|^m\./,'');
   let id='';if(h==='youtu.be')id=x.pathname.slice(1);else if(h==='youtube.com')id=x.searchParams.get('v')||(x.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)||[])[1]||'';
   if(/^[A-Za-z0-9_-]{11}$/.test(id))return{yt:id,url:'https://www.youtube.com/watch?v='+id};
   if(h==='tiktok.com'||h==='vm.tiktok.com')return{url:x.href};return null}catch(e){return null}}
-function scClean(o){o=o||{};const v=scVideo(o.video);
-  return{id:scStr(o.id,40)||'me',name:scStr(o.name,40),age:scInt(o.age,16,60),sport:SC_SPORTS.includes(o.sport)?o.sport:'soccer',pos:scStr(o.pos,40),pos2:scStr(o.pos2,40),city:scStr(o.city,40),country:scStr(o.country,40),
-    avail:SC_AVAIL.includes(o.avail)?o.avail:'Open to trials',height:scInt(o.height,120,240),weight:scInt(o.weight,35,180),foot:['right','left','both'].includes(o.foot)?o.foot:'right',
-    apps:scInt(o.apps,0,200),goals:scInt(o.goals,0,500),assists:scInt(o.assists,0,500),yc:scInt(o.yc,0,100),injDays:scInt(o.injDays,0,1000),clubs:scStr(o.clubs,500),bio:scStr(o.bio,400),video:v?v.url:'',load:['low','typical','caution','high'].includes(o.load)?o.load:''}}
-function scComplete(p){const f=['name','age','pos','city','country','height','weight','apps','clubs','bio','video'];return Math.round(f.filter(k=>String(p[k]==null?'':p[k])!=='').length/f.length*100)}
-const scAll=()=>[...(SC.me&&SC.me.name?[Object.assign({},SC.me,{id:'me'})]:[]),...scSeed];
-const scById=id=>scAll().find(p=>p.id===id);
-const scEncode=p=>{const o=Object.assign({},p);delete o.load;delete o.id;return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-function scDecode(s){try{if(!/^[A-Za-z0-9_-]{10,4000}$/.test(s))return null;const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));const p=scClean(o);p.id='shared';return p.name?p:null}catch(e){return null}}
+const scPhotoOk=s=>/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(String(s||''))&&s.length<200000;
+function scClean(o){o=o||{};const st=o.stats||{};
+  return{id:scStr(o.id,40)||'me',role:'player',name:scStr(o.name,40),age:scInt(o.age,16,60),sport:SC_SPORTS.includes(o.sport)?o.sport:'soccer',nationality:scStr(o.nationality,40),pos:scStr(o.pos,40),pos2:scStr(o.pos2,40),city:scStr(o.city,40),country:scStr(o.country,40),club:scStr(o.club,60),
+    avail:SC_AVAIL.includes(o.avail)?o.avail:'Open to Trials',height:scInt(o.height,120,240),weight:scInt(o.weight,35,180),foot:['right','left','both'].includes(o.foot)?o.foot:'right',
+    stats:{apps:scInt(st.apps,0,200),goals:scInt(st.goals,0,500),assists:scInt(st.assists,0,500),yc:scInt(st.yc,0,100),injDays:scInt(st.injDays,0,1000)},topSpeed:scInt(o.topSpeed,5,38),topSpeedSrc:'self-reported',
+    history:(Array.isArray(o.history)?o.history:[]).slice(0,12).map(h=>({club:scStr(h&&h.club,60),from:scStr(h&&h.from,10),to:scStr(h&&h.to,10),level:scStr(h&&h.level,30),apps:scInt(h&&h.apps,0,500),goals:scInt(h&&h.goals,0,999)})).filter(h=>h.club),
+    bio:scStr(o.bio,400),attrs:Object.fromEntries(JM_ATTR_KEYS.map(k=>[k,scInt((o.attrs||{})[k],1,99)||50]))}}
+const scEncode=p=>{const o=scClean(p);delete o.id;return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+function scDecode(s){try{if(!/^[A-Za-z0-9_-]{10,6000}$/.test(s))return null;const p=scClean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))));p.id='shared';return p.name?p:null}catch(e){return null}}
+
+/* ---------- derived ---------- */
+const scById=id=>storageAdapter.get('people',id);
+const scListed=()=>storageAdapter.list('people').filter(p=>p.name&&(p.id!=='me'||!p.demo));
+const scAnalysis=id=>storageAdapter.list('analyses').filter(a=>a.owner===id).sort((a,b)=>b.ts-a.ts)[0]||null;
+function scVideoInfo(id){const real=storageAdapter.list('analyses').filter(a=>a.owner===id&&a.source!=='sample').sort((a,b)=>b.ts-a.ts)[0];return real?{score:real.score,demo:real.source==='demo'}:null}
+const scVBdg=id=>{const v=scVideoInfo(id);return v?`<span class="vchk" title="Motion metrics were extracted from a video. This does not verify identity or ability.">✓ Video-checked${v.demo?' (demo)':''} · ${v.score}</span>`:''};
+function scComplete(p){const f=['name','age','pos','city','country','nationality','height','weight','club','bio'];const base=f.filter(k=>String(p[k]==null?'':p[k])!=='').length+((p.history||[]).length?1:0)+(storageAdapter.list('highlights').some(h=>h.owner===p.id)?1:0);return Math.round(base/12*100)}
+/* Scout Boost = 60% video score + 40% profile completeness, plus 30 for any video check */
+const scBoost=p=>{const v=scVideoInfo(p.id);return scComplete(p)*.4+(v?30+v.score*.6:0)};
+const scRisk=p=>p.id==='me'?(p.shareHealth&&typeof hlRisk==='function'?hlRisk('me').level.toLowerCase():''):(p.shareHealth?p.load:'');
+const scRiskBdg=p=>{const r=scRisk(p);return r?`<span class="sc-load ${r}">Injury risk: ${esc(r)}</span>`:''};
+function scFace(p,size){if(p&&scPhotoOk(p.photo))return `<span class="sc-face" style="width:${size}px;height:${size}px"><img src="${p.photo}" alt="${esc(p.name)}"></span>`;
+  return `<span class="sc-face kitted" style="width:${size}px;height:${size}px;--kit:var(--${(p&&p.sport)||'soccer'})">${esc(dhInit(p&&p.name))}</span>`}
 
 /* ---------- shared UI ---------- */
-function scTabs(cur){return `<div class="tabs dh-tabs">${[['scout','Marketplace'],['cv','My player CV'],['offers','Offers'],['benchmark','Benchmark lab'],['injury','Injury hub']].map(([r,l])=>`<a class="tab${r===cur?' on':''}" href="#${r}">${l}</a>`).join('')}</div>`}
-const scPage=(cur,title,sub,body)=>`<div class="dh sc"><div class="dh-head"><div><h1>${title}</h1><div class="muted">${sub}</div></div></div>${scTabs(cur)}${body}</div>`;
-const scLoadBdg=l=>l?`<span class="sc-load ${l}">Workload: ${esc(l)}</span>`:'';
-const scFace=(p,s)=>`<span class="sc-face" style="width:${s}px;height:${s}px;--kit:var(--${p.sport})">${esc(dhInit(p.name))}</span>`;
-function scCard(p){return `<article class="card sc-card"><a class="sc-who" href="#cv/p/${esc(p.id)}">${scFace(p,52)}<span><b>${esc(p.name)}</b><span class="faint">${sportIcon(p.sport,13)} ${esc(p.pos||SPORTS[p.sport])} · ${esc(p.age)} yrs</span><span class="faint">${esc([p.city,p.country].filter(Boolean).join(', '))}</span></span></a>
-  <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.demo?DEMO:'<span class="bdg ok">Your profile</span>'}${scLoadBdg(p.load)}</div>
-  <div class="sc-meter" title="Profile completeness"><i style="width:${scComplete(p)}%"></i></div><div class="faint" style="font-size:11px">${scComplete(p)}% complete · stats are self-reported</div>
-  <div class="btns"><a class="btn sm" href="#cv/p/${esc(p.id)}" style="text-decoration:none">View CV</a><button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send offer</button></div></article>`}
-function scFiltered(){const f=SC_F;return scAll().filter(p=>(f.sport==='all'||p.sport===f.sport)&&(!f.pos||fold(p.pos+' '+p.pos2).includes(fold(f.pos)))&&(!f.city||fold(p.city+' '+p.country).includes(fold(f.city)))&&(p.age===''||(p.age>=f.min&&p.age<=f.max))&&(f.avail==='all'||p.avail===f.avail)&&scComplete(p)>=f.comp&&(f.load==='all'||p.load===f.load))}
-const scList=()=>{const l=scFiltered();return l.length?l.map(scCard).join(''):'<div class="card empty">No players match these filters.</div>'};
+function scTabs(cur){const unread=0;return `<div class="tabs dh-tabs">${[['marketplace','Marketplace'],['cv','My profile'],['offers','Offers'],['messages','Messages'],['videolab','Video lab'],['skills','Skills insight'],['compare','Compare'],['benchmark','Benchmark lab'],['health','Health']].map(([r,l])=>`<a class="tab${r===cur?' on':''}" href="#${r}">${l}</a>`).join('')}</div>`}
+const scPage=(cur,title,sub,body)=>`<div class="dh sc"><div class="dh-head"><div><h1>${title}</h1><div class="muted">${sub}</div></div><div class="faint" style="font-size:12px">Signed in as <b>${esc(jmName(jmMeId()))}</b> ${roleBdg(jmMeId())}</div></div>${scTabs(cur)}${body}</div>`;
+
+/* ---------- marketplace ---------- */
+function scFiltered(){const f=SC_F,q=fold(f.q);
+  const l=scListed().filter(p=>{const v=scVideoInfo(p.id);return(f.sport==='all'||p.sport===f.sport)&&(!q||fold(p.name+' '+p.club+' '+p.pos+' '+p.city).includes(q))&&(!f.pos||fold(p.pos+' '+p.pos2).includes(fold(f.pos)))&&(!f.city||fold(p.city+' '+p.country).includes(fold(f.city)))
+    &&(p.age===''||(p.age>=f.min&&p.age<=f.max))&&(f.avail==='all'||p.avail===f.avail)&&(!f.score||(v&&v.score>=f.score))&&(!f.speed||(+p.topSpeed||0)>=f.speed)&&(f.foot==='all'||p.foot===f.foot)&&(!f.low||scRisk(p)==='low')});
+  const ord={boost:(a,b)=>scBoost(b)-scBoost(a),rating:(a,b)=>((scVideoInfo(b.id)||{}).score||0)-((scVideoInfo(a.id)||{}).score||0),newest:(a,b)=>(b.created||0)-(a.created||0),age:(a,b)=>(+a.age||99)-(+b.age||99)};
+  return l.sort(ord[f.sort]||ord.boost)}
+function scCard(p){const v=scVideoInfo(p.id);return `<article class="card sc-card${v?' boosted':''}">${v&&SC_F.sort==='boost'?'<div class="sc-boost">▲ Scout Boosted</div>':''}<a class="sc-who" href="#cv/p/${esc(p.id)}">${scFace(p,54)}<span><b>${esc(p.name)}</b><span class="faint">${sportIcon(p.sport,13)} ${esc(p.pos||SPORTS[p.sport])} · ${esc(p.age)} yrs · ${esc(p.foot)} foot</span><span class="faint">${esc([p.city,p.country].filter(Boolean).join(', '))}</span></span></a>
+  <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.demo?DEMO:'<span class="bdg ok">Your profile</span>'}${scVBdg(p.id)}${scRiskBdg(p)}</div>
+  <div class="faint" style="font-size:12px">${p.topSpeed?`Top speed ${esc(p.topSpeed)} km/h (${esc(p.topSpeedSrc||'self-reported')})`:'No speed recorded'} · ${scComplete(p)}% complete · ${p.views||0} scout views (simulated)</div>
+  <div class="sc-meter" title="Profile completeness"><i style="width:${scComplete(p)}%"></i></div>
+  <div class="btns"><a class="btn sm" href="#cv/p/${esc(p.id)}" style="text-decoration:none">View CV</a><button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button>${p.id!==jmMeId()?`<button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:''}</div></article>`}
+const scListHtml=()=>{const l=scFiltered();return `<div class="faint sc-count">${l.length} player${l.length===1?'':'s'}</div><div class="cm-grid">${l.map(scCard).join('')||'<div class="card empty">No players match these filters.</div>'}</div>`};
 function vScout(){const f=SC_F;
   const sel=(k,opts)=>`<select data-scf="${k}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(f[k])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
-  const inp=(k,ph,type='text')=>`<input data-scf="${k}" type="${type}" value="${esc(f[k])}" placeholder="${ph}" maxlength="40">`;
-  return scPage('scout','Talent marketplace','Find players and send a structured trial offer. Demo: profiles are fictional and offers stay in this browser.',
-  `<div class="card pad sc-filters"><label>Sport ${sel('sport',[['all','All'],...SC_SPORTS.map(s=>[s,SPORTS[s]])])}</label><label>Position ${inp('pos','Any')}</label><label>City or region ${inp('city','Any')}</label><label>Age from ${inp('min','16','number')}</label><label>to ${inp('max','45','number')}</label><label>Availability ${sel('avail',[['all','Any'],...SC_AVAIL.map(a=>[a,a])])}</label><label>Completeness ${sel('comp',[[0,'Any'],[60,'60%+'],[80,'80%+'],[100,'100%']])}</label><label>Workload ${sel('load',[['all','Any'],['low','Low'],['typical','Typical'],['caution','Caution'],['high','High']])}</label></div>
-   <div class="cm-grid" id="sclist">${scList()}</div>`)}
+  const inp=(k,ph,type='text')=>`<input data-scf="${k}" type="${type}" value="${esc(f[k]||'')}" placeholder="${ph}" maxlength="40">`;
+  return scPage('marketplace','Talent marketplace','Search players and send structured offers. Demo: seeded people and clubs are fictional, and nothing leaves this browser.',
+  `<div class="card pad sc-filters"><label class="sc-q">Search ${inp('q','Name, club, position or city')}</label><label>Sport ${sel('sport',[['all','All'],...SC_SPORTS.map(s=>[s,SPORTS[s]])])}</label><label>Position ${inp('pos','Any')}</label><label>City or region ${inp('city','Any')}</label><label>Age from ${inp('min','16','number')}</label><label>to ${inp('max','45','number')}</label>
+   <label>Availability ${sel('avail',[['all','Any'],...SC_AVAIL.map(a=>[a,a])])}</label><label>Min video score ${sel('score',[[0,'Any'],[50,'50+'],[65,'65+'],[75,'75+'],[85,'85+']])}</label><label>Min top speed ${sel('speed',[[0,'Any'],[28,'28 km/h'],[30,'30 km/h'],[32,'32 km/h'],[34,'34 km/h']])}</label><label>Preferred foot ${sel('foot',[['all','Any'],['right','Right'],['left','Left'],['both','Both']])}</label>
+   <label class="sc-check"><input type="checkbox" data-scf="low" ${f.low?'checked':''}> Low Risk Only</label><label>Sort ${sel('sort',[['boost','Scout Boost'],['rating','Highest video rating'],['newest','Newest'],['age','Age']])}</label></div>
+   <div class="faint" style="font-size:12px;margin-bottom:8px">Scout Boost ranks by 40% profile completeness, plus 30 points and 60% of the score for profiles with a video check. Injury risk appears only when the player chose to share it.</div>
+   <div id="sclist">${scListHtml()}</div>`)}
+
+/* ---------- offers ---------- */
 function scOfferForm(id){const p=scById(id);if(!p)return;
+  if(id===jmMeId()){toast('That is your own profile');return}
+  if(jmRole()==='player'){modal(`<div class="blk-h">Offers come from scouts and coaches<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><p class="muted">You are using the Player role. Switch role to send an offer.</p><div class="btns"><button class="btn pri" data-role="scout" data-then="${esc(id)}">Continue as Scout</button><button class="btn" data-role="coach" data-then="${esc(id)}">Continue as Coach</button></div>`,'wide');return}
+  const me=jmPerson(jmMeId());
   modal(`<form data-sc-form="offer" data-id="${esc(id)}"><div class="blk-h">Offer to ${esc(p.name)}<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><div class="form">
-    <label>Club<input name="club" required maxlength="60"></label><label>Role<input name="role" required maxlength="60" placeholder="Trial, academy place, squad player"></label>
-    <label>Date<input name="date" type="date" required></label><label class="full">Terms<textarea name="terms" maxlength="400" placeholder="Length, expenses, what to bring"></textarea></label>
+    <label>Club / Academy name<input name="club" required maxlength="60" value="${esc(me&&me.org||'')}"></label><label>Offer type<select name="type">${OF_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+    <label>Position / role<input name="role" required maxlength="60" value="${esc(p.pos||'')}"></label><label>Start date<input name="start" type="date" required></label><label>Duration<input name="duration" required maxlength="40" placeholder="1 week, 1 season"></label><label>Location<input name="location" required maxlength="60"></label>
+    <label class="full">Compensation / terms<textarea name="terms" maxlength="300"></textarea></label><label class="full">Personal note<textarea name="note" maxlength="400"></textarea></label>
+    ${+p.age<18?'<label class="chk full sc-minor"><input type="checkbox" name="guardian" required> This player is under 18. I will involve a parent or guardian before any contact outside this platform.</label>':''}
     <div class="full btns"><button class="btn pri" type="submit">Send offer (demo)</button></div></div></form>`,'wide')}
-function vOffers(){return scPage('offers','Offers','Demo inbox: you play both the scout and the player. Nothing leaves this browser.',
-  SC.offers.length?`<div class="cm-grid">${SC.offers.map(o=>`<article class="card sc-card"><div class="cm-top"><span class="sc-st ${o.status.toLowerCase()}">${esc(o.status)}</span><span class="faint" style="font-size:11px">${esc(fmtDate(o.ts))}</span></div>
-    <h3>${esc(o.club)} → ${esc(o.name)}</h3><div class="muted">${esc(o.role)} · ${esc(o.date)}</div>${o.terms?`<p class="muted">${esc(o.terms)}</p>`:''}${o.counter?`<div class="note">Counter: ${esc(o.counter)}</div>`:''}
-    ${o.status==='Sent'?`<div class="btns"><button class="btn sm pri" data-sc="accept" data-id="${esc(o.id)}">Accept</button><button class="btn sm" data-sc="counter" data-id="${esc(o.id)}">Counter</button><button class="btn sm" data-sc="decline" data-id="${esc(o.id)}">Decline</button></div>`:`<div class="btns"><button class="btn sm" data-sc="remove" data-id="${esc(o.id)}">Remove</button></div>`}</article>`).join('')}</div>`
-  :'<div class="card empty">No offers yet. Open the marketplace and send one.</div>')}
+function ofCardHtml(o,inChat){const me=jmMeId(),incoming=o.to===me,other=incoming?o.from:o.to;const open=o.status==='Pending'||o.status==='Negotiating';
+  const rows=[['Role',o.role],['Starts',o.start],['Duration',o.duration],['Location',o.location],['Terms',o.terms]].filter(r=>r[1]);
+  return `<article class="card sc-card of-card"><div class="cm-top"><span class="sc-st ${o.status.toLowerCase()}">${esc(o.status)}</span><span class="faint" style="font-size:11px">${esc(o.type)} · ${esc(fmtDate(o.ts))}</span></div>
+    <h3>${esc(o.club)}</h3><div class="faint" style="font-size:12px">${incoming?'From':'To'} <a href="${scById(other)?'#cv/p/'+esc(other):'#messages/'+esc(other)}">${esc(jmName(other))}</a> ${roleBdg(other)}</div>
+    <dl class="of-dl">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>${o.note?`<p class="muted">“${esc(o.note)}”</p>`:''}
+    <div class="btns">${incoming&&open?`<button class="btn sm pri" data-sc="accept" data-id="${esc(o.id)}">Accept</button><button class="btn sm" data-sc="decline" data-id="${esc(o.id)}">Decline</button>${inChat?'':`<button class="btn sm" data-sc="negotiate" data-id="${esc(o.id)}">Negotiate in Chat</button>`}`:''}
+    ${!incoming&&open?`<button class="btn sm" data-sc="sim-accept" data-id="${esc(o.id)}">Simulate accept (demo)</button><button class="btn sm" data-sc="sim-decline" data-id="${esc(o.id)}">Simulate decline (demo)</button>`:''}
+    ${inChat?'':`${incoming||!open?'':`<button class="btn sm" data-sc="negotiate" data-id="${esc(o.id)}">Open chat</button>`}${open?'':`<button class="btn sm" data-sc="remove" data-id="${esc(o.id)}">Remove</button>`}`}</div></article>`}
+function vOffers(){const me=jmMeId(),all=storageAdapter.list('offers').sort((a,b)=>b.ts-a.ts);const inc=all.filter(o=>o.to===me),out=all.filter(o=>o.from===me);
+  return scPage('offers','Offers inbox','Players answer offers; scouts and coaches track what they sent. Switch role in the header to see the other side.',
+  `<h2 class="dh-h2">Incoming (${inc.length})</h2><div class="cm-grid">${inc.map(o=>ofCardHtml(o)).join('')||'<div class="card empty">No incoming offers for this role.</div>'}</div>
+   <h2 class="dh-h2">Sent (${out.length})</h2><div class="cm-grid">${out.map(o=>ofCardHtml(o)).join('')||'<div class="card empty">Nothing sent from this role yet. <a href="#marketplace">Find players</a>.</div>'}</div>`)}
 
 /* ---------- CV ---------- */
-function scView(p,own){const v=scVideo(p.video);const link=location.origin+location.pathname+'#cv/view/'+scEncode(p);
-  const facts=[['Age',p.age],['Position',p.pos],['Second position',p.pos2],['City',[p.city,p.country].filter(Boolean).join(', ')],['Height',p.height?p.height+' cm':''],['Weight',p.weight?p.weight+' kg':''],['Preferred side',p.foot],['Availability',p.avail]].filter(x=>x[1]!==''&&x[1]!=null);
-  const stats=[['Matches',p.apps],['Goals / points',p.goals],['Assists',p.assists],['Cautions',p.yc],['Injury days',p.injDays]].filter(x=>x[1]!=='');
-  const clubs=p.clubs.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]);
-  return `<section class="card dh-phero">${scFace(p,120)}<div class="dh-phero-b"><div class="dh-kick">${esc(SPORTS[p.sport])} · player CV</div><h1>${esc(p.name)}</h1>
-      <div class="chips">${p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional profile</span>':'<span class="bdg mid">Self-reported, not verified</span>'}${scLoadBdg(p.load)}</div>
+function scHighlights(owner,own){const l=storageAdapter.list('highlights').filter(h=>h.owner===owner).sort((a,b)=>b.ts-a.ts);
+  return `<div class="cm-grid">${l.map(h=>{const v=scVideo(h.url);return `<article class="card sc-card"><div class="cm-top"><b>${esc(h.title)}</b><span class="chip">${esc(h.tag)}</span></div>
+    <div class="sc-video">${v&&v.yt?`<button class="btn sm pri" data-sc="play" data-yt="${esc(v.yt)}">▶ Load YouTube video</button>`:v?`<a class="dh-ext" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer nofollow">Open video ↗</a>`:h.mediaId?`<button class="btn sm pri" data-sc="playfile" data-media="${esc(h.mediaId)}">▶ Preview uploaded video</button>`:'<span class="faint">No video attached</span>'}</div>
+    ${own?`<button class="btn sm" data-sc="delhl" data-id="${esc(h.id)}">Remove</button>`:''}</article>`}).join('')||'<div class="card empty">No highlight reels yet.</div>'}</div>
+  ${own?`<form class="card pad sc-filters" data-sc-form="highlight" style="margin-top:12px"><label>Title <input name="title" required maxlength="60"></label><label>Tag <select name="tag">${SC_TAGS.map(t=>`<option>${t}</option>`).join('')}</select></label><label>YouTube or TikTok link <input name="url" type="url" maxlength="200" placeholder="https://"></label><label>or a video file (max 60 MB) <input name="file" type="file" accept="video/*"></label><button class="btn sm pri" type="submit">Add highlight</button></form><div class="faint" style="font-size:12px">Uploaded files stay on this device. Share links carry web links only.</div>`:''}`}
+function scProfile(p,own){const shared=p.id==='shared';const facts=[['Age',p.age],['Nationality',p.nationality],['Position',p.pos],['Second position',p.pos2],['City',[p.city,p.country].filter(Boolean).join(', ')],['Current club',p.club],['Height',p.height?p.height+' cm':''],['Weight',p.weight?p.weight+' kg':''],['Preferred foot',p.foot],['Top speed',p.topSpeed?p.topSpeed+' km/h ('+(p.topSpeedSrc||'self-reported')+')':'']].filter(x=>x[1]!==''&&x[1]!=null);
+  const st=p.stats||{},stats=[['Matches',st.apps],['Goals / points',st.goals],['Assists',st.assists],['Cautions',st.yc],['Injury days',st.injDays]].filter(x=>x[1]!==''&&x[1]!=null);
+  const tab=shared?'overview':curTab('cvp','overview');
+  let body='';
+  if(tab==='overview')body=`${p.bio?`<p class="muted dh-desc">${esc(p.bio)}</p>`:''}${stats.length?`<h2 class="dh-h2">Last season <span class="faint" style="font-size:12px">self-reported</span></h2><div class="dh-kpis">${stats.map(([k,x])=>`<div class="card dh-kpi"><b class="mono">${esc(x)}</b><span>${k}</span></div>`).join('')}</div>`:''}
+    <h2 class="dh-h2">Club and academy history</h2><div class="card sc-time">${(p.history||[]).map((h,i)=>`<div class="sc-tl"><span class="mono faint">${esc(h.from)}–${esc(h.to)}</span><div><b>${esc(h.club)}</b><div class="faint">${esc([h.level,h.apps!==''&&h.apps!=null?h.apps+' apps':'',h.goals!==''&&h.goals!=null?h.goals+' goals':''].filter(Boolean).join(' · '))}</div></div>${own?`<button class="btn sm" data-sc="delhist" data-i="${i}">Remove</button>`:''}</div>`).join('')||'<div class="empty">No history added.</div>'}</div>
+    ${own?`<form class="card pad sc-filters" data-sc-form="history" style="margin-top:10px"><label>Club or academy <input name="club" required maxlength="60"></label><label>From <input name="from" required maxlength="10" placeholder="2024"></label><label>To <input name="to" required maxlength="10" placeholder="now"></label><label>Level <input name="level" maxlength="30" placeholder="Academy"></label><label>Apps <input name="apps" type="number" min="0" max="500"></label><label>Goals <input name="goals" type="number" min="0" max="999"></label><button class="btn sm pri" type="submit">Add to timeline</button></form>`:''}`;
+  else if(tab==='skills')body=typeof skUserBlock==='function'?skUserBlock(p):'';
+  else if(tab==='video')body=scHighlights(p.id,own);
+  else if(tab==='health'){const r=own||p.shareHealth?(p.id==='me'?hlRisk('me'):null):null;body=own?`<div class="card pad"><div class="blk-h">Injury readiness</div>${hlRiskHtml(hlRisk('me'))}<label class="chk"><input type="checkbox" data-sc-share ${p.shareHealth?'checked':''}> Share my injury-risk level with scouts (off by default for new profiles)</label><div class="btns"><a class="btn sm" href="#health" style="text-decoration:none">Open Injury & Health</a></div></div>`
+      :`<div class="card pad"><div class="blk-h">Injury readiness</div>${r&&p.shareHealth?hlRiskHtml(r):p.shareHealth&&p.load?`<span class="sc-load ${esc(p.load)}">Injury risk: ${esc(p.load)}</span> ${DEMO}`:'<div class="faint">The player has not shared health information.</div>'}</div>`}
+  return `<section class="card dh-phero">${scFace(p,128)}<div class="dh-phero-b"><div class="dh-kick">${esc(SPORTS[p.sport])} · player CV${own?'':' · scout view'}</div><h1>${esc(p.name)}</h1>
+      <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional or template profile</span>':'<span class="bdg mid">Self-reported</span>'}${shared?'':scVBdg(p.id)}${shared?'':scRiskBdg(p)}</div>
       <dl class="dh-facts">${facts.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
-      <div class="btns">${own?`<button class="btn sm" data-sc="copy" data-link="${esc(link)}">Copy share link</button><a class="btn sm" href="#cv/edit" style="text-decoration:none">Edit</a>`:p.id!=='shared'?`<button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send offer</button>`:''}<a class="btn sm" href="#benchmark" style="text-decoration:none">Benchmark lab</a></div></div></section>
-    ${p.bio?`<p class="muted dh-desc">${esc(p.bio)}</p>`:''}
-    ${stats.length?`<h2 class="dh-h2">Last season</h2><div class="dh-kpis">${stats.map(([k,x])=>`<div class="card dh-kpi"><b class="mono">${esc(x)}</b><span>${k}</span></div>`).join('')}</div>`:''}
-    ${clubs.length?`<h2 class="dh-h2">Club history</h2><div class="card dh-list">${clubs.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto"><b>${esc(a[0])}</b><span class="faint">${esc(a[1]||'')}</span></div>`).join('')}</div>`:''}
-    ${v?`<h2 class="dh-h2">Highlights</h2><div class="card pad">${v.yt?`<div class="sc-video"><button class="btn pri" data-sc="play" data-yt="${esc(v.yt)}">▶ Load YouTube video</button><span class="faint" style="font-size:12px">Nothing is requested from YouTube until you press play.</span></div>`:`<a class="dh-ext" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer nofollow">Open TikTok video ↗</a>`}</div>`:''}`}
-function scForm(){const p=SC.me||scClean({});
-  const i=(k,l,extra='')=>`<label>${l}<input name="${k}" value="${esc(p[k]==null?'':p[k])}" ${extra}></label>`;
-  const s=(k,l,opts)=>`<label>${l}<select name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${p[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+      <div class="btns">${own?`<a class="btn sm pri" href="#cv/edit" style="text-decoration:none">Edit profile</a><a class="btn sm" href="#cv/p/me" style="text-decoration:none">Preview as scout</a><button class="btn sm" data-sc="copy" data-link="${esc(location.origin+location.pathname+'#cv/view/'+scEncode(p))}">Copy share link</button><a class="btn sm" href="#videolab" style="text-decoration:none">AI Video Lab</a>`
+        :shared?'':`${p.id!==jmMeId()?`<button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button><button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:'<a class="btn sm" href="#cv" style="text-decoration:none">Back to editing</a>'}<a class="btn sm" href="#compare/m${esc(p.id)}" style="text-decoration:none">Compare</a>`}</div>
+      ${shared?'':`<div class="faint" style="font-size:12px;margin-top:6px">${p.views||0} scout views (simulated for the demo)</div>`}</div></section>
+    ${shared?'':tabs('cvp',[['overview','Overview'],['skills','Skills insight'],['video','Highlights'],['health','Health']],'overview')}<div class="tabbody">${body}</div>`}
+function scForm(){const p=scById('me'),st=p.stats||{};
+  const i=(k,l,val,extra='')=>`<label>${l}<input name="${k}" value="${esc(val==null?'':val)}" ${extra}></label>`;
+  const s=(k,l,val,opts)=>`<label>${l}<select name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   return `<form class="card pad" data-sc-form="cv"><div class="form">
-    ${i('name','Name','required maxlength="40"')}${i('age','Age (16+)','type="number" min="16" max="60" required')}
-    ${s('sport','Sport',SC_SPORTS.map(x=>[x,SPORTS[x]]))}${s('avail','Availability',SC_AVAIL.map(x=>[x,x]))}
-    ${i('pos','Primary position','maxlength="40"')}${i('pos2','Secondary position','maxlength="40"')}${i('city','City','maxlength="40"')}${i('country','Country','maxlength="40"')}
-    ${i('height','Height (cm)','type="number" min="120" max="240"')}${i('weight','Weight (kg)','type="number" min="35" max="180"')}${s('foot','Preferred side',[['right','Right'],['left','Left'],['both','Both']])}
-    ${i('apps','Matches last season','type="number" min="0" max="200"')}${i('goals','Goals / points','type="number" min="0" max="500"')}${i('assists','Assists','type="number" min="0" max="500"')}${i('yc','Cautions','type="number" min="0" max="100"')}${i('injDays','Days out injured','type="number" min="0" max="1000"')}
-    <label class="full">Club history (one per line: Club | years)<textarea name="clubs" maxlength="500">${esc(p.clubs)}</textarea></label>
-    <label class="full">About<textarea name="bio" maxlength="400">${esc(p.bio)}</textarea></label>
-    ${i('video','Highlight link (YouTube or TikTok, https)','type="url" maxlength="200"')}
-    <label class="chk full"><input type="checkbox" name="showload" ${p.load?'checked':''}> Show my current workload flag from the Injury hub on this profile (health information, off by default)</label>
-    <div class="full btns"><button class="btn pri" type="submit">Save profile</button>${SC.me?'<button type="button" class="btn" data-sc="delete">Delete profile</button>':''}</div></div>
-    <p class="faint" style="font-size:12px">Saved only in this browser. Don't enter phone numbers, addresses or ID numbers. A share link contains everything on the profile except the workload flag.</p></form>`}
-function vCV(p){const [mode,arg]=dhParts(p);
-  if(mode==='view'){const x=scDecode(arg||'');return scPage('cv','Shared player CV','Opened from a link. The details are whatever the sender typed.',x?scView(x,false):'<div class="card empty">This link is not a valid player CV.</div>')}
-  if(mode==='p'){const x=scById(arg);return scPage('scout','Player CV',x&&x.demo?'Fictional demo profile':'Your profile',x?scView(x,x.id==='me'):'<div class="card empty">Profile not found.</div>')}
-  const edit=mode==='edit'||!(SC.me&&SC.me.name);
-  return scPage('cv','My player CV','Build a shareable profile with history, stats and highlights.',edit?scForm():scView(Object.assign({},SC.me,{id:'me'}),true))}
+    <label class="full">Photo (optional, resized on your device)<span class="sc-photo">${scFace(p,64)}<input type="file" accept="image/png,image/jpeg" data-sc-photo>${p.photo?'<button type="button" class="btn sm" data-sc="delphoto">Remove photo</button>':''}</span></label>
+    ${i('name','Full name',p.demo?'':p.name,'required maxlength="40"')}${i('age','Age (16+)',p.age,'type="number" min="16" max="60" required')}${i('nationality','Nationality',p.nationality,'maxlength="40"')}${s('sport','Sport',p.sport,SC_SPORTS.map(x=>[x,SPORTS[x]]))}
+    ${i('pos','Primary position',p.pos,'required maxlength="40"')}${i('pos2','Secondary position',p.pos2,'maxlength="40"')}${i('city','City or region',p.city,'maxlength="40"')}${i('country','Country',p.country,'maxlength="40"')}${i('club','Current club',p.club,'maxlength="60"')}${s('avail','Availability',p.avail,SC_AVAIL.map(x=>[x,x]))}
+    ${i('height','Height (cm)',p.height,'type="number" min="120" max="240"')}${i('weight','Weight (kg)',p.weight,'type="number" min="35" max="180"')}${s('foot','Preferred foot',p.foot,[['right','Right'],['left','Left'],['both','Both']])}${i('topSpeed','Top speed km/h (self-reported)',p.topSpeedSrc==='timed'?'':p.topSpeed,'type="number" min="5" max="38"')}
+    ${i('apps','Matches last season',st.apps,'type="number" min="0" max="200"')}${i('goals','Goals / points',st.goals,'type="number" min="0" max="500"')}${i('assists','Assists',st.assists,'type="number" min="0" max="500"')}${i('yc','Cautions',st.yc,'type="number" min="0" max="100"')}${i('injDays','Days out injured',st.injDays,'type="number" min="0" max="1000"')}
+    <label class="full">Bio<textarea name="bio" maxlength="400">${esc(p.demo?'':p.bio)}</textarea></label>
+    <div class="full lbl">Self-assessment (1–99), used by Skills Insight</div>
+    ${Object.entries(JM_ATTRS).map(([g,ks])=>`<fieldset class="full sc-attr"><legend>${g}</legend>${ks.map(k=>`<label>${k}<input type="range" min="1" max="99" name="at_${k}" value="${(p.attrs||{})[k]||50}"><output>${(p.attrs||{})[k]||50}</output></label>`).join('')}</fieldset>`).join('')}
+    <div class="full btns"><button class="btn pri" type="submit">Save profile</button><a class="btn" href="#cv" style="text-decoration:none">Cancel</a></div></div>
+    <p class="faint" style="font-size:12px">Saved only in this browser. Don't enter phone numbers, addresses or ID numbers.</p></form>`}
+function scStaff(){const me=jmPerson(jmMeId());return `<form class="card pad" data-sc-form="staff"><div class="form"><label>Your name<input name="name" required maxlength="40" value="${esc(me.name)}"></label><label>Club or academy affiliation<input name="org" maxlength="60" value="${esc(me.org||'')}"></label><label>City<input name="city" maxlength="40" value="${esc(me.city||'')}"></label><label class="full">About<textarea name="bio" maxlength="300">${esc(me.bio||'')}</textarea></label><div class="full btns"><button class="btn pri" type="submit">Save</button><a class="btn" href="#marketplace" style="text-decoration:none">Search players</a></div></div></form>`}
+function vCV(path){const [mode,arg]=dhParts(path);
+  if(mode==='view'){const x=scDecode(arg||'');return scPage('cv','Shared player CV','Opened from a link. The details are whatever the sender typed.',x?scProfile(x,false):'<div class="card empty">This link is not a valid player CV.</div>')}
+  if(mode==='p'){const x=scById(arg);if(x&&x.id!==jmMeId()&&!SC_SEEN.has(x.id)){SC_SEEN.add(x.id);x.views=(x.views||0)+1;storageAdapter.put('people',x)}
+    return scPage('marketplace','Scout-ready profile','This is what scouts and coaches see.',x?scProfile(x,false):'<div class="card empty">Profile not found.</div>')}
+  if(jmRole()!=='player')return scPage('cv',`My ${JM_ROLES[jmRole()].toLowerCase()} profile`,'Players see this name and affiliation on offers and messages.',scStaff());
+  const me=scById('me');if(mode==='edit')return scPage('cv','Edit my player CV','Your digital football CV.',scForm());
+  return scPage('cv','My player CV',me.demo?'This is a template. Press "Edit profile" to make it yours.':'Your digital football CV.',scProfile(me,true))}
 
-/* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sc]');if(!b)return;const a=b.dataset.sc,id=b.dataset.id;const o=SC.offers.find(x=>x.id===id);
+/* ---------- header role switcher + events ---------- */
+function scMountHeader(){const box=document.querySelector('.hdr-acts');if(!box||document.getElementById('role'))return;
+  box.insertAdjacentHTML('afterbegin',`<select id="role" class="lang-sel" aria-label="Your role" title="Switch role">${Object.entries(JM_ROLES).map(([k,v])=>`<option value="${k}" ${k===jmRole()?'selected':''}>${v}</option>`).join('')}</select><a class="icon-btn" href="#messages" data-r="messages" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round"/></svg></a>`)}
+setTimeout(scMountHeader,0);
+const scSetRole=r=>{if(!JM_ROLES[r])return;storageAdapter.setMeta('role',r);const s=document.getElementById('role');if(s)s.value=r};
+function scPlayFile(btn){storageAdapter.media.get(btn.dataset.media).then(blob=>{if(!blob){toast('The video file is no longer on this device');return}const v=document.createElement('video');v.controls=true;v.className='sc-frame';v.src=URL.createObjectURL(blob);btn.replaceWith(v)})}
+document.addEventListener('click',e=>{
+  const rb=e.target.closest&&e.target.closest('[data-role]');if(rb){scSetRole(rb.dataset.role);closeModal();render();if(rb.dataset.then)scOfferForm(rb.dataset.then);return}
+  const b=e.target.closest&&e.target.closest('[data-sc]');if(!b)return;const a=b.dataset.sc,id=b.dataset.id;const o=id&&storageAdapter.get('offers',id);
+  const setStatus=s=>{o.status=s;storageAdapter.put('offers',o);render();toast('Offer '+s.toLowerCase())};
   if(a==='offer')scOfferForm(id);
-  else if(a==='accept'&&o){o.status='Accepted';scSave();render()}
-  else if(a==='decline'&&o){o.status='Declined';scSave();render()}
-  else if(a==='remove'){SC.offers=SC.offers.filter(x=>x.id!==id);scSave();render()}
-  else if(a==='counter'&&o){modal(`<form data-sc-form="counter" data-id="${esc(id)}"><div class="blk-h">Counter offer<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><div class="form"><label class="full">What would you change?<textarea name="counter" required maxlength="300"></textarea></label><div class="full btns"><button class="btn pri" type="submit">Send counter</button></div></div></form>`,'wide')}
-  else if(a==='delete'){if(window.confirm('Delete your player CV from this browser?')){SC.me=null;scSave();render()}}
+  else if(a==='accept'&&o)setStatus('Accepted');else if(a==='decline'&&o)setStatus('Declined');
+  else if(a==='sim-accept'&&o)setStatus('Accepted');else if(a==='sim-decline'&&o)setStatus('Declined');
+  else if(a==='negotiate'&&o){if(o.status==='Pending'&&o.to===jmMeId()){o.status='Negotiating';storageAdapter.put('offers',o)}msgOpen(o.to===jmMeId()?o.from:o.to,{type:'offer',ref:o.id})}
+  else if(a==='remove'){storageAdapter.remove('offers',id);render()}
+  else if(a==='delhl'){const h=storageAdapter.get('highlights',id);if(h&&h.mediaId)storageAdapter.media.remove(h.mediaId);storageAdapter.remove('highlights',id);render()}
+  else if(a==='delhist'){const me=scById('me');me.history.splice(+b.dataset.i,1);storageAdapter.put('people',me);render()}
+  else if(a==='delphoto'){const me=scById('me');delete me.photo;storageAdapter.put('people',me);render()}
   else if(a==='copy'){const l=b.dataset.link;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Share link copied')).catch(()=>{window.prompt('Copy this link',l)})}
-  else if(a==='play'){const y=b.dataset.yt;if(!/^[A-Za-z0-9_-]{11}$/.test(y))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1';f.title='Highlight video';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');f.referrerPolicy='strict-origin-when-cross-origin';f.className='sc-frame';b.parentNode.replaceWith(f)}
-});
+  else if(a==='play'){const y=b.dataset.yt;if(!/^[A-Za-z0-9_-]{11}$/.test(y))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+y+'?autoplay=1';f.title='Highlight video';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');f.referrerPolicy='strict-origin-when-cross-origin';f.className='sc-frame';b.replaceWith(f)}
+  else if(a==='playfile')scPlayFile(b)});
 document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-sc-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));const kind=f.dataset.scForm;
-  if(kind==='cv'){if(d.video&&!scVideo(d.video)){toast('Use an https YouTube or TikTok link');return}if(+d.age<16){toast('Profiles are for players aged 16 or over');return}
-    const p=scClean(d);p.id='me';p.load=d.showload&&typeof inFlag==='function'?inFlag():'';if(d.showload&&!p.load)toast('Log four weeks in the Injury hub to get a workload flag');SC.me=p;scSave();if(location.hash==='#cv')render();else location.hash='#cv';toast('Profile saved')}
-  else if(kind==='offer'){const p=scById(f.dataset.id);if(!p)return;SC.offers.unshift({id:'o'+Date.now(),pid:p.id,name:p.name,club:scStr(d.club,60),role:scStr(d.role,60),date:scStr(d.date,10),terms:scStr(d.terms,400),status:'Sent',counter:'',ts:Date.now()});scSave();closeModal();location.hash='#offers';toast('Offer saved (demo, nothing sent)')}
-  else if(kind==='counter'){const o=SC.offers.find(x=>x.id===f.dataset.id);if(o){o.status='Countered';o.counter=scStr(d.counter,300);scSave()}closeModal();render()}
-});
-const scFilterInput=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.scf)return;const k=t.dataset.scf;SC_F[k]=k==='min'?(+t.value||16):k==='max'?(+t.value||60):k==='comp'?+t.value:t.value;const l=document.getElementById('sclist');if(l)l.innerHTML=scList()};
-document.addEventListener('input',scFilterInput);document.addEventListener('change',scFilterInput);
+  if(kind==='cv'){if(+d.age<16){toast('Profiles are for players aged 16 or over');return}const old=scById('me');
+    const c=scClean(Object.assign({},old,d,{stats:{apps:d.apps,goals:d.goals,assists:d.assists,yc:d.yc,injDays:d.injDays},history:old.demo?[]:old.history,attrs:Object.fromEntries(JM_ATTR_KEYS.map(k=>[k,d['at_'+k]]))}));
+    const timed=old.topSpeedSrc==='timed'&&!d.topSpeed;
+    storageAdapter.put('people',Object.assign(c,{id:'me',demo:false,photo:old.photo,views:old.demo?0:old.views,created:old.demo?Date.now():old.created,shareHealth:old.demo?false:old.shareHealth,topSpeed:timed?old.topSpeed:c.topSpeed,topSpeedSrc:timed?'timed':'self-reported'}));
+    location.hash='#cv';toast('Profile saved')}
+  else if(kind==='staff'){const me=jmPerson(jmMeId());Object.assign(me,{name:scStr(d.name,40),org:scStr(d.org,60),city:scStr(d.city,40),bio:scStr(d.bio,300)});storageAdapter.put('accounts',me);render();toast('Saved')}
+  else if(kind==='history'){const me=scById('me');me.history=scClean(Object.assign({},me,{history:[d,...(me.history||[])]})).history;storageAdapter.put('people',me);render()}
+  else if(kind==='highlight'){const file=f.elements.file.files[0];const url=d.url?scVideo(d.url):null;
+    if(d.url&&!url){toast('Use an https YouTube or TikTok link');return}if(!file&&!url){toast('Add a link or a video file');return}
+    if(file&&(!/^video\//.test(file.type)||file.size>60e6)){toast('Choose a video file under 60 MB');return}
+    const mediaId=file?jmId('f'):'';const save=()=>{storageAdapter.put('highlights',{id:jmId('h'),owner:'me',title:scStr(d.title,60),tag:SC_TAGS.includes(d.tag)?d.tag:'#Other',url:url?url.url:'',mediaId,ts:Date.now()});render();toast('Highlight added')};
+    if(file)storageAdapter.media.put(mediaId,file).then(save);else save()}
+  else if(kind==='offer'){const p=scById(f.dataset.id);if(!p||jmRole()==='player')return;
+    storageAdapter.put('offers',{id:jmId('o'),from:jmMeId(),to:p.id,club:scStr(d.club,60),type:OF_TYPES.includes(d.type)?d.type:OF_TYPES[0],role:scStr(d.role,60),start:scStr(d.start,10),duration:scStr(d.duration,40),location:scStr(d.location,60),terms:scStr(d.terms,300),note:scStr(d.note,400),status:'Pending',ts:Date.now()});
+    closeModal();location.hash='#offers';toast('Offer saved (demo, nothing sent)')}});
+const scFilterInput=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.scf)return;const k=t.dataset.scf;SC_F[k]=k==='low'?t.checked:k==='min'?(+t.value||16):k==='max'?(+t.value||60):(k==='score'||k==='speed')?+t.value:t.value;const l=document.getElementById('sclist');if(l)l.innerHTML=scListHtml()};
+document.addEventListener('input',scFilterInput);
+document.addEventListener('change',e=>{scFilterInput(e);const t=e.target;if(!t)return;
+  if(t.id==='role'){scSetRole(t.value);closeModal();render();toast('Now using the '+JM_ROLES[t.value]+' role')}
+  else if(t.matches&&t.matches('[data-sc-share]')){const me=scById('me');me.shareHealth=t.checked;storageAdapter.put('people',me);render()}
+  else if(t.matches&&t.matches('[data-sc-photo]')&&t.files[0]){const file=t.files[0];if(!/^image\/(png|jpeg)$/.test(file.type))return;const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=224;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,224,224);URL.revokeObjectURL(url);const me=scById('me');me.photo=c.toDataURL('image/jpeg',.8);storageAdapter.put('people',me);toast('Photo saved');const box=t.parentNode.querySelector('.sc-face');if(box)box.outerHTML=scFace(me,64)};
+    img.onerror=()=>toast('That image could not be read');img.src=url}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.type==='range'&&t.name&&t.name.startsWith('at_'))t.nextElementSibling.textContent=t.value});
 
 
 /* === 13-lab.js === */
 /* =====================================================================
    Benchmark lab (#benchmark): percentile radar against professionals
-   Injury hub  (#injury):    body map, weekly load, acute:chronic ratio, prehab
    ===================================================================== */
 const BM={mode:'soccer',name:'',nba:'',group:'FWD'};
 const bmPer=(a,b)=>b?a/b:0;
@@ -5451,7 +5828,7 @@ const bmPct=(pool,m,v)=>{if(!pool.length)return 0;const better=pool.filter(r=>{c
 const bmProfile=(pool,metrics,row)=>metrics.map(m=>bmPct(pool,m,m[2](row)||0));
 function bmReport(title,sub,row,pool,metrics,self,note){
   const pc=bmProfile(pool,metrics,row);const order=metrics.map((m,i)=>({m,v:pc[i]})).sort((a,b)=>b.v-a.v);
-  const dist=r=>{const o=bmProfile(pool,metrics,r);return Math.sqrt(sum(o,(v,i)=>(v-pc[i])**2))};
+  const dist=r=>{const o=bmProfile(pool,metrics,r);return Math.sqrt(o.reduce((t,v,i)=>t+(v-pc[i])**2,0))};
   const close=pool.filter(r=>r.id!==self).map(r=>({r,d:dist(r)})).sort((a,b)=>a.d-b.d).slice(0,3);
   return `<div class="dh-2col bm"><div class="card pad" style="text-align:center"><div class="blk-h">${esc(title)} <span>${esc(sub)}</span></div>${radar(metrics.map((m,i)=>[m[0],m[1],pc[i]]),'var(--accent)',300)}<div class="faint" style="font-size:12px">${esc(note)}</div></div>
     <div><div class="card pad"><div class="blk-h">Percentiles</div>${metrics.map((m,i)=>`<div class="bm-row"><span>${esc(m[1])}</span><span class="mono">${+(m[2](row)||0).toFixed(2)}</span><div class="sc-meter"><i style="width:${pc[i]}%"></i></div><b class="mono">${pc[i]}</b></div>`).join('')}</div>
@@ -5461,7 +5838,7 @@ function bmReport(title,sub,row,pool,metrics,self,note){
 function bmBody(){
   if(BM.mode==='soccer'){const all=bmFootball();const p=all.find(r=>fold(r.name)===fold(BM.name))||all.find(r=>r.name==='Lamine Yamal')||all[0];if(!p)return'<div class="card empty">No players available.</div>';
     const pool=all.filter(r=>r.group===p.group);return bmReport(p.name,`${p.team} · ${fmtSeason(p.season)}`,p,pool,p.group==='GK'?BM_GK:BM_OUT,p.id,`Against ${pool.length} ${BM_GROUP[p.group].toLowerCase()} in the embedded Transfermarkt set (8+ matches).`)}
-  if(BM.mode==='me'){const me=SC.me;if(!me||me.apps===''||!me.apps)return'<div class="card empty">Add "matches last season" to <a href="#cv">your player CV</a> first. Football only.</div>';
+  if(BM.mode==='me'){const rec=scById('me'),me=rec&&Object.assign({name:rec.name},rec.stats);if(!me||!me.apps)return'<div class="card empty">Add "matches last season" to <a href="#cv">your player CV</a> first. Football only.</div>';
     const pool=bmFootball().filter(r=>r.group===BM.group);const row={apps:+me.apps,goals:+me.goals||0,assists:+me.assists||0,yc:+me.yc||0,injDays:+me.injDays||0,cs:0,ga:0};
     if(BM.group==='GK')return'<div class="card empty">Goalkeeper self-comparison needs clean sheets and goals conceded, which the CV does not collect yet.</div>';
     return bmReport(me.name,'your self-reported numbers',row,pool,BM_OUT,null,`Against professional ${BM_GROUP[BM.group].toLowerCase()}. Amateur and pro competition differ, so read the shape, not the level.`)}
@@ -5478,50 +5855,364 @@ function vBenchmark(){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bmode]');if(b){BM.mode=b.dataset.bmode;render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bm){BM[t.dataset.bm]=t.value;const b=document.getElementById('bmbody');if(b)b.innerHTML=bmBody()}});
 
-/* ---------------- injury and workload ---------------- */
-const IN_KEY='jm.load.v1';
-const IN=(function(){const d={weeks:[],injuries:[],sore:{},area:'hamstring'};try{const s=JSON.parse(localStorage.getItem(IN_KEY)||'null');if(s){d.weeks=Array.isArray(s.weeks)?s.weeks:[];d.injuries=Array.isArray(s.injuries)?s.injuries:[];d.sore=s.sore||{}}}catch(e){}return d})();
-const inSave=()=>{try{localStorage.setItem(IN_KEY,JSON.stringify({weeks:IN.weeks,injuries:IN.injuries,sore:IN.sore}))}catch(e){}};
-const IN_AREA={head:['Head and neck',['Any head knock with symptoms: stop and see a doctor the same day','Deep neck flexor holds 3×20 s','Return to contact only after medical clearance']],
-  shoulder:['Shoulder',['Band external rotations 3×15','Prone Y-T-W raises 2×10','Scapular push-ups 3×10']],
-  core:['Back and core',['Front and side planks 3×30 s','Dead bug 3×8 each side','Bird dog 3×8 each side']],
-  groin:['Hip and groin',['Copenhagen adductor plank 2×6–10','Side-lying hip abduction 2×12','Lateral lunges 2×8']],
-  hamstring:['Hamstring and thigh',['Nordic hamstring curl 2–3×5, add slowly','Single-leg Romanian deadlift 3×8','Progressive sprint strides at 60–80%']],
-  knee:['Knee',['Single-leg squat to box 3×8','Jump and stick landings, knees over toes 3×6','Split squats 3×8']],
-  calf:['Calf and shin',['Straight and bent-knee calf raises 3×15','Tibialis raises 2×20','Low pogo hops 3×20']],
-  ankle:['Ankle and foot',['Single-leg balance 3×30 s, eyes closed when easy','Band eversion 3×15','Hop and hold in four directions 2×5']]};
-const inWeek=d=>{const x=new Date(d+'T12:00:00Z');if(isNaN(x))return'';x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)};
-function inRatio(){if(!IN.weeks.length)return null;const by={};IN.weeks.forEach(w=>by[w.w]=(by[w.w]||0)+w.min*w.rpe);
-  const keys=Object.keys(by).sort();const last=keys[keys.length-1];const four=[0,1,2,3].map(i=>{const d=new Date(last+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7*i);return d.toISOString().slice(0,10)});
-  if(four.some(k=>by[k]==null))return{need:4-four.filter(k=>by[k]!=null).length,by,keys};
-  const chronic=avg(four,k=>by[k]);return{ratio:chronic?by[last]/chronic:0,acute:by[last],chronic,by,keys}}
-function inFlag(){const r=inRatio();if(!r||r.ratio==null)return'';return r.ratio>1.5?'high':r.ratio>1.3?'caution':r.ratio<.8?'low':'typical'}
-const IN_MSG={high:'Sharp spike: this week is far above your recent average. Cut volume and avoid maximal sprints for a few days.',caution:'Rising quickly: hold the load steady next week.',typical:'In line with your recent training.',low:'Well below your recent average: rebuild gradually before a heavy match block.'};
-function inBody(){const hit=(k,shape)=>`<g class="in-z${IN.area===k?' on':''}${(IN.sore[k]||0)>=3?' sore':''}" data-area="${k}" role="button" tabindex="0" aria-label="${IN_AREA[k][0]}">${shape}</g>`;
-  const e=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
-  return `<svg class="in-body" viewBox="0 0 200 420">${hit('head',e(100,40,26,30))}${hit('shoulder',e(60,95,24,17)+e(140,95,24,17))}${hit('core',e(100,140,34,48))}${hit('groin',e(100,205,40,20))}${hit('hamstring',e(78,262,18,36)+e(122,262,18,36))}${hit('knee',e(78,312,15,15)+e(122,312,15,15))}${hit('calf',e(78,355,13,26)+e(122,355,13,26))}${hit('ankle',e(76,397,14,11)+e(124,397,14,11))}</svg>`}
-function vInjury(){const r=inRatio(),flag=inFlag(),A=IN_AREA[IN.area]||IN_AREA.hamstring;const inj=IN.injuries.filter(i=>i.area===IN.area);
-  const mx=r?Math.max(1,...r.keys.slice(-8).map(k=>r.by[k])):1;
-  return scPage('injury','Injury and workload hub','Log training load and soreness, spot sudden spikes, and pick prehab work. Stored only in this browser.',
-  `<div class="note">Training guidance, not medical advice. The acute:chronic ratio is a rough monitoring signal whose power to predict injuries is disputed in sports science. Pain, swelling or a head knock need a qualified clinician.</div>
-  <div class="dh-2col in-cols"><div><div class="card pad"><div class="blk-h">Weekly load <span>minutes × effort (1–10)</span></div>
-      <form data-in-form="week" class="sc-filters" style="padding:0"><label>Any day in the week <input type="date" name="d" required></label><label>Minutes <input type="number" name="min" min="0" max="3000" required></label><label>Effort <input type="number" name="rpe" min="1" max="10" required></label><button class="btn pri sm" type="submit">Add</button></form>
-      ${r&&r.ratio!=null?`<div class="in-ratio ${flag}"><b class="mono">${r.ratio.toFixed(2)}</b><div><b>Acute:chronic ratio · ${flag}</b><div class="muted">${IN_MSG[flag]}</div></div></div>`:`<div class="faint" style="margin:10px 0">${r?`Log ${r.need} more of the last four weeks to get a ratio.`:'Log four consecutive weeks to get a ratio.'}</div>`}
-      ${r?`<div class="in-bars">${r.keys.slice(-8).map(k=>`<div title="Week of ${esc(k)}: ${r.by[k]}"><i style="height:${r.by[k]/mx*100}%"></i><span class="mono">${esc(k.slice(5))}</span></div>`).join('')}</div><button class="btn sm" data-in="clear">Clear load log</button>`:''}</div></div>
-    <div class="card pad"><div class="blk-h">Body map <span>tap an area</span></div>${inBody()}
-      <h3>${A[0]}</h3><label class="inl">Soreness today <select data-in-sore>${[0,1,2,3,4,5].map(n=>`<option ${(IN.sore[IN.area]||0)===n?'selected':''}>${n}</option>`).join('')}</select></label>
-      <div class="blk-h" style="margin-top:12px">Prehab</div><ul class="dh-prot">${A[1].map(x=>`<li>${x}</li>`).join('')}</ul>
-      <div class="faint" style="font-size:12px">Warm up first with a structured routine such as FIFA 11+. Stop if an exercise causes pain.</div>
-      <div class="blk-h" style="margin-top:12px">Past injuries here</div>${inj.map(i=>`<div class="bm-li"><span class="mono">${esc(i.date)}</span> ${esc(i.note)}</div>`).join('')||'<div class="faint">None logged.</div>'}
-      <form data-in-form="injury" class="sc-filters" style="padding:0;margin-top:8px"><label>Date <input type="date" name="date" required></label><label>Note <input name="note" maxlength="80" required></label><button class="btn sm" type="submit">Log injury</button></form></div></div>`)}
-const inPick=t=>{const z=t&&t.closest&&t.closest('[data-area]');if(z&&IN_AREA[z.dataset.area]){IN.area=z.dataset.area;render();return true}return false};
-document.addEventListener('click',e=>{if(inPick(e.target))return;const b=e.target.closest&&e.target.closest('[data-in="clear"]');if(b&&window.confirm('Clear the whole load log?')){IN.weeks=[];inSave();render()}});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&inPick(e.target))e.preventDefault()});
-document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-in-sore]')){IN.sore[IN.area]=+e.target.value;inSave();render()}});
-document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-in-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
-  if(f.dataset.inForm==='week'){const w=inWeek(d.d),min=+d.min,rpe=+d.rpe;if(!w||!(min>=0&&min<=3000)||!(rpe>=1&&rpe<=10))return;IN.weeks=IN.weeks.filter(x=>x.w!==w);IN.weeks.push({w,min,rpe})}
-  else IN.injuries.unshift({area:IN.area,date:String(d.date).slice(0,10),note:String(d.note).slice(0,80)});
-  inSave();render()});
+
+
+/* === 15-health.js === */
+/* =====================================================================
+   Injury & Health (#health): front/back body map, injury log, workload and
+   acute:chronic ratio, risk level, prevention protocols with daily check-off.
+   Training guidance, not medical advice.
+   ===================================================================== */
+const HL={view:'front',zone:'hamstring'};
+const HL_ZONES={hamstring:'Hamstring',quad:'Quad',knee:'Knee / ACL',groin:'Groin',calf:'Calf',ankle:'Ankle',foot:'Foot',lowerback:'Lower back',shoulder:'Shoulder'};
+const HL_SEV=['Minor','Moderate','Severe'],HL_ST=['Active','Recovering','Recovered'];
+const hlE=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const HL_MAP={front:{shoulder:hlE(56,92,19,14)+hlE(144,92,19,14),groin:hlE(100,193,24,17),quad:hlE(78,243,18,37)+hlE(122,243,18,37),knee:hlE(78,299,14,16)+hlE(122,299,14,16),ankle:hlE(76,383,11,11)+hlE(124,383,11,11),foot:hlE(70,406,18,9)+hlE(130,406,18,9)},
+  back:{shoulder:hlE(56,92,19,14)+hlE(144,92,19,14),lowerback:hlE(100,160,30,26),hamstring:hlE(78,246,18,40)+hlE(122,246,18,40),calf:hlE(78,340,14,30)+hlE(122,340,14,30),ankle:hlE(76,383,11,11)+hlE(124,383,11,11),foot:hlE(72,406,15,9)+hlE(128,406,15,9)}};
+const HL_SIL=`<g class="hl-sil">${hlE(100,38,22,26)}<path d="M62 74q38-14 76 0l16 30 8 74-15 4-15-68-6 52 6 40-6 90-6 74v28h-20l-2-62-2-90-2 90-2 62H77v-28l-6-74-6-90 6-40-6-52-15 68-15-4 8-74z"/></g>`;
+/* map free-text injury names (embedded Transfermarkt records) to a zone */
+const hlZoneOf=s=>{const t=String(s).toLowerCase();return/hamstring/.test(t)?'hamstring':/knee|cruciate|menisc|ligament/.test(t)?'knee':/groin|adductor|hip|pubal/.test(t)?'groin':/calf|shin|achilles/.test(t)?'calf':/ankle/.test(t)?'ankle':/foot|toe|metatars/.test(t)?'foot':/back|lumbar|spine/.test(t)?'lowerback':/shoulder|collarbone|clavicle/.test(t)?'shoulder':/thigh|quad|muscle/.test(t)?'quad':''};
+function hlBody(view,state,sel,interactive){return `<svg class="in-body" viewBox="0 0 200 420" role="group" aria-label="${view} body map">${HL_SIL}${Object.entries(HL_MAP[view]).map(([z,shape])=>`<g class="in-z ${state[z]||''}${interactive&&sel===z?' on':''}" ${interactive?`data-zone="${z}" role="button" tabindex="0"`:''} aria-label="${HL_ZONES[z]}"><title>${HL_ZONES[z]}${state[z]?' · '+state[z]:''}</title>${shape}</g>`).join('')}</svg>`}
+const hlState=list=>{const s={};list.forEach(i=>{if(i.status!=='Recovered')s[i.zone]='active';else if(!s[i.zone])s[i.zone]='past'});return s};
+const hlInjuries=o=>storageAdapter.list('injuries').filter(i=>i.owner===o).sort((a,b)=>String(b.date).localeCompare(a.date));
+const hlSessions=o=>storageAdapter.list('sessions').filter(i=>i.owner===o).sort((a,b)=>String(b.date).localeCompare(a.date));
+/* four rolling 7-day windows ending today (so a half-finished calendar week is not read as a drop); load = minutes x effort */
+function hlWeeks(owner){const today=Date.parse(iso(Date.now()));const w=[0,0,0,0];hlSessions(owner).forEach(s=>{const ago=Math.round((today-Date.parse(s.date))/DAY);if(ago>=0&&ago<28)w[3-Math.floor(ago/7)]+=s.minutes*s.rpe});
+  return w.map((load,i)=>({k:iso(today-(3-i)*7*DAY),load}))}
+function hlRisk(owner){const w=hlWeeks(owner),inj=hlInjuries(owner),why=[];let score=0;
+  const full=w.filter(x=>x.load>0).length;const chronic=avg(w,x=>x.load);const ratio=full===4&&chronic?w[3].load/chronic:null;
+  if(ratio!=null){if(ratio>1.5){score+=3;why.push(`workload spike (ratio ${ratio.toFixed(2)})`)}else if(ratio>1.3){score+=2;why.push(`load rising fast (ratio ${ratio.toFixed(2)})`)}else if(ratio<.8){score+=1;why.push(`load well below your average (ratio ${ratio.toFixed(2)})`)}}
+  const active=inj.filter(i=>i.status!=='Recovered');if(active.some(i=>i.severity==='Severe'&&i.status==='Active')){score+=3;why.push('an active severe injury')}else if(active.length){score+=active.some(i=>i.status==='Active')?2:1;why.push(`${active.length} injury still healing`)}
+  const recent=inj.filter(i=>i.status==='Recovered'&&Date.parse(i.date)>Date.now()-180*DAY);if(recent.length){score+=1;why.push('an injury in the last six months')}
+  return{level:score>=3?'High':score>=2?'Elevated':'Low',score,ratio,weeks:w,full,why}}
+const hlRiskHtml=r=>`<div class="in-ratio ${r.level.toLowerCase()}"><b>${r.level==='High'?'High Risk':r.level}</b><div><b>Injury risk score</b><div class="muted">${r.why.length?'Because of '+esc(r.why.join(', '))+'.':'No warning signs in what you have logged.'}${r.ratio==null?' Log sessions in each of the last four weeks to include the workload ratio.':''}</div></div></div>`;
+function hlBars(r){const mx=Math.max(1,...r.weeks.map(w=>w.load));return `<svg class="hl-bars" viewBox="0 0 400 150" role="img" aria-label="Four-week workload">${r.weeks.map((w,i)=>{const h=w.load/mx*104;return `<g><title>7 days to ${w.k}: load ${w.load}</title><rect class="${i===3?'now':''}" x="${20+i*96}" y="${122-h}" width="66" height="${Math.max(2,h)}" rx="4"/><text x="${53+i*96}" y="${116-h}">${w.load}</text><text x="${53+i*96}" y="140">${w.k.slice(5)}</text></g>`}).join('')}</svg>`}
+const HL_MOD={warmup:['FIFA 11+ style warm-up',['Running drills with hip rotations, 8 min','Strength and balance: plank, side plank, 3 sets','Faster running with cuts and landings, 2 min']],
+  hamstring:['Hamstring protection',['Nordic hamstring curls 3×5','Single-leg Romanian deadlift 3×8','Strides at 70–80%, 4×40 m']],quad:['Quad strength',['Reverse Nordics 3×6','Split squats 3×8']],knee:['Knee and ACL control',['Jump and stick landings 3×6','Single-leg squat to box 3×8','Lateral hops with knee over toes 2×8']],
+  groin:['Groin: Copenhagen adductors',['Copenhagen adductor plank 2×8 each side','Side-lying hip abduction 2×12']],calf:['Calf and Achilles',['Bent and straight-knee calf raises 3×15','Low pogo hops 3×20']],ankle:['Ankle proprioception',['Single-leg balance, eyes closed, 3×30 s','Band eversion 3×15','Four-direction hop and hold 2×5']],
+  foot:['Foot strength',['Short-foot holds 3×20 s','Toe yoga 2×10']],lowerback:['Back and trunk',['Dead bug 3×8','Bird dog 3×8','Hip hinge practice 2×10']],shoulder:['Shoulder stability',['Band external rotation 3×15','Scapular push-ups 3×10']]};
+function hlProtocol(owner){const r=hlRisk(owner),zones=uniq(hlInjuries(owner).map(i=>i.zone));const mods=['warmup',...zones.filter(z=>HL_MOD[z])];if(!zones.length)mods.push('hamstring','groin','ankle');return{r,mods}}
+const hlDone=()=>{const id='c'+iso(Date.now());return storageAdapter.get('checks',id)||{id,owner:'me',done:[]}};
+function vHealth(){
+  if(jmRole()!=='player')return scPage('health','Injury & Health','Health records belong to the player.','<div class="card empty"><button class="btn pri" data-role="player">Switch to Player</button></div>');
+  const inj=hlInjuries('me'),ses=hlSessions('me'),{r,mods}=hlProtocol('me'),done=hlDone().done,state=hlState(inj),z=HL.zone;
+  if(!HL_MAP[HL.view][z])HL.zone=Object.keys(HL_MAP[HL.view])[0];
+  const here=inj.filter(i=>i.zone===HL.zone);const total=sum(mods,m=>HL_MOD[m][1].length);
+  return scPage('health','Injury & Health','Log injuries and load, watch your risk level and complete today\'s prevention work. Stored only in this browser.',
+  `<div class="note">Training guidance, not medical advice. The acute:chronic workload ratio is a rough monitoring signal and its ability to predict injury is disputed. Pain, swelling or any head knock need a qualified clinician.</div>
+  ${hlRiskHtml(r)}
+  <div class="dh-2col in-cols"><div class="card pad"><div class="blk-h">Anatomical body map <div class="seg"><button class="${HL.view==='front'?'on':''}" data-hl="view" data-v="front">Front</button><button class="${HL.view==='back'?'on':''}" data-hl="view" data-v="back">Back</button></div></div>
+      ${hlBody(HL.view,state,HL.zone,true)}<div class="chips" style="justify-content:center"><span class="sk-leg s-act">Active or recovering</span><span class="sk-leg s-past">Past</span></div>
+      <h3>${HL_ZONES[HL.zone]}</h3>${here.map(i=>`<div class="bm-li hl-rec"><span class="mono">${esc(i.date)}</span><span style="flex:1"><b>${esc(i.severity)}</b> ${i.demo?DEMO:''}<br><span class="muted">${esc(i.notes)}</span></span><select data-hlst="${esc(i.id)}">${HL_ST.map(s=>`<option ${i.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="btn sm" data-hl="delinj" data-id="${esc(i.id)}">✕</button></div>`).join('')||'<div class="faint">Nothing logged for this area.</div>'}
+      <form data-hl-form="injury" class="sc-filters" style="padding:0;margin-top:10px"><label>Date <input type="date" name="date" required></label><label>Severity <select name="severity">${HL_SEV.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Status <select name="status">${HL_ST.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Notes <input name="notes" maxlength="120"></label><button class="btn sm pri" type="submit">Log injury</button></form></div>
+    <div><div class="card pad"><div class="blk-h">Workload and fatigue <span>load = minutes × effort</span></div>${hlBars(r)}<div class="muted" style="font-size:13px">Acute:chronic ratio: <b class="mono">${r.ratio==null?'needs 4 weeks':r.ratio.toFixed(2)}</b></div>
+      <form data-hl-form="session" class="sc-filters" style="padding:0;margin-top:10px"><label>Date <input type="date" name="date" required value="${iso(Date.now())}"></label><label>Type <select name="type"><option>Training</option><option>Match</option></select></label><label>Minutes <input type="number" name="minutes" min="1" max="400" required></label><label>RPE 1–10 <input type="number" name="rpe" min="1" max="10" required></label><button class="btn sm pri" type="submit">Log session</button></form>
+      <div class="hl-ses">${ses.slice(0,6).map(s=>`<div class="bm-li"><span class="mono">${esc(s.date)}</span><span style="flex:1">${esc(s.type)} · ${s.minutes} min · RPE ${s.rpe} ${s.demo?DEMO:''}</span><button class="btn sm" data-hl="delses" data-id="${esc(s.id)}">✕</button></div>`).join('')}</div></div>
+    <div class="card pad" style="margin-top:12px"><div class="blk-h">Today's prevention protocol <span>${done.length}/${total} done</span></div>
+      ${r.level==='High'?'<div class="note">Risk is high: skip jumps and maximal sprints today and keep the work light and pain-free.</div>':''}
+      ${mods.map(m=>`<div class="tc-k">${HL_MOD[m][0]}</div>${HL_MOD[m][1].filter(x=>!(r.level==='High'&&/hop|jump|stride|cuts/i.test(x))).map(x=>`<label class="chk hl-chk"><input type="checkbox" data-hlchk="${esc(m+':'+x)}" ${done.includes(m+':'+x)?'checked':''}> ${x}</label>`).join('')}`).join('')}</div></div></div>
+  <div class="btns"><button class="btn sm" data-hl="cleardemo">Remove demo health records</button></div>`)}
+/* read-only health tab on professional player pages, from real Transfermarkt injury records */
+function hlProBlock(p){const rows=(p.d.inj||[]).slice(0,40);const now=iso(Date.now());
+  const list=rows.map(r=>({zone:hlZoneOf(r[1]),status:r[3]&&r[3]>=now&&r[2]<=now?'Active':'Recovered',name:r[1],from:r[2],to:r[3],days:r[4],season:r[0]})).filter(x=>x.zone);const state=hlState(list);
+  return `<div class="dh-2col in-cols"><div class="card pad"><div class="blk-h">Injury history map <span>Transfermarkt records</span></div><div class="hl-two">${hlBody('front',state,'',false)}${hlBody('back',state,'',false)}</div></div>
+    <div class="card dh-table-card"><div class="dh-tbl-h">Recorded injuries</div><div class="dh-scroll"><table class="dh-tbl"><thead><tr><th class="l">Season</th><th class="l">Injury</th><th>From</th><th>Days</th></tr></thead><tbody>${rows.slice(0,15).map(r=>`<tr><td class="l mono">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="mono">${esc(r[2])}</td><td class="mono">${esc(r[4]||'–')}</td></tr>`).join('')||'<tr><td colspan="4" class="faint">No injuries recorded.</td></tr>'}</tbody></table></div></div></div>`}
+const hlPick=t=>{const z=t&&t.closest&&t.closest('[data-zone]');if(z&&HL_ZONES[z.dataset.zone]){HL.zone=z.dataset.zone;render();return true}return false};
+document.addEventListener('click',e=>{if(hlPick(e.target))return;const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;
+  if(a==='view'){HL.view=b.dataset.v;render()}else if(a==='delinj'){storageAdapter.remove('injuries',b.dataset.id);render()}else if(a==='delses'){storageAdapter.remove('sessions',b.dataset.id);render()}
+  else if(a==='cleardemo'){['injuries','sessions'].forEach(c=>storageAdapter.list(c).filter(x=>x.demo).forEach(x=>storageAdapter.remove(c,x.id)));render();toast('Demo health records removed')}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&hlPick(e.target))e.preventDefault()});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.hlst){const i=storageAdapter.get('injuries',t.dataset.hlst);if(i&&HL_ST.includes(t.value)){i.status=t.value;storageAdapter.put('injuries',i);render()}}
+  else if(t.dataset.hlchk){const c=hlDone();c.done=t.checked?uniq([...c.done,t.dataset.hlchk]):c.done.filter(x=>x!==t.dataset.hlchk);storageAdapter.put('checks',c);render()}});
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-hl-form]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  if(d.date>iso(Date.now())){toast('The date cannot be in the future');return}
+  if(f.dataset.hlForm==='injury')storageAdapter.put('injuries',{id:jmId('i'),owner:'me',zone:HL.zone,date:scStr(d.date,10),severity:HL_SEV.includes(d.severity)?d.severity:'Minor',status:HL_ST.includes(d.status)?d.status:'Active',notes:scStr(d.notes,120)});
+  else{const minutes=+d.minutes,rpe=+d.rpe;if(!(minutes>=1&&minutes<=400&&rpe>=1&&rpe<=10))return;storageAdapter.put('sessions',{id:jmId('s'),owner:'me',date:scStr(d.date,10),type:d.type==='Match'?'Match':'Training',minutes,rpe})}
+  render()});
+
+
+/* === 16-videolab.js === */
+/* =====================================================================
+   AI Video Lab (#videolab) — frame analysis in the browser with <video> + <canvas>.
+   What it measures: how much of the picture moves (frame differencing), bursts,
+   rhythm and how much of the frame the movement covers. Optionally, an average
+   sprint speed from two moments the user marks over a distance they measured.
+   What it cannot do: identify the player, count passes or shots, or measure speed
+   from pixels alone. Videos never leave the device.
+   ===================================================================== */
+const VL={src:'sample',sample:'sprint',file:null,url:'',busy:false,progress:0,result:null,t0:null,t1:null,dist:20};
+const VL_SAMPLES={sprint:'Sample: sprint drill',rondo:'Sample: rondo',jog:'Sample: recovery jog'};
+const VL_W=160,VL_H=90;
+/* synthetic clips drawn on canvas, so the flow can be tried without a file */
+function vlDrawSample(ctx,kind,t){ctx.fillStyle='#1d3b28';ctx.fillRect(0,0,VL_W,VL_H);const dot=(x,y,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()};
+  if(kind==='sprint'){const c=t%4,p=c<2?(c/2)**1.6:1-(c-2)/2*.35;dot(12+p*136,45+Math.sin(t*14)*2,'#fff')}
+  else if(kind==='rondo'){for(let i=0;i<5;i++){const a=i*1.26+t*.5;dot(80+Math.cos(a)*34,45+Math.sin(a)*26,'#fff')}const k=Math.floor(t*2.2),f=(t*2.2)%1,A=k*2%5,B=(k*2+2)%5,pt=i=>{const a=i*1.26+t*.5;return[80+Math.cos(a)*34,45+Math.sin(a)*26]};const[a,b]=[pt(A),pt(B)];dot(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,'#ffd43b')}
+  else{dot(20+(t*11)%120,45+Math.sin(t*6),'#fff')}}
+function vlGray(ctx){const d=ctx.getImageData(0,0,VL_W,VL_H).data,g=new Uint8Array(VL_W*VL_H);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g}
+function vlDiff(a,b){let n=0,sx=0,sy=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>24){n++;sx+=i%VL_W;sy+=i/VL_W|0}return{m:n/a.length,x:n?sx/n:null,y:n?sy/n:null}}
+function vlMetrics(frames,step){const m=frames.map(f=>f.m),mean=avg(m),sd=Math.sqrt(avg(m,v=>(v-mean)**2)),active=m.filter(v=>v>Math.max(.002,mean*.35)).length/m.length;
+  const th=mean+sd*.8,bursts=[];m.forEach((v,i)=>{if(v>th&&v>.003){const l=bursts[bursts.length-1];if(l&&i-l[1]<=1)l[1]=i;else bursts.push([i,i])}});
+  const rises=m.slice(1).map((v,i)=>Math.max(0,v-m[i]));const cells=new Set(frames.filter(f=>f.x!=null).map(f=>Math.floor(f.x/VL_W*8)+':'+Math.floor(f.y/VL_H*5)));
+  const dur=frames.length*step;const peak=Math.max(...m);
+  const r={intensity:Math.round(clamp(Math.sqrt(mean)*420,0,100)),accel:Math.round(clamp(Math.sqrt(avg(rises)||0)*620,0,100)),workRate:Math.round(active*100),tempo:Math.round(bursts.length/Math.max(dur,1)*60),coverage:Math.round(cells.size/40*100),
+    cadence:Math.round(m.slice(1,-1).filter((v,i)=>v>m[i]&&v>=m[i+2]&&v>mean).length/Math.max(dur,1)*10)/10,camera:peak>.45||m.filter(v=>v>.25).length/m.length>.3,series:m,bursts,duration:Math.round(dur*10)/10};
+  r.score=Math.round(clamp(r.intensity*.3+r.accel*.2+r.workRate*.25+Math.min(100,r.tempo*2.5)*.1+r.coverage*.15,0,100));return r}
+async function vlAnalyze(){if(VL.busy)return;const canvas=document.createElement('canvas');canvas.width=VL_W;canvas.height=VL_H;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  VL.busy=true;VL.result=null;VL.progress=0;render();const frames=[];let prev=null,step=.2;
+  const tick=(i,n)=>{VL.progress=Math.round(i/n*100);const bar=document.querySelector('#vlbar i');if(bar){bar.style.width=VL.progress+'%';document.getElementById('vlpct').textContent=VL.progress+'%'}};
+  try{
+    if(VL.src==='sample'){const n=60;step=.2;for(let i=0;i<=n;i++){vlDrawSample(ctx,VL.sample,i*step);const g=vlGray(ctx);if(prev)frames.push(vlDiff(prev,g));prev=g;tick(i,n);if(i%6===0)await new Promise(r=>setTimeout(r,16))}}
+    else{const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=VL.url;await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error('This video format cannot be read by the browser.'));setTimeout(()=>rej(new Error('The video took too long to load.')),15000)});
+      /* some recordings (browser-made WebM) report no duration until seeked past the end */
+      if(!isFinite(v.duration))await new Promise(res=>{const done=()=>{if(isFinite(v.duration))res()};v.ondurationchange=done;v.onseeked=done;setTimeout(res,4000);v.currentTime=1e7});
+      const dur=Math.min(isFinite(v.duration)?v.duration:0,30);if(dur<2)throw new Error('Use a clip of at least 2 seconds.');const n=Math.min(150,Math.floor(dur/.2));step=dur/n;
+      for(let i=0;i<=n;i++){await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('Seeking the video failed.')),8000);v.onseeked=()=>{clearTimeout(to);res()};v.currentTime=Math.min(dur-.01,i*step+.001)});ctx.drawImage(v,0,0,VL_W,VL_H);const g=vlGray(ctx);if(prev)frames.push(vlDiff(prev,g));prev=g;tick(i,n)}}
+    VL.result=Object.assign(vlMetrics(frames,step),{source:VL.src==='sample'?'sample':'upload'});
+  }catch(e){toast(e.message||'Analysis failed')}
+  VL.busy=false;render()}
+const vlSpeed=()=>{if(VL.src!=='upload'||VL.t0==null||VL.t1==null||!(VL.dist>0))return null;const dt=VL.t1-VL.t0;if(dt<=0)return{err:'The finish must be after the start.'};const k=VL.dist/dt*3.6;return k<3||k>38?{err:`${k.toFixed(1)} km/h is not plausible. Check the distance and the two marks.`}:{kmh:Math.round(k*10)/10}};
+function vlChart(r){const W=600,H=140,mx=Math.max(.01,...r.series),x=i=>i/(r.series.length-1||1)*W,y=v=>H-6-v/mx*(H-16);
+  return `<svg class="vl-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Motion over time">${r.bursts.map(([a,b])=>`<rect class="vl-burst" x="${x(a).toFixed(1)}" y="0" width="${Math.max(4,x(b)-x(a)).toFixed(1)}" height="${H}"/>`).join('')}<path class="vl-area" d="M0 ${H} ${r.series.map((v,i)=>'L'+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ')} L${W} ${H}Z"/></svg><div class="faint" style="font-size:12px">Motion per frame over ${r.duration}s. Shaded bands are detected bursts.</div>`}
+function vlReport(r){const sp=vlSpeed();const kpi=(v,l)=>`<div class="card dh-kpi"><b class="mono">${v}</b><span>${l}</span></div>`;
+  return `<div class="card pad" style="margin-top:12px"><div class="blk-h">AI scouting report ${r.source==='sample'?DEMO:DERIVED}<span>${r.source==='sample'?'synthetic sample clip':'your clip'}</span></div>
+    ${r.camera?'<div class="note">A large part of the picture changed at once. A moving camera inflates these numbers: film from a fixed position.</div>':''}
+    <div class="dh-kpis">${kpi(r.score,'Overall video score (0–100)')}${kpi(sp&&sp.kmh?sp.kmh+' km/h':'not timed','Sprint speed (timed)')}${kpi(r.accel,'Agility / acceleration index')}${kpi(r.workRate+'%','Work rate (time moving)')}${kpi(r.tempo+'/min','Action tempo (bursts)')}${kpi(r.intensity,'Motion intensity')}${kpi(r.coverage+'%','Frame coverage')}${kpi(r.cadence+'/s','Movement rhythm')}</div>
+    ${vlChart(r)}
+    <p class="faint" style="font-size:12px">The indices compare movement within the picture and depend on camera distance and angle, so compare clips filmed the same way. Passes and shots are not detected. "Video-checked" means a clip was analysed on your device; it does not verify identity, age or ability.</p>
+    <div class="btns"><button class="btn pri" data-vl="apply">${r.source==='sample'?'Apply to Profile (sample: no badge, no boost)':'Apply to Profile & Boost Scout Visibility'}</button></div></div>`}
+function vVideoLab(){
+  if(jmRole()!=='player')return scPage('videolab','AI Video Lab','Switch to the Player role to analyse your own clips.','<div class="card empty"><button class="btn pri" data-role="player">Switch to Player</button></div>');
+  const saved=storageAdapter.list('analyses').filter(a=>a.owner==='me').sort((a,b)=>b.ts-a.ts);const sp=vlSpeed();
+  return scPage('videolab','AI Video Lab','Analyse a short training or match clip. Everything runs in your browser; the video is never uploaded.',
+  `<div class="card pad"><div class="sc-filters"><div class="seg"><button class="${VL.src==='sample'?'on':''}" data-vl="src" data-v="sample">Sample clips</button><button class="${VL.src==='upload'?'on':''}" data-vl="src" data-v="upload">My video</button></div>
+    ${VL.src==='sample'?`<label>Clip <select data-vls="sample">${Object.entries(VL_SAMPLES).map(([k,l])=>`<option value="${k}" ${VL.sample===k?'selected':''}>${l}</option>`).join('')}</select></label>`:`<label>Video file (first 30 s are analysed) <input type="file" accept="video/*" data-vls="file"></label>`}
+    <button class="btn pri" data-vl="run" ${VL.busy||(VL.src==='upload'&&!VL.url)?'disabled':''}>${VL.busy?'Analysing…':'Upload & Analyze'}</button></div>
+    ${VL.src==='upload'&&VL.url?`<video id="vlvid" class="sc-frame" controls muted src="${esc(VL.url)}"></video>
+      <div class="sc-filters" style="padding:0"><label>Measured distance (m) <input type="number" min="5" max="100" data-vls="dist" value="${VL.dist}"></label><button class="btn sm" data-vl="mark0">Mark sprint start${VL.t0!=null?` (${VL.t0.toFixed(2)}s)`:''}</button><button class="btn sm" data-vl="mark1">Mark sprint finish${VL.t1!=null?` (${VL.t1.toFixed(2)}s)`:''}</button><span id="vlsp" class="mono">${sp?sp.err?esc(sp.err):sp.kmh+' km/h average':''}</span></div>
+      <div class="faint" style="font-size:12px">Optional timing gate: measure a distance on the pitch, then pause on the frames where you cross each line.</div>`:''}
+    ${VL.busy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}</div>
+    ${VL.result?vlReport(VL.result):''}
+    <h2 class="dh-h2">Saved analyses</h2><div class="card dh-list">${saved.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto auto"><span>${esc(fmtDate(a.ts))} · ${a.source==='sample'?'sample clip':'uploaded clip'}</span><b class="mono">${a.score}</b><button class="btn sm" data-vl="del" data-id="${esc(a.id)}">Remove</button></div>`).join('')||'<div class="empty">None yet.</div>'}</div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vl]');if(!b)return;const a=b.dataset.vl;
+  if(a==='src'){VL.src=b.dataset.v;VL.result=null;render()}
+  else if(a==='run')vlAnalyze();
+  else if(a==='mark0'||a==='mark1'){const v=document.getElementById('vlvid');if(!v)return;if(v.readyState<1){toast('The video is not loaded yet');return}VL[a==='mark0'?'t0':'t1']=v.currentTime;const sp=vlSpeed(),t=v.currentTime;b.textContent=(a==='mark0'?'Mark sprint start':'Mark sprint finish')+` (${t.toFixed(2)}s)`;document.getElementById('vlsp').textContent=sp?sp.err||sp.kmh+' km/h average':''}
+  else if(a==='del'){storageAdapter.remove('analyses',b.dataset.id);render()}
+  else if(a==='apply'&&VL.result){const r=VL.result,sp=vlSpeed();storageAdapter.put('analyses',{id:jmId('v'),owner:'me',source:r.source,score:r.score,ts:Date.now(),metrics:{intensity:r.intensity,accel:r.accel,workRate:r.workRate,tempo:r.tempo,coverage:r.coverage,cadence:r.cadence,speed:sp&&sp.kmh||null}});
+    const me=scById('me');if(r.source==='upload'){if(sp&&sp.kmh){me.topSpeed=sp.kmh;me.topSpeedSrc='timed'}me.views=(me.views||0)+12;storageAdapter.put('people',me);toast('Video check added: ranking boosted, +12 simulated scout views')}else toast('Saved as a sample: no badge or boost');
+    VL.result=null;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vls)return;const k=t.dataset.vls;
+  if(k==='sample'){VL.sample=t.value;VL.result=null;render()}
+  else if(k==='dist'){VL.dist=+t.value;const sp=vlSpeed(),s=document.getElementById('vlsp');if(s)s.textContent=sp?sp.err||sp.kmh+' km/h average':''}
+  else if(k==='file'&&t.files[0]){const f=t.files[0];if(!/^video\//.test(f.type)||f.size>200e6){toast('Choose a video file under 200 MB');return}if(VL.url)URL.revokeObjectURL(VL.url);VL.url=URL.createObjectURL(f);VL.t0=VL.t1=null;VL.result=null;render()}});
+
+
+/* === 17-skills.js === */
+/* =====================================================================
+   Skills Insight, pro scouting dossier and side-by-side comparison
+   Pro attribute values are DERIVED from appearances, goals, assists, cards,
+   injury days, age, height and market value. Player attributes are the user's
+   self-assessment, adjusted by an uploaded video check. Neither is a scouting grade.
+   ===================================================================== */
+const SK={group:'all'};
+const SK_FIT={ST:{finishing:5,speed:3,strength:2,composure:3,positioning:3},Winger:{dribbling:5,speed:5,agility:3,passing:2,workrate:2},CAM:{passing:5,dribbling:3,decisions:4,composure:3,finishing:2},CM:{passing:5,stamina:4,decisions:4,positioning:3,workrate:3},CDM:{defending:5,positioning:5,pressing:3,strength:3,passing:2},CB:{defending:6,strength:4,positioning:4,leadership:3,composure:2},FB:{speed:4,stamina:5,defending:4,passing:2,workrate:3},GK:{composure:5,positioning:5,decisions:4,leadership:3,agility:3}};
+/* drills: [title, prescription] */
+const SK_DRILL={finishing:['First-time finishing circuit','2×/week · 6 sets of 8 shots · 30 min'],passing:['Rondo 5v2 with two-touch limit','3×/week · 4×4 min blocks'],dribbling:['1v1 gates in a 10×10 m box','2×/week · 10 reps each side'],defending:['Jockey and tackle channel','2×/week · 3×6 reps, 60 s rest'],positioning:['Shadow play with coach calls','1×/week · 25 min plus 15 min video review'],decisions:['Scan-before-receive 4v4+3','2×/week · 5×4 min'],pressing:['Press-trap game 6v6','1×/week · 4×5 min at high intensity'],speed:['Flying 20 m sprints','2×/week · 6–8 reps · full recovery'],strength:['Split squat and trap-bar deadlift','2×/week · 3×6 each'],stamina:['4×4 minute intervals at 90% effort','2×/week · 3 min easy between'],agility:['5-10-5 shuttle','2×/week · 3×5 reps'],composure:['Pressure finishing with a time limit','1×/week · 30 reps'],leadership:['Captain a small-sided game with coaching points','1×/week · 20 min'],workrate:['Repeat-sprint game with counter-press rule','1×/week · 3×6 min']};
+const skGroupOf=pos=>{const s=String(pos||'').toLowerCase();if(/keeper|^gk/.test(s))return'GK';if(/back|^cb|^fb|^lb|^rb|defen[cd]/.test(s)&&!/mid|cdm/.test(s))return'DEF';if(/mid|^cm|^cdm|^cam|^dm|^am/.test(s))return'MID';return'FWD'};
+const skPctVal=p=>Math.round(clamp(35+p*.6,20,97));
+function skProAttrs(p){const row=bmFootball().find(r=>r.id===p.id);if(!row)return null;const pool=bmFootball().filter(r=>r.group===row.group);
+  const pc=fn=>bmPct(pool,[null,null,fn,false],fn(row)||0),inv=fn=>bmPct(pool,[null,null,fn,true],fn(row)||0);
+  const gol=pc(r=>bmPer(r.goals,r.apps)),ast=pc(r=>bmPer(r.assists,r.apps)),apps=pc(r=>r.apps),dis=inv(r=>bmPer(r.yc,r.apps)),fit=inv(r=>r.injDays),cs=pc(r=>bmPer(r.cs,r.apps));
+  const youth=clamp((34-p.age)/16*100,0,100),exp=clamp((p.age-18)/14*100,0,100),tall=clamp(((p.h||180)-168)/28*100,0,100),defB=row.group==='DEF'?20:row.group==='GK'?0:row.group==='MID'?0:-25;
+  const raw={finishing:gol,passing:ast,dribbling:(gol+ast)/2*.7+youth*.3,defending:clamp((row.group==='DEF'||row.group==='GK'?cs:45)+defB,0,100),positioning:apps*.6+dis*.4,decisions:dis*.5+ast*.5,pressing:apps*.5+fit*.5,speed:youth*.8+fit*.2,strength:tall*.7+apps*.3,stamina:apps*.7+fit*.3,agility:youth*.7+(100-tall)*.3,composure:dis*.5+exp*.5,leadership:exp*.6+apps*.4,workrate:apps};
+  return Object.fromEntries(JM_ATTR_KEYS.map(k=>[k,skPctVal(raw[k])]))}
+function skUserAttrs(p){const a=Object.assign({},p.attrs||{});JM_ATTR_KEYS.forEach(k=>{if(!a[k])a[k]=50});const used=[];
+  const v=storageAdapter.list('analyses').filter(x=>x.owner===p.id&&x.source==='upload'&&x.metrics).sort((x,y)=>y.ts-x.ts)[0];
+  if(v){const m=v.metrics,blend=(k,val,w=.4)=>{a[k]=Math.round(clamp(a[k]*(1-w)+val*w,1,99))};if(m.speed){blend('speed',clamp(20+(m.speed-18)/17*75,20,95),.7);used.push('timed speed')}blend('stamina',m.workRate);blend('workrate',m.workRate);blend('agility',m.accel);used.push('video work rate and acceleration')}
+  return{a,used}}
+const skSub=a=>Object.fromEntries(Object.entries(JM_ATTRS).map(([g,ks])=>[g,Math.round(avg(ks,k=>a[k]))]));
+const skFits=a=>Object.entries(SK_FIT).map(([pos,w])=>({pos,v:Math.round(sum(Object.entries(w),([k,n])=>a[k]*n)/sum(Object.values(w)))})).sort((x,y)=>y.v-x.v);
+function skClosest(row,group,self){const pool=bmFootball().filter(r=>r.group===group);const m=group==='GK'?BM_GK:BM_OUT;const mine=bmProfile(pool,m,row);
+  return pool.filter(r=>r.id!==self).map(r=>({r,d:Math.sqrt(bmProfile(pool,m,r).reduce((t,v,i)=>t+(v-mine[i])**2,0))})).sort((a,b)=>a.d-b.d).slice(0,3).map(c=>({r:c.r,sim:Math.max(0,Math.round(100-c.d/Math.sqrt(m.length)))}))}
+function skRender(a,poolAttrs,{note,closest,source}){const sub=skSub(a);const ordered=JM_ATTR_KEYS.slice().sort((x,y)=>a[y]-a[x]);const str=ordered.slice(0,3),gaps=ordered.slice(-2).reverse();
+  const pct=k=>{const l=poolAttrs.map(x=>x[k]);return l.length?Math.round(l.filter(v=>v<=a[k]).length/l.length*100):0};
+  const shown=SK.group==='all'?JM_ATTR_KEYS:JM_ATTRS[SK.group];
+  const axes=SK.group==='all'?Object.entries(sub).map(([g,v])=>[g.slice(0,3).toUpperCase(),g,v]):JM_ATTRS[SK.group].map(k=>[k.slice(0,3).toUpperCase(),k,a[k]]);
+  const drills=[...gaps,ordered[ordered.length-3]].filter(Boolean);
+  return `<div class="note">${note}</div><div class="chips" style="margin:8px 0">${['all',...Object.keys(JM_ATTRS)].map(g=>`<button class="chip${SK.group===g?' on':''}" data-skg="${g}">${g==='all'?'Overview':g+' '+sub[g]}</button>`).join('')}</div>
+  <div class="dh-2col bm"><div class="card pad" style="text-align:center"><div class="blk-h">Skills radar <span>${esc(source)}</span></div>${radar(axes,'var(--accent)',290)}<div class="dh-kpis">${Object.entries(sub).map(([g,v])=>`<div class="card dh-kpi"><b class="mono">${v}</b><span>${g}</span></div>`).join('')}</div></div>
+  <div class="card pad"><div class="blk-h">Attributes <span>value · percentile</span></div>${shown.map(k=>`<div class="bm-row"><span class="sk-n">${k}</span><span class="mono">${a[k]}</span><div class="sc-meter"><i style="width:${pct(k)}%"></i></div><b class="mono">${pct(k)}</b></div>`).join('')}</div></div>
+  <div class="dh-2col bm"><div class="card pad"><div class="blk-h">Top 3 strengths</div>${str.map(k=>`<div class="bm-li"><b class="pos">${a[k]}</b> <span class="sk-n">${k}</span></div>`).join('')}<div class="blk-h" style="margin-top:12px">Top 2 skill gaps</div>${gaps.map(k=>`<div class="bm-li"><b class="neg">${a[k]}</b> <span class="sk-n">${k}</span></div>`).join('')}
+    <div class="blk-h" style="margin-top:12px">Positional fit</div>${skFits(a).slice(0,4).map(f=>`<div class="bm-row"><span>${f.pos}</span><span></span><div class="sc-meter"><i style="width:${f.v}%"></i></div><b class="mono">${f.v}%</b></div>`).join('')}</div>
+  <div class="card pad"><div class="blk-h">Closest pro playstyle match <span>by season stats shape</span></div>${closest&&closest.length?closest.map(c=>`<a class="rk-row" href="${lk('player',c.r.id)}" style="grid-template-columns:1fr auto"><span><b>${esc(c.r.name)}</b> <span class="faint">${esc(c.r.team)}</span></span><span class="mono faint">${c.sim}%</span></a>`).join(''):'<div class="faint">Needs season stats (matches played) and a football position.</div>'}
+    <div class="blk-h" style="margin-top:12px">Weekly training plan</div>${drills.map(k=>`<div class="bm-li"><span class="sk-n"><b>${k}</b></span><span><b>${SK_DRILL[k][0]}</b><br><span class="muted">${SK_DRILL[k][1]}</span></span></div>`).join('')}<div class="faint" style="font-size:12px">Add load gradually and log it in Injury & Health.</div></div></div>`}
+function skUserBlock(p){const {a,used}=skUserAttrs(p);const pool=scListed().filter(x=>x.sport===p.sport).map(x=>x.attrs||{});const st=p.stats||{};const g=skGroupOf(p.pos);
+  const closest=p.sport==='soccer'&&+st.apps>0&&g!=='GK'?skClosest({apps:+st.apps,goals:+st.goals||0,assists:+st.assists||0,yc:+st.yc||0,injDays:+st.injDays||0,cs:0,ga:0},g,null):[];
+  return skRender(a,pool,{closest,source:used.length?'self-assessment + video':'self-assessment',note:`Values are the player's own assessment${used.length?', adjusted by '+used.join(' and '):''}. Percentiles compare with marketplace players in the same sport.`})}
+function skProBlock(p){const a=skProAttrs(p);if(!a)return'<div class="card empty">Skills insight needs a full 2024-25 season (8+ matches) in the embedded data.</div>';const row=bmFootball().find(r=>r.id===p.id);
+  const pool=bmFootball().filter(r=>r.group===row.group).map(r=>skProAttrs(PLI[r.id])).filter(Boolean);
+  return skRender(a,pool,{closest:skClosest(row,row.group,p.id),source:'derived, 2024-25',note:'Derived from appearances, goals, assists, cards, injury days, age and height. These are not scouting grades: free data has no tracking or event-level skill measures.'})}
+function vSkills(){const me=scById('me');return scPage('skills','Skills insight','Strengths, gaps, positional fit and a training plan.',jmRole()==='player'?skUserBlock(me):'<div class="card empty">Open any player in the <a href="#marketplace">marketplace</a> and choose the Skills insight tab, or switch to the Player role.</div>')}
+
+/* ---------- pro dossier (extra tabs on player pages) ---------- */
+const SK_SPOT={GK:[6,34],CB:[20,34],LB:[28,10],RB:[28,58],DM:[38,34],CM:[52,34],AM:[68,34],LM:[56,10],RM:[56,58],LW:[78,10],RW:[78,58],SS:[80,34],ST:[91,34]};
+function skPosMap(p){const spot=SK_SPOT[p.pos]||[52,34];const related=Object.entries(SK_SPOT).filter(([k])=>k!==p.pos&&POSG[k]===POSG[p.pos]&&k!=='GK');
+  return `<svg class="tc-pitch sk-map" viewBox="-2 -2 109 72" role="img" aria-label="Position: ${esc(p.posFull||p.pos)}"><rect class="tc-grass" x="-2" y="-2" width="109" height="72"/>${tcPitchLines}${related.map(([k,s])=>`<circle class="sk-alt" cx="${s[0]}" cy="${s[1]}" r="4"><title>${k}: same line</title></circle>`).join('')}<circle class="sk-main" cx="${spot[0]}" cy="${spot[1]}" r="7"/><text class="sk-lab" x="${spot[0]}" y="${spot[1]+1.4}">${esc(p.pos)}</text></svg>`}
+function skValueChart(list){const series=list.filter(p=>p&&p.hist&&p.hist.length>1);if(!series.length)return'<div class="faint">No valuation history.</div>';
+  const t=d=>Date.parse(d+'-01');const all=series.flatMap(p=>p.hist.map((v,i)=>[t(p.hd[i]),v]));const t0=Math.min(...all.map(a=>a[0])),t1=Math.max(...all.map(a=>a[0])),mx=Math.max(...all.map(a=>a[1]),1);
+  const W=600,H=190,x=v=>34+(W-44)*(v-t0)/((t1-t0)||1),y=v=>H-24-(H-40)*v/mx;
+  return `<div class="sk-vc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Market value history">${[0,.5,1].map(k=>`<line class="tc-axis" x1="34" x2="${W-10}" y1="${y(mx*k)}" y2="${y(mx*k)}"/><text x="2" y="${y(mx*k)+3}">€${Math.round(mx*k)}m</text>`).join('')}
+    ${series.map((p,s)=>`<path class="sk-line s${s}" d="${p.hist.map((v,i)=>(i?'L':'M')+x(t(p.hd[i])).toFixed(1)+' '+y(v).toFixed(1)).join('')}"/>${p.hist.map((v,i)=>`<circle class="sk-pt s${s}" cx="${x(t(p.hd[i])).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" tabindex="0" data-tip="${esc(p.n+' · '+p.hd[i]+' · €'+v+'m'+(v===Math.max(...p.hist)?' (career high)':''))}"/>`).join('')}`).join('')}
+    <text x="34" y="${H-6}">${new Date(t0).getFullYear()}</text><text x="${W-40}" y="${H-6}">${new Date(t1).getFullYear()}</text></svg><div class="sk-tip" aria-live="polite">Hover or focus a point for the valuation.</div></div>`}
+function skDossier(p){const row=bmFootball().find(r=>r.id===p.id);const m=row&&row.group==='GK'?BM_GK:BM_OUT;const pool=row?bmFootball().filter(r=>r.group===row.group):[];
+  const axes=row?[...m.map((x,i)=>[x[0],x[1],bmProfile(pool,m,row)[i]]),['VAL','Market value',bmPct(pool,[null,null,r=>PLI[r.id].val,false],p.val)]]:null;
+  const seasons=pseasons(p).slice(0,10);const tr=(p.d.tr||[]).slice(0,12);const until=+p.contract||0;
+  const kind=r=>/loan/i.test(r[3])?'Loan':r[4]>0?fmtEur(r[4]):'Free / undisclosed';
+  return `<div class="dh-2col bm"><div class="card pad"><div class="blk-h">Positional pitch map <span>${esc(p.posFull||p.pos)} · ${esc(p.foot||'')} foot</span></div>${skPosMap(p)}<div class="faint" style="font-size:12px">Large marker: listed position. Small markers: other positions in the same line.</div>
+      <div class="blk-h" style="margin-top:12px">Contract</div><p>${until?`Expires ${until} ${until<=2027?'<span class="sc-load elevated">Expiring soon</span>':'<span class="sc-load low">Under contract</span>'}`:'Expiry not published'} · current value €${esc(p.val)}m</p></div>
+    <div class="card pad" style="text-align:center"><div class="blk-h">Percentile radar <span>${row?'vs '+pool.length+' '+BM_GROUP[row.group].toLowerCase()+', 2024-25':''}</span></div>${axes?radar(axes,'var(--accent)',290):'<div class="faint">Needs a full 2024-25 season.</div>'}
+      <div class="faint" style="font-size:12px">Progressive passes, duels won, xG per 90, pressing actions, ball carries and shot conversion need a paid event-data feed, so they are not estimated here.</div></div></div>
+    <div class="card pad" style="margin-bottom:12px"><div class="blk-h">Market value progression</div>${skValueChart([p])}</div>
+    <div class="card dh-table-card"><div class="dh-tbl-h">Career by season</div><div class="dh-scroll"><table class="dh-tbl"><thead><tr><th class="l">Season</th><th class="l">Clubs</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Yellow</th></tr></thead><tbody>${seasons.map(g=>`<tr><td class="l mono">${esc(g.s)}</td><td class="l">${esc(g.teams.slice(0,3).join(', '))}</td><td class="mono">${g.apps}</td><td class="mono">${g.g}</td><td class="mono">${g.a}</td><td class="mono">${g.yc}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card dh-table-card"><div class="dh-tbl-h">Transfer history</div><div class="dh-scroll"><table class="dh-tbl"><thead><tr><th class="l">Date</th><th class="l">From</th><th class="l">To</th><th>Fee / type</th></tr></thead><tbody>${tr.map(r=>`<tr><td class="l mono">${esc(r[0])}</td><td class="l">${esc(PS.teams[r[1]]||'')}</td><td class="l">${esc(PS.teams[r[2]]||'')}</td><td><span class="tx-k${/loan/i.test(r[3])?' tx-trade':r[4]>0?' tx-signing':''}">${esc(kind(r))}</span></td></tr>`).join('')||'<tr><td colspan="4" class="faint">No transfer records.</td></tr>'}</tbody></table></div></div>
+    <div class="btns"><a class="btn pri" href="#compare/p${p.id}" style="text-decoration:none">Compare with another player</a></div>`}
+
+/* ---------- comparison ---------- */
+const skEntity=key=>{if(!key)return null;if(key[0]==='p'&&PLI[+key.slice(1)]){const p=PLI[+key.slice(1)],row=bmFootball().find(r=>r.id===p.id);
+    return{key,name:p.n,sub:p.tk+' · '+(p.posFull||p.pos),pro:p,group:row?row.group:POSG[p.pos],row,facts:{Age:p.age,Position:p.pos,Foot:p.foot,Height:p.h?p.h+' cm':'','Market value':'€'+p.val+'m','Contract until':p.contract},season:row?'2024-25':'',href:lk('player',p.id)}}
+  if(key[0]==='m'){const p=scById(key.slice(1));if(!p)return null;const st=p.stats||{};return{key,name:p.name,sub:(p.club||'')+' · '+p.pos,group:skGroupOf(p.pos),row:+st.apps>0&&p.sport==='soccer'?{apps:+st.apps,goals:+st.goals||0,assists:+st.assists||0,yc:+st.yc||0,injDays:+st.injDays||0,cs:0,ga:0}:null,facts:{Age:p.age,Position:p.pos,Foot:p.foot,Height:p.height?p.height+' cm':'','Market value':'not valued','Contract until':p.avail},season:'self-reported',href:'#cv/p/'+p.id}}
+  return null};
+const skAll=()=>[...scListed().map(p=>({key:'m'+p.id,label:p.name+' (marketplace)'})),...RP.map(p=>({key:'p'+p.id,label:p.n+' · '+p.tk}))];
+function skRadar2(axes,A,B){const n=axes.length,c=160,R=105;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[(c+Math.cos(a)*R*v).toFixed(1),(c+Math.sin(a)*R*v).toFixed(1)]};
+  const poly=(vals,cls)=>vals?`<polygon class="sk-p ${cls}" points="${vals.map((v,i)=>pt(i,clamp(v/100,.04,1)).join(',')).join(' ')}"/>`:'';
+  return `<svg class="radar sk-r2" viewBox="0 0 320 320" role="img" aria-label="Radar comparison">${[.25,.5,.75,1].map(k=>`<polygon class="sk-grid" points="${axes.map((_,i)=>pt(i,k).join(',')).join(' ')}"/>`).join('')}${axes.map((a,i)=>`<line class="sk-grid" x1="${c}" y1="${c}" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}"/><text x="${pt(i,1.18)[0]}" y="${pt(i,1.18)[1]}"><title>${esc(a[1])}</title>${a[0]}</text>`).join('')}${poly(A,'s0')}${poly(B,'s1')}</svg>`}
+function vCompare(path){const [ak,bk]=dhParts(path);const a=skEntity(ak),b=skEntity(bk);
+  const pick=(n,e)=>`<label>Player ${n} <input list="skall" data-skpick="${n}" value="${esc(e?(skAll().find(x=>x.key===e.key)||{}).label||e.name:'')}" placeholder="Type a name"></label>`;
+  let body='<div class="card empty">Pick two players: professionals or marketplace profiles.</div>';
+  if(a&&b){const group=a.group||b.group;const m=group==='GK'?BM_GK:BM_OUT;const pool=bmFootball().filter(r=>r.group===group);
+    const pa=a.row?bmProfile(pool,m,a.row):null,pb=b.row?bmProfile(pool,m,b.row):null;
+    body=`<div class="dh-2col bm"><div class="card pad" style="text-align:center"><div class="blk-h">Radar overlay <span>percentiles vs pro ${BM_GROUP[group].toLowerCase()}</span></div>${skRadar2(m,pa,pb)}<div class="chips" style="justify-content:center"><span class="sk-leg s0">${esc(a.name)}${pa?'':' (no stats)'}</span><span class="sk-leg s1">${esc(b.name)}${pb?'':' (no stats)'}</span></div></div>
+      <div class="card dh-table-card"><div class="dh-scroll"><table class="dh-tbl"><thead><tr><th class="l"></th><th><a href="${a.href}">${esc(a.name)}</a></th><th><a href="${b.href}">${esc(b.name)}</a></th></tr></thead><tbody>${Object.keys(a.facts).map(k=>`<tr><td class="l">${k}</td><td>${esc(a.facts[k]||'–')}</td><td>${esc(b.facts[k]||'–')}</td></tr>`).join('')}
+      ${[['Stats from',e=>e.season||'none'],['Matches',e=>e.row?e.row.apps:'–'],['Goals',e=>e.row?e.row.goals:'–'],['Assists',e=>e.row?e.row.assists:'–'],['Injury days',e=>e.row?e.row.injDays:'–']].map(([l,f])=>`<tr><td class="l">${l}</td><td class="mono">${esc(f(a))}</td><td class="mono">${esc(f(b))}</td></tr>`).join('')}</tbody></table></div></div></div>
+      <div class="card pad"><div class="blk-h">Market value history</div>${skValueChart([a.pro,b.pro])}</div><div class="faint" style="font-size:12px">Self-reported amateur numbers set against professional percentiles show shape, not level.</div>`}
+  return scPage('compare','Player comparison','Overlay any two players.',`<div class="card pad sc-filters" data-a="${esc(a?a.key:'')}" data-b="${esc(b?b.key:'')}" id="skpickers">${pick('A',a)}${pick('B',b)}<datalist id="skall">${skAll().map(x=>`<option value="${esc(x.label)}">`).join('')}</datalist></div>${body}`)}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.skpick)return;const hit=skAll().find(x=>x.label===t.value)||skAll().find(x=>fold(x.label).startsWith(fold(t.value))&&t.value);if(!hit){toast('Pick a name from the list');return}
+  const box=document.getElementById('skpickers');const a=t.dataset.skpick==='A'?hit.key:box.dataset.a,b=t.dataset.skpick==='B'?hit.key:box.dataset.b;location.hash=lk('compare',a||'-',b||'-')});
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-skg]');if(g){SK.group=g.dataset.skg;render()}});
+const skTip=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tip)return;const box=t.closest('.sk-vc');if(box)box.querySelector('.sk-tip').textContent=t.dataset.tip};
+document.addEventListener('mouseover',skTip);document.addEventListener('focusin',skTip);
+
+
+/* === 18-social.js === */
+/* =====================================================================
+   "Rate & Review This Match" on every match page, and direct messages
+   (#messages, #messages/:userId) with role badges and rich cards.
+   Demo scope: other people are fictional and nothing is delivered anywhere.
+   ===================================================================== */
+const RV_TAGS=['HighPress','LowBlock','TacticalMasterclass','Chaotic','Comeback','KeeperShow'];
+const RV={open:{},reply:'',shown:{}};
+const MSG={draft:null};
+
+/* ---------- match reviews ---------- */
+const rvList=key=>storageAdapter.list('reviews').filter(r=>r.key===key).sort((a,b)=>b.up.length-a.up.length||b.ts-a.ts);
+const rvStars=v=>`<span class="rv-stars" title="${v} out of 5"><span style="width:${v/5*100}%">★★★★★</span>★★★★★</span>`;
+function rvPanel(info){const me=jmMeId(),list=rvList(info.key),mine=list.find(r=>r.by===me);const lists=storageAdapter.list('mlists');
+  const av=list.length?avg(list,r=>r.rating):0;
+  return `<section class="card pad rv" id="rvpanel"><div class="blk-h">Rate &amp; Review This Match <span>${list.length?`${rvStars(Math.round(av*2)/2)} ${av.toFixed(1)} from ${list.length}`:'Be the first to review'}</span></div>
+  <form data-rv-form="review" data-key="${esc(info.key)}" data-title="${esc(info.title)}" data-sport="${esc(info.sport)}" data-mid="${esc(info.mid||'')}"><div class="form">
+    <label class="full">Your rating: <output>${mine?mine.rating:4}</output> stars<input type="range" name="rating" min="0.5" max="5" step="0.5" value="${mine?mine.rating:4}" data-rvrange></label>
+    <div class="full chips">${RV_TAGS.map(t=>`<label class="chip tg"><input type="checkbox" name="tag" value="${t}" ${mine&&mine.tags.includes(t)?'checked':''}> #${t}</label>`).join('')}</div>
+    <label>Man of the Match<input name="motm" list="rvplayers" maxlength="60" value="${esc(mine?mine.motm:'')}" placeholder="Pick or type a player"><datalist id="rvplayers">${(info.players||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="chk"><input type="checkbox" name="spoiler" ${mine&&mine.spoiler?'checked':''}> Contains spoilers</label>
+    <label class="full">Your opinion<textarea name="text" required maxlength="800" placeholder="What decided this match?">${esc(mine?mine.text:'')}</textarea></label>
+    <div class="full btns"><button class="btn pri" type="submit">${mine?'Update review':'Publish review'}</button><a class="btn" href="#profile" style="text-decoration:none">My match diary</a></div></div></form>
+  <form data-rv-form="list" data-key="${esc(info.key)}" data-title="${esc(info.title)}" data-href="${esc(location.hash)}" data-mid="${esc(info.mid||'')}" class="sc-filters" style="padding:10px 0"><label>Add to a public list <select name="list"><option value="">New list…</option>${lists.map(l=>`<option value="${esc(l.id)}">${esc(l.title)} (${l.items.length}${l.items.some(i=>i.key===info.key)?', added':''})</option>`).join('')}</select></label><label>New list name <input name="title" maxlength="60"></label><button class="btn sm" type="submit">Add match</button></form>
+  ${list.map(r=>`<article class="rv-item"><div class="rv-h">${scFace(jmPerson(r.by)||{name:'?'},34)}<div><b>${esc(jmName(r.by))}</b> ${roleBdg(r.by)} ${r.demo?DEMO:''}<div>${rvStars(r.rating)} ${r.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join(' ')}</div></div><span class="faint" style="margin-left:auto;font-size:11px">${esc(rel(r.ts))}</span></div>
+    <p>${r.spoiler&&!RV.shown[r.id]&&r.by!==me?`<button class="btn sm" data-rv="show" data-id="${esc(r.id)}">Show spoiler review</button>`:esc(r.text)}</p>${r.motm?`<div class="faint" style="font-size:12px">Man of the Match: <b>${esc(r.motm)}</b></div>`:''}
+    <div class="btns"><button class="btn sm${r.up.includes(me)?' pri':''}" data-rv="up" data-id="${esc(r.id)}">▲ Upvote ${r.up.length}</button><button class="btn sm" data-rv="reply" data-id="${esc(r.id)}">Reply (${(r.replies||[]).length})</button>${r.by===me?`<button class="btn sm" data-rv="del" data-id="${esc(r.id)}">Delete</button>`:''}</div>
+    ${(r.replies||[]).map(x=>`<div class="rv-reply"><b>${esc(jmName(x.by))}</b> ${roleBdg(x.by)} ${esc(x.text)}</div>`).join('')}
+    ${RV.reply===r.id?`<form data-rv-form="reply" data-id="${esc(r.id)}" class="sc-filters" style="padding:6px 0"><input name="text" required maxlength="300" placeholder="Write a reply" style="max-width:420px;flex:1"><button class="btn sm pri" type="submit">Post</button></form>`:''}</article>`).join('')}</section>`}
+const rvJump=`<div class="rv-jump"><button class="btn pri" data-rv="jump">★ Rate &amp; Review This Match</button></div>`;
+const _rvMatch=vMatch;
+vMatch=function(id){const h=_rvMatch(id);const m=findMatch(id);if(!m||(m.st==='ns'&&!isLive(m)))return h;
+  const players=m.sport==='soccer'?uniq([...plTeamPlayers(m.h).slice(0,14),...plTeamPlayers(m.a).slice(0,14)].map(p=>p.n)):(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.filter(p=>p.sport===m.sport&&(p.team===m.h||p.team===m.a)).map(p=>p.n):[]);
+  return rvJump+h+rvPanel({key:m.id,mid:m.id,title:mTitle(m),sport:m.sport,players})};
+const _rvDMatch=vDMatch;
+vDMatch=function(p){const h=_rvDMatch(p);const [sport,league,id,view]=dhParts(p);const lg=dhLeague(sport,league);if(!lg||lg.src!=='espn'||!DH_ID.test(id||''))return h;
+  const body=dhAsync([['summary',{sport,league,id}]],d=>{if(dhBad(d))return'';const T=tcTeams(d);if(T.state==='pre')return'<div class="card pad rv"><div class="faint">Reviews open at kick-off.</div></div>';
+    const players=uniq([...(d.rosters||[]).flatMap(r=>(r.roster||[]).map(x=>(x.athlete||{}).displayName)),...(((d.boxscore||{}).players)||[]).flatMap(t=>(t.statistics||[]).flatMap(s=>(s.athletes||[]).map(a=>(a.athlete||{}).displayName)))].filter(Boolean));
+    return rvPanel({key:'espn:'+league+':'+id,title:`${T.H.name} ${T.H.score}–${T.A.score} ${T.A.name}`,sport,players})},dhSkel(2));
+  return `<div class="dh" style="padding-bottom:0">${rvJump}</div>`+h+`<div class="dh">${body}</div>`};
+/* public match lists also appear in Ratings -> Lists */
+const _rvRatingsLists=ratingsLists;
+ratingsLists=function(){const l=storageAdapter.list('mlists');return (l.length?`<div class="cgrid" style="margin-bottom:12px">${l.map(x=>`<div class="card pad"><div class="blk-h">${esc(x.title)} <span>${x.items.length} matches</span></div><div class="faint" style="font-size:12px">by ${esc(jmName(x.by))} ${roleBdg(x.by)} ${x.demo?DEMO:''}</div>${x.items.slice(0,8).map(i=>`<a class="rk-row" style="grid-template-columns:1fr" href="${/^#/.test(i.href)?esc(i.href):'#ratings'}"><span>${esc(i.title)}</span></a>`).join('')}${x.by===jmMeId()?`<button class="btn sm" data-rv="dellist" data-id="${esc(x.id)}">Delete list</button>`:''}</div>`).join('')}</div>`:'')+_rvRatingsLists()};
+function rvSyncDiary(f,r){const mid=f.dataset.mid;const entry={id:'rv-'+r.key+'-'+r.by,mid:mid||'',title:f.dataset.title,sport:f.dataset.sport,date:iso(Date.now()),rating:r.rating,liked:r.rating>=4.5,how:'replay',tags:r.tags,spoiler:r.spoiler,mvp:r.motm,review:r.text};
+  const i=diary.findIndex(x=>x.id===entry.id);if(i>=0)diary[i]=entry;else diary.unshift(entry);saveDiary()}
+
+/* ---------- messages ---------- */
+const msgThread=(a,b)=>[a,b].sort().join('~');
+const msgList=other=>{const t=msgThread(jmMeId(),other);return storageAdapter.list('messages').filter(m=>m.thread===t).sort((a,b)=>a.ts-b.ts)};
+function msgThreads(){const me=jmMeId(),by={};storageAdapter.list('messages').forEach(m=>{if(m.from!==me&&m.to!==me)return;const o=m.from===me?m.to:m.from;if(!by[o]||by[o].ts<m.ts)by[o]=m});return Object.entries(by).sort((a,b)=>b[1].ts-a[1].ts)}
+function msgOpen(other,card){if(!jmPerson(other)||other===jmMeId()){toast('Pick someone else to message');return}MSG.draft=card?{to:other,card}:null;const h=lk('messages',other);if(location.hash===h)render();else location.hash=h}
+const msgCardLabel=c=>c.type==='cv'?'Player CV card':c.type==='offer'?'Club offer card':'Match tactics card';
+function msgCard(c){
+  if(c.type==='cv'){const p=scById(c.ref);return p?`<div class="msg-card"><div class="msg-k">Player CV</div><a class="sc-who" href="#cv/p/${esc(p.id)}">${scFace(p,42)}<span><b>${esc(p.name)}</b><span class="faint">${esc(p.pos)} · ${esc(p.age)} yrs · ${esc(p.city)}</span></span></a><div class="chips">${scVBdg(p.id)}<span class="chip">${esc(p.avail)}</span></div></div>`:'<div class="msg-card faint">This profile is no longer available.</div>'}
+  if(c.type==='offer'){const o=storageAdapter.get('offers',c.ref);return o?`<div class="msg-card"><div class="msg-k">Club offer</div>${ofCardHtml(o,true)}</div>`:'<div class="msg-card faint">This offer was removed.</div>'}
+  if(c.type==='tactics'){const [league,id]=String(c.ref).split('/');if(!dhLeague('soccer',league)||!DH_ID.test(id||''))return'';return `<div class="msg-card"><div class="msg-k">Match tactics</div><b>${esc(c.title||'Match analysis')}</b><a class="btn sm" style="text-decoration:none" href="${lk('dmatch','soccer',league,id,'tactics')}">Open Tactics Analysis</a></div>`}
+  return''}
+function msgAttachOptions(other){const me=jmMeId();const out=[];
+  [me,other].forEach(id=>{const p=scById(id);if(p)out.push([`cv|${p.id}`,'CV: '+p.name])});
+  if(!scById(me)&&!scById(other))scListed().slice(0,8).forEach(p=>out.push([`cv|${p.id}`,'CV: '+p.name]));
+  storageAdapter.list('offers').filter(o=>(o.from===me&&o.to===other)||(o.to===me&&o.from===other)).forEach(o=>out.push([`offer|${o.id}`,`Offer: ${o.type} · ${o.club}`]));
+  Object.entries(TP.ai).forEach(([ck])=>out.push([`tactics|${ck}`,'Tactics: match '+ck]));
+  if(MSG.recent)out.push([`tactics|${MSG.recent.ref}`,'Tactics: '+MSG.recent.title]);
+  return out}
+function vMessages(path){const other=dhParts(path)[0];const me=jmMeId();const threads=msgThreads();const o=other&&jmPerson(other)&&other!==me?jmPerson(other):null;
+  const people=[...storageAdapter.list('accounts'),...scListed()].filter(p=>p.id!==me&&p.name);
+  const draft=o&&MSG.draft&&MSG.draft.to===other?MSG.draft.card:null;
+  const minor=o&&scById(other)&&+scById(other).age<18&&jmRole()!=='player';
+  return scPage('messages','Messages','Direct chat between players, scouts and coaches. Demo: messages are stored in this browser and are not delivered to anyone.',
+  `<div class="msg${o?' open':''}"><aside class="card msg-list"><div class="pad" style="padding:10px"><select data-msgnew aria-label="Start a new conversation"><option value="">New conversation…</option>${people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${JM_ROLES[p.role||'player']}</option>`).join('')}</select></div>
+    ${threads.map(([id,last])=>{const p=jmPerson(id);return `<a class="msg-row${id===other?' on':''}" href="${lk('messages',id)}">${scFace(p||{name:'?'},38)}<span><b>${esc(jmName(id))}</b> ${roleBdg(id)}<span class="faint">${esc(cut(last.text||msgCardLabel(last.card||{}),44))}</span></span></a>`}).join('')||'<div class="empty">No conversations for this role yet.</div>'}</aside>
+  <section class="card msg-main">${o?`<header class="msg-head"><a class="btn sm msg-back" href="#messages" style="text-decoration:none">‹</a>${scFace(o,38)}<div><b>${esc(o.name)}</b> ${roleBdg(other)}<div class="faint" style="font-size:12px">${esc(jmOrg(other))}${o.demo?' · fictional demo account':''}</div></div>${scById(other)?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="#cv/p/${esc(other)}">View CV</a>`:''}</header>
+    ${minor?'<div class="note">This player is under 18. In a real service a parent or guardian would have to approve and see this conversation.</div>':''}
+    <div class="msg-body" id="msgbody">${msgList(other).map(m=>`<div class="msg-b${m.from===me?' me':''}">${m.text?`<p>${esc(m.text)}</p>`:''}${m.card?msgCard(m.card):''}<span class="faint">${esc(fmtDT(m.ts))}${m.demo?' · demo':''}${m.sim?' · simulated reply':''}</span></div>`).join('')||'<div class="empty">Say hello.</div>'}</div>
+    <form class="msg-form" data-msg-form data-to="${esc(other)}">${draft?`<div class="msg-draft">Attached: <b>${esc(msgCardLabel(draft))}</b><button type="button" class="btn sm" data-msgdrop>Remove</button></div>${msgCard(draft)}`:`<select name="attach" aria-label="Attach a card"><option value="">Attach a card…</option>${msgAttachOptions(other).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`}
+      <div class="msg-send"><input name="text" maxlength="600" placeholder="Write a message" autocomplete="off"><button class="btn pri" type="submit">Send</button></div>
+      <button type="button" class="btn sm" data-msgsim="${esc(other)}">Simulate a reply (demo)</button></form>`:'<div class="empty" style="padding:60px 20px">Choose a conversation, or start a new one.</div>'}</section></div>`)}
+function msgAfter(){const b=document.getElementById('msgbody');if(b)b.scrollTop=b.scrollHeight}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const mb=t.closest('[data-msg]');if(mb){msgOpen(mb.dataset.msg);return}
+  const card=t.closest('[data-msgcard]');if(card){MSG.recent={ref:card.dataset.ref,title:card.dataset.title};
+    modal(`<div class="blk-h">Share with<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><div class="chips">${[...storageAdapter.list('accounts'),...scListed()].filter(p=>p.id!==jmMeId()&&p.name).slice(0,16).map(p=>`<button class="chip" data-msgto="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`,'wide');return}
+  const to=t.closest('[data-msgto]');if(to&&MSG.recent){closeModal();msgOpen(to.dataset.msgto,{type:'tactics',ref:MSG.recent.ref,title:MSG.recent.title});return}
+  if(t.closest('[data-msgdrop]')){MSG.draft=null;render();return}
+  const sim=t.closest('[data-msgsim]');if(sim){const o=sim.dataset.msgsim,me=jmMeId();const lines=['Thanks, I will get back to you tomorrow.','Sounds good. Can you share more details?','Received. Let me check the schedule.'];
+    storageAdapter.put('messages',{id:jmId('m'),thread:msgThread(me,o),from:o,to:me,text:lines[msgList(o).length%lines.length],card:null,sim:true,ts:Date.now()});render();return}
+  const b=t.closest('[data-rv]');if(!b)return;const a=b.dataset.rv,r=b.dataset.id&&storageAdapter.get('reviews',b.dataset.id),me=jmMeId();
+  if(a==='jump'){const p=document.getElementById('rvpanel');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});else toast('Reviews open once the match has started')}
+  else if(a==='up'&&r){r.up=r.up.includes(me)?r.up.filter(x=>x!==me):[...r.up,me];storageAdapter.put('reviews',r);render()}
+  else if(a==='reply'&&r){RV.reply=RV.reply===r.id?'':r.id;render()}
+  else if(a==='show'){RV.shown[b.dataset.id]=true;render()}
+  else if(a==='del'&&r){storageAdapter.remove('reviews',r.id);const i=diary.findIndex(x=>x.id==='rv-'+r.key+'-'+r.by);if(i>=0){diary.splice(i,1);saveDiary()}render()}
+  else if(a==='dellist'){storageAdapter.remove('mlists',b.dataset.id);render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-msgnew]')&&t.value)msgOpen(t.value)});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-rvrange]'))t.parentNode.querySelector('output').textContent=t.value});
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-rv-form],[data-msg-form]');if(!f)return;e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd),me=jmMeId();
+  if(f.hasAttribute('data-msg-form')){const to=f.dataset.to;let card=MSG.draft&&MSG.draft.to===to?MSG.draft.card:null;
+    if(!card&&d.attach){const [type,ref]=d.attach.split('|');card={type,ref,title:type==='tactics'&&MSG.recent?MSG.recent.title:''}}
+    const text=scStr(d.text,600);if(!text&&!card){toast('Write a message or attach a card');return}
+    storageAdapter.put('messages',{id:jmId('m'),thread:msgThread(me,to),from:me,to,text,card,ts:Date.now()});MSG.draft=null;render();return}
+  const kind=f.dataset.rvForm;
+  if(kind==='review'){const key=f.dataset.key;const old=rvList(key).find(r=>r.by===me);const rating=clamp(Math.round(+d.rating*2)/2,.5,5);
+    const r={id:old?old.id:jmId('r'),key,by:me,rating,tags:fd.getAll('tag').filter(t=>RV_TAGS.includes(t)),motm:scStr(d.motm,60),text:scStr(d.text,800),spoiler:!!d.spoiler,up:old?old.up:[],replies:old?old.replies:[],ts:Date.now()};
+    if(!r.text)return;storageAdapter.put('reviews',r);rvSyncDiary(f,r);render();toast('Review published and saved to your Match Diary')}
+  else if(kind==='reply'){const r=storageAdapter.get('reviews',f.dataset.id);const text=scStr(d.text,300);if(r&&text){r.replies=[...(r.replies||[]),{id:jmId('rp'),by:me,text,ts:Date.now()}];storageAdapter.put('reviews',r);RV.reply='';render()}}
+  else if(kind==='list'){let l=d.list&&storageAdapter.get('mlists',d.list);if(!l){const title=scStr(d.title,60);if(!title){toast('Name the new list');return}l={id:jmId('l'),by:me,title,items:[]}}
+    if(l.items.some(i=>i.key===f.dataset.key)){toast('Already in that list');return}l.items.push({key:f.dataset.key,title:f.dataset.title,href:f.dataset.href});l.demo=false;storageAdapter.put('mlists',l);render();toast('Added to '+l.title)}});
 
 
 /* === 14-i18n.js === */
@@ -5538,7 +6229,7 @@ const L10N={ /* English: [Russian, Kazakh] */
 'TRENDING':['В ТРЕНДЕ','ТРЕНДТЕ'],'Trending':['В тренде','Трендте'],'Yesterday':['Вчера','Кеше'],'Today':['Сегодня','Бүгін'],'Tomorrow':['Завтра','Ертең'],'Matches of the day':['Матчи дня','Күн матчтары'],
 'Highlighted transfers':['Главные трансферы','Басты трансферлер'],'Best performers':['Лучшие игроки','Үздік ойыншылар'],'Rankings':['Рейтинги','Рейтингтер'],'Clubs':['Клубы','Клубтар'],'National teams':['Сборные','Құрамалар'],
 'Line-ups':['Составы','Құрамдар'],'Match stats':['Статистика','Статистика'],'Table':['Таблица','Кесте'],'Standings':['Таблица','Кесте'],'Fixtures':['Расписание','Кесте бойынша матчтар'],'Results':['Результаты','Нәтижелер'],'Leaders':['Лидеры','Көшбасшылар'],'Teams & squads':['Команды и составы','Командалар мен құрамдар'],'Win chances':['Шансы на победу','Жеңіс мүмкіндігі'],'Head to head':['Личные встречи','Өзара кездесулер'],
-'Match centre':['Матч-центр','Матч орталығы'],'Tactical report':['Тактический разбор','Тактикалық талдау'],'Momentum':['Инициатива','Басымдық'],'Turning points':['Ключевые моменты','Шешуші сәттер'],
+'Match centre':['Матч-центр','Матч орталығы'],'Tactics Analysis':['Тактический анализ','Тактикалық талдау'],'Messages':['Сообщения','Хабарламалар'],'Health':['Здоровье','Денсаулық'],'Video lab':['Видеолаборатория','Бейнезертхана'],'Skills insight':['Навыки','Дағдылар'],'Compare':['Сравнить','Салыстыру'],'My profile':['Мой профиль','Менің профилім'],'Player':['Игрок','Ойыншы'],'Scout':['Скаут','Скаут'],'Coach':['Тренер','Бапкер'],'Momentum':['Инициатива','Басымдық'],'Turning points':['Ключевые моменты','Шешуші сәттер'],
 'Feed':['Лента','Таспа'],'Transfer radar':['Трансферный радар','Трансфер радары'],'Coach market':['Рынок тренеров','Бапкерлер нарығы'],'Storylines':['Сюжеты','Оқиға желілері'],'Coaches':['Тренеры','Бапкерлер'],'Lists':['Списки','Тізімдер'],
 'Search':['Поиск','Іздеу'],'Save profile':['Сохранить профиль','Профильді сақтау'],'Marketplace':['Маркетплейс','Маркетплейс'],'My player CV':['Моё резюме игрока','Менің ойыншы түйіндемем'],'Offers':['Предложения','Ұсыныстар'],'Benchmark lab':['Сравнение','Салыстыру'],'Injury hub':['Травмы и нагрузка','Жарақат пен жүктеме'],
 'Talent marketplace':['Маркетплейс талантов','Таланттар маркетплейсі'],'Send offer':['Отправить предложение','Ұсыныс жіберу'],'View CV':['Открыть резюме','Түйіндемені ашу'],'Accept':['Принять','Қабылдау'],'Decline':['Отклонить','Бас тарту'],'Counter':['Встречное','Қарсы ұсыныс'],
@@ -5616,7 +6307,7 @@ const ICONS={
         <a href="#home" data-r="home"><span>Dashboard</span></a>
         <a href="#data" data-r="data">${ICONS.data}<span>Live Data</span></a>
         <a href="#matches" data-r="matches">${ICONS.matches}<span>Matches</span></a>
-        <a href="#scout" data-r="scout">${ICONS.profile}<span>Scouting</span></a>
+        <a href="#marketplace" data-r="scout">${ICONS.profile}<span>Scouting</span></a>
         <a href="#news" data-r="news">${ICONS.news}<span>News</span></a>
         <a href="#forum" data-r="forum">${ICONS.forum}<span>Forum</span></a>
         <a href="#ratings" data-r="ratings">${ICONS.ratings}<span>Ratings</span></a>
@@ -5642,7 +6333,7 @@ const ICONS={
   }
   const ft=document.querySelector('footer');
   if(ft){
-    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#scout">Scouting</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a></div></div>`;
+    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a></div></div>`;
   }
 })();
 
@@ -5667,11 +6358,11 @@ function parseRoute(){
   const p=i<0?'':raw.slice(i+1);
   return{r,p};
 }
-const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout'};
+const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',marketplace:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout',health:'scout',videolab:'scout',skills:'scout',compare:'scout',messages:'messages'};
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['scout','cv','offers','benchmark','injury','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -5716,11 +6407,15 @@ function shRender(){
     case'players':html=vPlayersHub();break;
     case'diary':html=vDiary();break;
     case'lab':html=vLab();break;
-    case'scout':html=vScout();break;
+    case'scout':case'marketplace':html=vScout();break;
+    case'messages':html=vMessages(p);break;
+    case'videolab':html=vVideoLab();break;
+    case'skills':html=vSkills();break;
+    case'compare':html=vCompare(p);break;
+    case'health':case'injury':html=vHealth();break;
     case'cv':html=vCV(p);break;
     case'offers':html=vOffers();break;
     case'benchmark':html=vBenchmark();break;
-    case'injury':html=vInjury();break;
     case'data':html=vDataHub(p);break;
     case'dteam':html=vDTeam(p);break;
     case'dmatch':html=vDMatch(p);break;
@@ -5730,6 +6425,7 @@ function shRender(){
     default:html=notFound('Page','#frontpage');
   }
   view.innerHTML=`<div class="view-anim">${html}</div>`;
+  if(r==='messages')msgAfter();
   if(r==='lab')labCompute();
   if(r==='frontpage'||r==='editorial')startEdWave();
 }

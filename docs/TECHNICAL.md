@@ -98,3 +98,18 @@ The site uses Armata for text and headings, and JetBrains Mono for scores and st
 
 ## Scouting tools
 `src/11-tactics.js` (rule-based match report), `src/12-scout.js` (player CV, marketplace, offers; localStorage only), `src/13-lab.js` (benchmark radar, injury and workload hub), `src/14-i18n.js` (EN/RU/KZ labels). The only CSP change is `frame-src https://www.youtube-nocookie.com` for click-to-load highlight videos.
+
+## Deep modules
+| File | Contents |
+|---|---|
+| `src/10f-store.js` | `storageAdapter` (driver interface: load, upsert, remove, replace; IndexedDB for video blobs), roles, fictional seed data |
+| `src/11-tactics.js` | Pitch overlay, momentum/xG flow, rule-based report |
+| `src/12-scout.js` | CVs, highlights, marketplace, offers |
+| `src/13-lab.js` | Benchmark lab |
+| `src/15-health.js` | Body map, workload, risk level, prevention checklist |
+| `src/16-videolab.js` | In-browser video frame analysis |
+| `src/17-skills.js` | Skills insight, pro dossier, comparison |
+| `src/18-social.js` | Match reviews and lists, direct messages |
+| `lib/ai.mjs` | Optional AI narrative: `GET /api/aireport`, off unless `ANTHROPIC_API_KEY` is set |
+
+CSP changes: `media-src 'self' blob:` (local video preview) and `frame-src https://www.youtube-nocookie.com`.

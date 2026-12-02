@@ -56,9 +56,12 @@ function vMsPlayer(mp){
 /* ---------- player ---------- */
 function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPlayer(MS_BY_ID[id]);const p=PLI[+id];if(!p)return notFound('Player','#players');const tab=curTab('pl'+p.id,'overview');const L=plLatest(p),inj=plInjury(p),fan=plFan(p),score=plScore(p),gk=isGK(p);
   const ds=p.ch==null||p.ch<=-1?0:p.val-p.val/(1+p.ch);const watch=SD.watch.includes(p.id);
-  const tabL=[['overview','Overview & stats'],['transfers','Transfers & value'],['injuries','Injuries & discipline'],['reviews','Fan reviews']];
+  const tabL=[['overview','Overview & stats'],['dossier','Scouting dossier'],['skills','Skills insight'],['health','Health'],['transfers','Transfers & value'],['injuries','Injuries & discipline'],['reviews','Fan reviews']];
   const lastI=(p.d.inj||[])[0];const status=inj?`<span class="bdg bad">Injured · back around ${esc(fmtD(inj[3]))}</span>`:`<span class="bdg ok">No current injury on record</span>`;
   let body='';
+  if(tab==='dossier')body=skDossier(p);
+  if(tab==='skills')body=skProBlock(p);
+  if(tab==='health')body=hlProBlock(p);
   if(tab==='overview'){const by=pseasons(p);const show=UI.pss?by:by.slice(0,6);const tot=by.reduce((t,g)=>{t.apps+=g.apps;t.g+=g.g;t.a+=g.a;t.cs+=g.cs;t.ga+=g.ga;t.yc+=g.yc;t.rc+=g.rc;return t},{apps:0,g:0,a:0,cs:0,ga:0,yc:0,rc:0});
     const axes=playerAttrs(p);
     const form=lastOf(p.tk,12);

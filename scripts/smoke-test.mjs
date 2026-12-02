@@ -31,6 +31,7 @@ await t('NBA transactions', async () => { const j = await (await get('/api/trans
 await t('Wikipedia photo lookup', async () => { const r = await get('/api/wikisum?title=Erling%20Haaland'); eq(r.status, 200, 'status'); });
 await t('rejects unsafe Wikipedia titles', async () => { eq((await get('/api/wikisum?title=%3Cscript%3E')).status, 400, 'markup'); eq((await get('/api/wikisum?title=a%2F..%2Fb')).status, 400, 'path'); });
 await t('page has language, head metadata and favicon', async () => { const h = await (await get('/')).text(); if (!h.startsWith('<!doctype html><html lang="en"><head>')) throw new Error('bad document start'); const head = h.slice(0, h.indexOf('</head>')); for (const x of ['<title>', 'name="description"', 'rel="icon"', 'og:title']) if (!head.includes(x)) throw new Error('head missing ' + x); });
+await t('frames limited to the privacy-friendly YouTube host', async () => { const csp = (await get('/')).headers.get('content-security-policy'); for (const x of ['frame-src https://www.youtube-nocookie.com;', "frame-ancestors 'none'"]) if (!csp.includes(x)) throw new Error('missing ' + x); });
 await t('rejects unknown league', async () => eq((await get('/api/scoreboard?sport=soccer&league=evil.com')).status, 400, 'status'));
 await t('rejects non-numeric id', async () => eq((await get('/api/roster?sport=hockey&league=nhl&id=1%2F..%2F..')).status, 400, 'status'));
 await t('rejects unknown route', async () => eq((await get('/api/http%3A%2F%2Fexample.com')).status, 400, 'status'));

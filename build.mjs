@@ -16,7 +16,7 @@ const JS = [
   '00-csp-shim.js', '01-core.js', '02-components.js', '02b-logos.js', '02c-player-photos.js', '02d-coaches.js', '02g-coaches-live.js',
   '02e-multisport.js', '02f-league-logos.js', '03-data.js', '04-home.js', '04b-frontpage.js', '05-match-team.js',
   '05b-lineups.js', '06-player-news.js', '07-forum.js', '08-ratings-pred-profile.js', '08b-analytics.js',
-  '10-datahub.js', '10b-live-lineups.js', '10c-photos.js', '10d-fresh.js', '10e-sport-dash.js', '09-router-events.js',
+  '10-datahub.js', '10b-live-lineups.js', '10c-photos.js', '10d-fresh.js', '10e-sport-dash.js', '11-tactics.js', '12-scout.js', '13-lab.js', '14-i18n.js', '09-router-events.js',
 ];
 const CSS = ['addon.css', 'datahub.css'];
 

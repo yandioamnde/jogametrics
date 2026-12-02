@@ -95,3 +95,6 @@ scripts/               smoke tests + source health check
 
 ## Typography
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.
+
+## Scouting tools
+`src/11-tactics.js` (rule-based match report), `src/12-scout.js` (player CV, marketplace, offers; localStorage only), `src/13-lab.js` (benchmark radar, injury and workload hub), `src/14-i18n.js` (EN/RU/KZ labels). The only CSP change is `frame-src https://www.youtube-nocookie.com` for click-to-load highlight videos.

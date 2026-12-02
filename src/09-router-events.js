@@ -54,6 +54,7 @@ const ICONS={
         <a href="#home" data-r="home"><span>Dashboard</span></a>
         <a href="#data" data-r="data">${ICONS.data}<span>Live Data</span></a>
         <a href="#matches" data-r="matches">${ICONS.matches}<span>Matches</span></a>
+        <a href="#scout" data-r="scout">${ICONS.profile}<span>Scouting</span></a>
         <a href="#news" data-r="news">${ICONS.news}<span>News</span></a>
         <a href="#forum" data-r="forum">${ICONS.forum}<span>Forum</span></a>
         <a href="#ratings" data-r="ratings">${ICONS.ratings}<span>Ratings</span></a>
@@ -79,7 +80,7 @@ const ICONS={
   }
   const ft=document.querySelector('footer');
   if(ft){
-    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a></div></div>`;
+    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#scout">Scouting</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a></div></div>`;
   }
 })();
 
@@ -104,11 +105,11 @@ function parseRoute(){
   const p=i<0?'':raw.slice(i+1);
   return{r,p};
 }
-const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data'};
+const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout'};
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['scout','cv','offers','benchmark','injury','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -153,6 +154,11 @@ function shRender(){
     case'players':html=vPlayersHub();break;
     case'diary':html=vDiary();break;
     case'lab':html=vLab();break;
+    case'scout':html=vScout();break;
+    case'cv':html=vCV(p);break;
+    case'offers':html=vOffers();break;
+    case'benchmark':html=vBenchmark();break;
+    case'injury':html=vInjury();break;
     case'data':html=vDataHub(p);break;
     case'dteam':html=vDTeam(p);break;
     case'dmatch':html=vDMatch(p);break;

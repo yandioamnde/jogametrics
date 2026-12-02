@@ -105,11 +105,11 @@ function parseRoute(){
   const p=i<0?'':raw.slice(i+1);
   return{r,p};
 }
-const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',marketplace:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout',health:'scout',videolab:'scout',skills:'scout',compare:'scout',messages:'messages'};
+const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',marketplace:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout',health:'scout',videolab:'scout',skills:'scout',compare:'scout',messages:'messages',signin:'account',register:'account',recover:'account',account:'account'};
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['signin','register','recover','account','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -156,6 +156,10 @@ function shRender(){
     case'lab':html=vLab();break;
     case'scout':case'marketplace':html=vScout();break;
     case'messages':html=vMessages(p);break;
+    case'signin':html=vSignin();break;
+    case'register':html=vRegister();break;
+    case'recover':html=vRecover();break;
+    case'account':html=vAccount();break;
     case'videolab':html=vVideoLab();break;
     case'skills':html=vSkills();break;
     case'compare':html=vCompare(p);break;

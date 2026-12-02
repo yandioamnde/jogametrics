@@ -1,11 +1,16 @@
 // Starts the server on a spare port and checks the data gateway + protections end to end.
 // Usage: node scripts/smoke-test.mjs   (needs network access to ESPN / TheSportsDB)
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const B = `http://localhost:${PORT}`;
-const srv = spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url))], { env: { ...process.env, PORT: String(PORT), ANTHROPIC_API_KEY: '' } /* tests never call a paid model */, stdio: 'pipe' });
+const DATA = join(tmpdir(), `jm-test-${PORT}.json`);
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url))], { env: { ...process.env, PORT: String(PORT), ANTHROPIC_API_KEY: '', JM_DATA_FILE: DATA, KV_REST_API_URL: '', UPSTASH_REDIS_REST_URL: '', VERCEL: '' } /* tests never call a paid model or a real database */, stdio: 'pipe' });
 await new Promise(r => srv.stdout.once('data', r));
 
 let fails = 0;
@@ -56,6 +61,51 @@ await t('rejects foreign Origin', async () => eq((await get('/api/scoreboard?spo
 await t('rejects POST', async () => eq((await get('/api/scoreboard?sport=soccer&league=eng.1', { method: 'POST' })).status, 405, 'status'));
 await t('no path traversal', async () => { const r = await get('/..%2f..%2fserver.mjs'); eq(r.status, 404, 'status'); });
 await t('no dotfiles / source files', async () => { eq((await get('/.env')).status, 404, '.env'); eq((await get('/server.mjs')).status, 404, 'server.mjs'); });
+/* accounts: throwaway users in a temporary data file */
+const secret = () => 'T-' + randomBytes(9).toString('base64url');
+const acc = async (route, body, cookie, origin = B) => { const r = await get('/api/acc-' + route, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'content-type': 'application/json', origin } : {}), ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined }); const set = r.headers.getSetCookie()[0] || ''; return { s: r.status, j: await r.json(), c: set.split(';')[0], set }; };
+const pw = { a: secret(), b: secret(), n: secret() }; let A, S;
+await t('accounts: register sets a protected session cookie', async () => {
+  A = await acc('register', { username: 'smoke_player', name: 'Smoke Player', role: 'player', birth: '2000-01-01', password: pw.a, consent: true });
+  S = await acc('register', { username: 'smoke_scout', name: 'Smoke Scout', role: 'scout', birth: '1990-01-01', password: pw.b, consent: true });
+  eq(A.s, 201, 'player'); eq(S.s, 201, 'scout');
+  for (const x of ['__Host-', 'HttpOnly', 'Secure', 'SameSite=Strict']) if (!A.set.includes(x)) throw new Error('cookie missing ' + x);
+});
+await t('accounts: weak passwords, duplicates, minors as scouts refused', async () => {
+  eq((await acc('register', { username: 'smoke_weak', name: 'W W', role: 'player', birth: '2000-01-01', password: 'short', consent: true })).s, 400, 'weak');
+  eq((await acc('register', { username: 'SMOKE_PLAYER', name: 'W W', role: 'player', birth: '2000-01-01', password: secret(), consent: true })).s, 409, 'duplicate');
+  eq((await acc('register', { username: 'smoke_kid', name: 'K K', role: 'scout', birth: new Date(Date.now() - 17 * 365.25 * 864e5).toISOString().slice(0, 10), password: secret(), consent: true })).s, 400, 'minor scout');
+});
+await t('accounts: wrong password, no session and cross-site writes refused', async () => {
+  eq((await acc('login', { username: 'smoke_player', password: secret() })).s, 401, 'password');
+  eq((await acc('sync')).s, 401, 'anonymous');
+  eq((await acc('logout', {}, A.c, 'https://evil.example')).s, 403, 'cross-site');
+});
+await t('accounts: private sync detects stale writes', async () => {
+  eq((await acc('sync', { rev: 0, data: { v: 1 } }, A.c)).s, 200, 'first');
+  eq((await acc('sync', { rev: 0, data: { v: 2 } }, A.c)).s, 409, 'stale');
+  eq((await acc('sync', null, S.c)).j.data, null, 'other account sees nothing');
+});
+await t('accounts: publish, offer, reply and block between two users', async () => {
+  eq((await acc('publish', { profile: { pos: 'Winger', photo: 'javascript:alert(1)', links: [{ url: 'http://x.test' }] } }, A.c)).s, 200, 'publish');
+  const p = (await acc('directory', null, S.c)).j.profiles.find(x => x.id === A.j.user.id); if (!p || p.photo || p.links.length || 'birth' in p) throw new Error('profile not sanitised');
+  const o = await acc('offer', { to: A.j.user.id, club: 'Smoke FC', role: 'Winger' }, S.c); eq(o.s, 201, 'offer');
+  eq((await acc('offerstatus', { id: o.j.offer.id, status: 'Accepted' }, S.c)).s, 403, 'sender cannot accept');
+  eq((await acc('offerstatus', { id: o.j.offer.id, status: 'Accepted' }, A.c)).s, 200, 'recipient accepts');
+  eq((await acc('message', { to: S.j.user.id, text: 'hi' }, A.c)).s, 201, 'reply');
+  eq((await acc('block', { user: S.j.user.id }, A.c)).s, 200, 'block');
+  eq((await acc('message', { to: A.j.user.id, text: 'again' }, S.c)).s, 403, 'blocked');
+});
+await t('accounts: recovery ends old sessions, secrets are never stored in clear', async () => {
+  eq((await acc('recover', { username: 'smoke_player', code: A.j.recoveryCode, password: pw.n })).s, 200, 'recover');
+  eq((await acc('me', null, A.c)).s, 401, 'old session');
+  const disk = readFileSync(DATA, 'utf8'); for (const x of [pw.a, pw.b, pw.n, A.j.recoveryCode, S.c.split('=')[1]]) if (disk.includes(x)) throw new Error('a secret is stored in clear text');
+});
+await t('accounts: delete removes the account', async () => {
+  const l = await acc('login', { username: 'smoke_player', password: pw.n }); eq((await acc('delete', { password: pw.n }, l.c)).s, 200, 'delete');
+  eq((await acc('login', { username: 'smoke_player', password: pw.n })).s, 401, 'gone');
+});
+await t('accounts: sign-in attempts are throttled', async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
 await t('per-IP rate limit kicks in', async () => {
   const rs = await Promise.all(Array.from({ length: 140 }, () => get('/api/scoreboard?sport=soccer&league=eng.1')));
   const n429 = rs.filter(r => r.status === 429).length;
@@ -64,5 +114,6 @@ await t('per-IP rate limit kicks in', async () => {
 });
 
 srv.kill();
+rmSync(DATA, { force: true });
 console.log(fails ? `\n${fails} check(s) failed` : '\nAll checks passed');
 process.exitCode = fails ? 1 : 0;

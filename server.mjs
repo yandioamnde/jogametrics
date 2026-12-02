@@ -35,8 +35,16 @@ const server = http.createServer(async (req, res) => {
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
       if (!TRUST_PROXY) { headers.delete('x-forwarded-for'); headers.delete('x-real-ip'); }
-      const r = await handleApi(new Request(url, { method: req.method, headers }), { ip });
+      let reqBody;
+      if (req.method === 'POST' && url.pathname.startsWith('/api/acc-')) {
+        const chunks = []; let size = 0;
+        for await (const c of req) { size += c.length; if (size > 400_000) return send(res, 413, { ...BASE_HEADERS, 'Content-Type': 'application/json' }, '{"error":"Request too large."}', req); chunks.push(c); }
+        reqBody = Buffer.concat(chunks);
+      }
+      const r = await handleApi(new Request(url, { method: req.method, headers, body: reqBody }), { ip });
       const out = Object.fromEntries(r.headers);
+      const cookies = r.headers.getSetCookie();
+      if (cookies.length) out['set-cookie'] = cookies;
       const body = Buffer.from(await r.arrayBuffer());
       return send(res, r.status, out, body, req);
     }

@@ -38,6 +38,7 @@ function scComplete(p){const f=['name','age','pos','city','country','nationality
 const scBoost=p=>{const v=scVideoInfo(p.id);return scComplete(p)*.4+(v?30+v.score*.6:0)};
 const scRisk=p=>p.id==='me'?(p.shareHealth&&typeof hlRisk==='function'?hlRisk('me').level.toLowerCase():''):(p.shareHealth?p.load:'');
 const scRiskBdg=p=>{const r=scRisk(p);return r?`<span class="sc-load ${r}">Injury risk: ${esc(r)}</span>`:''};
+const scRealBdg=p=>`<span class="bdg ok">Real account</span><span class="bdg mid">Unverified</span>${p.selfVideoScore!==''&&p.selfVideoScore!=null?`<span class="chip" title="Sent by the player's device and not checked by the server, so it does not boost ranking">Self-submitted video score ${esc(p.selfVideoScore)}</span>`:''}`;
 function scFace(p,size){if(p&&scPhotoOk(p.photo))return `<span class="sc-face" style="width:${size}px;height:${size}px"><img src="${p.photo}" alt="${esc(p.name)}"></span>`;
   return `<span class="sc-face kitted" style="width:${size}px;height:${size}px;--kit:var(--${(p&&p.sport)||'soccer'})">${esc(dhInit(p&&p.name))}</span>`}
 
@@ -52,7 +53,7 @@ function scFiltered(){const f=SC_F,q=fold(f.q);
   const ord={boost:(a,b)=>scBoost(b)-scBoost(a),rating:(a,b)=>((scVideoInfo(b.id)||{}).score||0)-((scVideoInfo(a.id)||{}).score||0),newest:(a,b)=>(b.created||0)-(a.created||0),age:(a,b)=>(+a.age||99)-(+b.age||99)};
   return l.sort(ord[f.sort]||ord.boost)}
 function scCard(p){const v=scVideoInfo(p.id);return `<article class="card sc-card${v?' boosted':''}">${v&&SC_F.sort==='boost'?'<div class="sc-boost">▲ Scout Boosted</div>':''}<a class="sc-who" href="#cv/p/${esc(p.id)}">${scFace(p,54)}<span><b>${esc(p.name)}</b><span class="faint">${sportIcon(p.sport,13)} ${esc(p.pos||SPORTS[p.sport])} · ${esc(p.age)} yrs · ${esc(p.foot)} foot</span><span class="faint">${esc([p.city,p.country].filter(Boolean).join(', '))}</span></span></a>
-  <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.demo?DEMO:'<span class="bdg ok">Your profile</span>'}${scVBdg(p.id)}${scRiskBdg(p)}</div>
+  <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.real?scRealBdg(p):p.demo?DEMO:'<span class="bdg ok">Your profile</span>'}${scVBdg(p.id)}${scRiskBdg(p)}</div>
   <div class="faint" style="font-size:12px">${p.topSpeed?`Top speed ${esc(p.topSpeed)} km/h (${esc(p.topSpeedSrc||'self-reported')})`:'No speed recorded'} · ${scComplete(p)}% complete · ${p.views||0} scout views (simulated)</div>
   <div class="sc-meter" title="Profile completeness"><i style="width:${scComplete(p)}%"></i></div>
   <div class="btns"><a class="btn sm" href="#cv/p/${esc(p.id)}" style="text-decoration:none">View CV</a><button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button>${p.id!==jmMeId()?`<button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:''}</div></article>`}
@@ -60,7 +61,7 @@ const scListHtml=()=>{const l=scFiltered();return `<div class="faint sc-count">$
 function vScout(){const f=SC_F;
   const sel=(k,opts)=>`<select data-scf="${k}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(f[k])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const inp=(k,ph,type='text')=>`<input data-scf="${k}" type="${type}" value="${esc(f[k]||'')}" placeholder="${ph}" maxlength="40">`;
-  return scPage('marketplace','Talent marketplace','Search players and send structured offers. Demo: seeded people and clubs are fictional, and nothing leaves this browser.',
+  return scPage('marketplace','Talent marketplace',acUser()?(acUser().adult?'Published real accounts appear next to fictional demo profiles.':'Real accounts are shown to members aged 18 and over. These are fictional demo profiles.'):'Seeded people and clubs are fictional. <a href="#signin">Sign in</a> to meet real accounts.',
   `<div class="card pad sc-filters"><label class="sc-q">Search ${inp('q','Name, club, position or city')}</label><label>Sport ${sel('sport',[['all','All'],...SC_SPORTS.map(s=>[s,SPORTS[s]])])}</label><label>Position ${inp('pos','Any')}</label><label>City or region ${inp('city','Any')}</label><label>Age from ${inp('min','16','number')}</label><label>to ${inp('max','45','number')}</label>
    <label>Availability ${sel('avail',[['all','Any'],...SC_AVAIL.map(a=>[a,a])])}</label><label>Min video score ${sel('score',[[0,'Any'],[50,'50+'],[65,'65+'],[75,'75+'],[85,'85+']])}</label><label>Min top speed ${sel('speed',[[0,'Any'],[28,'28 km/h'],[30,'30 km/h'],[32,'32 km/h'],[34,'34 km/h']])}</label><label>Preferred foot ${sel('foot',[['all','Any'],['right','Right'],['left','Left'],['both','Both']])}</label>
    <label class="sc-check"><input type="checkbox" data-scf="low" ${f.low?'checked':''}> Low Risk Only</label><label>Sort ${sel('sort',[['boost','Scout Boost'],['rating','Highest video rating'],['newest','Newest'],['age','Age']])}</label></div>
@@ -70,22 +71,22 @@ function vScout(){const f=SC_F;
 /* ---------- offers ---------- */
 function scOfferForm(id){const p=scById(id);if(!p)return;
   if(id===jmMeId()){toast('That is your own profile');return}
-  if(jmRole()==='player'){modal(`<div class="blk-h">Offers come from scouts and coaches<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><p class="muted">You are using the Player role. Switch role to send an offer.</p><div class="btns"><button class="btn pri" data-role="scout" data-then="${esc(id)}">Continue as Scout</button><button class="btn" data-role="coach" data-then="${esc(id)}">Continue as Coach</button></div>`,'wide');return}
+  if(jmRole()==='player'){if(acUser()){toast('Offers are sent from scout and coach accounts');return}modal(`<div class="blk-h">Offers come from scouts and coaches<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><p class="muted">You are using the Player role. Switch role to send an offer.</p><div class="btns"><button class="btn pri" data-role="scout" data-then="${esc(id)}">Continue as Scout</button><button class="btn" data-role="coach" data-then="${esc(id)}">Continue as Coach</button></div>`,'wide');return}
   const me=jmPerson(jmMeId());
   modal(`<form data-sc-form="offer" data-id="${esc(id)}"><div class="blk-h">Offer to ${esc(p.name)}<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><div class="form">
     <label>Club / Academy name<input name="club" required maxlength="60" value="${esc(me&&me.org||'')}"></label><label>Offer type<select name="type">${OF_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
     <label>Position / role<input name="role" required maxlength="60" value="${esc(p.pos||'')}"></label><label>Start date<input name="start" type="date" required></label><label>Duration<input name="duration" required maxlength="40" placeholder="1 week, 1 season"></label><label>Location<input name="location" required maxlength="60"></label>
     <label class="full">Compensation / terms<textarea name="terms" maxlength="300"></textarea></label><label class="full">Personal note<textarea name="note" maxlength="400"></textarea></label>
     ${+p.age<18?'<label class="chk full sc-minor"><input type="checkbox" name="guardian" required> This player is under 18. I will involve a parent or guardian before any contact outside this platform.</label>':''}
-    <div class="full btns"><button class="btn pri" type="submit">Send offer (demo)</button></div></div></form>`,'wide')}
+    <div class="full btns"><button class="btn pri" type="submit">${p.real?'Send offer':'Send offer (demo)'}</button></div></div></form>`,'wide')}
 function ofCardHtml(o,inChat){const me=jmMeId(),incoming=o.to===me,other=incoming?o.from:o.to;const open=o.status==='Pending'||o.status==='Negotiating';
   const rows=[['Role',o.role],['Starts',o.start],['Duration',o.duration],['Location',o.location],['Terms',o.terms]].filter(r=>r[1]);
   return `<article class="card sc-card of-card"><div class="cm-top"><span class="sc-st ${o.status.toLowerCase()}">${esc(o.status)}</span><span class="faint" style="font-size:11px">${esc(o.type)} · ${esc(fmtDate(o.ts))}</span></div>
     <h3>${esc(o.club)}</h3><div class="faint" style="font-size:12px">${incoming?'From':'To'} <a href="${scById(other)?'#cv/p/'+esc(other):'#messages/'+esc(other)}">${esc(jmName(other))}</a> ${roleBdg(other)}</div>
     <dl class="of-dl">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>${o.note?`<p class="muted">“${esc(o.note)}”</p>`:''}
     <div class="btns">${incoming&&open?`<button class="btn sm pri" data-sc="accept" data-id="${esc(o.id)}">Accept</button><button class="btn sm" data-sc="decline" data-id="${esc(o.id)}">Decline</button>${inChat?'':`<button class="btn sm" data-sc="negotiate" data-id="${esc(o.id)}">Negotiate in Chat</button>`}`:''}
-    ${!incoming&&open?`<button class="btn sm" data-sc="sim-accept" data-id="${esc(o.id)}">Simulate accept (demo)</button><button class="btn sm" data-sc="sim-decline" data-id="${esc(o.id)}">Simulate decline (demo)</button>`:''}
-    ${inChat?'':`${incoming||!open?'':`<button class="btn sm" data-sc="negotiate" data-id="${esc(o.id)}">Open chat</button>`}${open?'':`<button class="btn sm" data-sc="remove" data-id="${esc(o.id)}">Remove</button>`}`}</div></article>`}
+    ${!incoming&&open?(o.real?`<button class="btn sm" data-sc="withdraw" data-id="${esc(o.id)}">Withdraw</button>`:`<button class="btn sm" data-sc="sim-accept" data-id="${esc(o.id)}">Simulate accept (demo)</button><button class="btn sm" data-sc="sim-decline" data-id="${esc(o.id)}">Simulate decline (demo)</button>`):''}
+    ${inChat?'':`${incoming||!open?'':`<button class="btn sm" data-sc="negotiate" data-id="${esc(o.id)}">Open chat</button>`}${open||o.real?'':`<button class="btn sm" data-sc="remove" data-id="${esc(o.id)}">Remove</button>`}`}</div></article>`}
 function vOffers(){const me=jmMeId(),all=storageAdapter.list('offers').sort((a,b)=>b.ts-a.ts);const inc=all.filter(o=>o.to===me),out=all.filter(o=>o.from===me);
   return scPage('offers','Offers inbox','Players answer offers; scouts and coaches track what they sent. Switch role in the header to see the other side.',
   `<h2 class="dh-h2">Incoming (${inc.length})</h2><div class="cm-grid">${inc.map(o=>ofCardHtml(o)).join('')||'<div class="card empty">No incoming offers for this role.</div>'}</div>
@@ -109,7 +110,7 @@ function scProfile(p,own){const shared=p.id==='shared';const facts=[['Age',p.age
   else if(tab==='health'){const r=own||p.shareHealth?(p.id==='me'?hlRisk('me'):null):null;body=own?`<div class="card pad"><div class="blk-h">Injury readiness</div>${hlRiskHtml(hlRisk('me'))}<label class="chk"><input type="checkbox" data-sc-share ${p.shareHealth?'checked':''}> Share my injury-risk level with scouts (off by default for new profiles)</label><div class="btns"><a class="btn sm" href="#health" style="text-decoration:none">Open Injury & Health</a></div></div>`
       :`<div class="card pad"><div class="blk-h">Injury readiness</div>${r&&p.shareHealth?hlRiskHtml(r):p.shareHealth&&p.load?`<span class="sc-load ${esc(p.load)}">Injury risk: ${esc(p.load)}</span> ${DEMO}`:'<div class="faint">The player has not shared health information.</div>'}</div>`}
   return `<section class="card dh-phero">${scFace(p,128)}<div class="dh-phero-b"><div class="dh-kick">${esc(SPORTS[p.sport])} · player CV${own?'':' · scout view'}</div><h1>${esc(p.name)}</h1>
-      <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional or template profile</span>':'<span class="bdg mid">Self-reported</span>'}${shared?'':scVBdg(p.id)}${shared?'':scRiskBdg(p)}</div>
+      <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.real?scRealBdg(p):p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional or template profile</span>':'<span class="bdg mid">Self-reported</span>'}${shared?'':scVBdg(p.id)}${shared?'':scRiskBdg(p)}</div>
       <dl class="dh-facts">${facts.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
       <div class="btns">${own?`<a class="btn sm pri" href="#cv/edit" style="text-decoration:none">Edit profile</a><a class="btn sm" href="#cv/p/me" style="text-decoration:none">Preview as scout</a><button class="btn sm" data-sc="copy" data-link="${esc(location.origin+location.pathname+'#cv/view/'+scEncode(p))}">Copy share link</button><a class="btn sm" href="#videolab" style="text-decoration:none">AI Video Lab</a>`
         :shared?'':`${p.id!==jmMeId()?`<button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button><button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:'<a class="btn sm" href="#cv" style="text-decoration:none">Back to editing</a>'}<a class="btn sm" href="#compare/m${esc(p.id)}" style="text-decoration:none">Compare</a>`}</div>
@@ -120,7 +121,7 @@ function scForm(){const p=scById('me'),st=p.stats||{};
   const s=(k,l,val,opts)=>`<label>${l}<select name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   return `<form class="card pad" data-sc-form="cv"><div class="form">
     <label class="full">Photo (optional, resized on your device)<span class="sc-photo">${scFace(p,64)}<input type="file" accept="image/png,image/jpeg" data-sc-photo>${p.photo?'<button type="button" class="btn sm" data-sc="delphoto">Remove photo</button>':''}</span></label>
-    ${i('name','Full name',p.demo?'':p.name,'required maxlength="40"')}${i('age','Age (16+)',p.age,'type="number" min="16" max="60" required')}${i('nationality','Nationality',p.nationality,'maxlength="40"')}${s('sport','Sport',p.sport,SC_SPORTS.map(x=>[x,SPORTS[x]]))}
+    ${i('name','Full name',p.demo&&!acUser()?'':p.name,'required maxlength="40"')}${i('age','Age (16+)',p.age,'type="number" min="16" max="60" required')}${i('nationality','Nationality',p.nationality,'maxlength="40"')}${s('sport','Sport',p.sport,SC_SPORTS.map(x=>[x,SPORTS[x]]))}
     ${i('pos','Primary position',p.pos,'required maxlength="40"')}${i('pos2','Secondary position',p.pos2,'maxlength="40"')}${i('city','City or region',p.city,'maxlength="40"')}${i('country','Country',p.country,'maxlength="40"')}${i('club','Current club',p.club,'maxlength="60"')}${s('avail','Availability',p.avail,SC_AVAIL.map(x=>[x,x]))}
     ${i('height','Height (cm)',p.height,'type="number" min="120" max="240"')}${i('weight','Weight (kg)',p.weight,'type="number" min="35" max="180"')}${s('foot','Preferred foot',p.foot,[['right','Right'],['left','Left'],['both','Both']])}${i('topSpeed','Top speed km/h (self-reported)',p.topSpeedSrc==='timed'?'':p.topSpeed,'type="number" min="5" max="38"')}
     ${i('apps','Matches last season',st.apps,'type="number" min="0" max="200"')}${i('goals','Goals / points',st.goals,'type="number" min="0" max="500"')}${i('assists','Assists',st.assists,'type="number" min="0" max="500"')}${i('yc','Cautions',st.yc,'type="number" min="0" max="100"')}${i('injDays','Days out injured',st.injDays,'type="number" min="0" max="1000"')}
@@ -142,16 +143,17 @@ function vCV(path){const [mode,arg]=dhParts(path);
 function scMountHeader(){const box=document.querySelector('.hdr-acts');if(!box||document.getElementById('role'))return;
   box.insertAdjacentHTML('afterbegin',`<select id="role" class="lang-sel" aria-label="Your role" title="Switch role">${Object.entries(JM_ROLES).map(([k,v])=>`<option value="${k}" ${k===jmRole()?'selected':''}>${v}</option>`).join('')}</select><a class="icon-btn" href="#messages" data-r="messages" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round"/></svg></a>`)}
 setTimeout(scMountHeader,0);
-const scSetRole=r=>{if(!JM_ROLES[r])return;storageAdapter.setMeta('role',r);const s=document.getElementById('role');if(s)s.value=r};
+const scSetRole=r=>{if(!JM_ROLES[r])return;if(acUser()&&r!==acUser().role){toast('Your account has a fixed role');return}storageAdapter.setMeta('role',r);const s=document.getElementById('role');if(s)s.value=r};
 function scPlayFile(btn){storageAdapter.media.get(btn.dataset.media).then(blob=>{if(!blob){toast('The video file is no longer on this device');return}const v=document.createElement('video');v.controls=true;v.className='sc-frame';v.src=URL.createObjectURL(blob);btn.replaceWith(v)})}
 document.addEventListener('click',e=>{
   const rb=e.target.closest&&e.target.closest('[data-role]');if(rb){scSetRole(rb.dataset.role);closeModal();render();if(rb.dataset.then)scOfferForm(rb.dataset.then);return}
   const b=e.target.closest&&e.target.closest('[data-sc]');if(!b)return;const a=b.dataset.sc,id=b.dataset.id;const o=id&&storageAdapter.get('offers',id);
-  const setStatus=s=>{o.status=s;storageAdapter.put('offers',o);render();toast('Offer '+s.toLowerCase())};
+  const setStatus=s=>{if(o.real){acSend('offerstatus',{id:o.id,status:s},'Offer '+s.toLowerCase()).then(()=>render());return}o.status=s;storageAdapter.put('offers',o);render();toast('Offer '+s.toLowerCase())};
   if(a==='offer')scOfferForm(id);
   else if(a==='accept'&&o)setStatus('Accepted');else if(a==='decline'&&o)setStatus('Declined');
   else if(a==='sim-accept'&&o)setStatus('Accepted');else if(a==='sim-decline'&&o)setStatus('Declined');
-  else if(a==='negotiate'&&o){if(o.status==='Pending'&&o.to===jmMeId()){o.status='Negotiating';storageAdapter.put('offers',o)}msgOpen(o.to===jmMeId()?o.from:o.to,{type:'offer',ref:o.id})}
+  else if(a==='withdraw'&&o)setStatus('Withdrawn');
+  else if(a==='negotiate'&&o){if(o.status==='Pending'&&o.to===jmMeId()){if(o.real)acSend('offerstatus',{id:o.id,status:'Negotiating'},'Opening chat');else{o.status='Negotiating';storageAdapter.put('offers',o)}}msgOpen(o.to===jmMeId()?o.from:o.to,{type:'offer',ref:o.id})}
   else if(a==='remove'){storageAdapter.remove('offers',id);render()}
   else if(a==='delhl'){const h=storageAdapter.get('highlights',id);if(h&&h.mediaId)storageAdapter.media.remove(h.mediaId);storageAdapter.remove('highlights',id);render()}
   else if(a==='delhist'){const me=scById('me');me.history.splice(+b.dataset.i,1);storageAdapter.put('people',me);render()}
@@ -173,6 +175,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
     const mediaId=file?jmId('f'):'';const save=()=>{storageAdapter.put('highlights',{id:jmId('h'),owner:'me',title:scStr(d.title,60),tag:SC_TAGS.includes(d.tag)?d.tag:'#Other',url:url?url.url:'',mediaId,ts:Date.now()});render();toast('Highlight added')};
     if(file)storageAdapter.media.put(mediaId,file).then(save);else save()}
   else if(kind==='offer'){const p=scById(f.dataset.id);if(!p||jmRole()==='player')return;
+    if(p.real){acSend('offer',{to:p.id,club:d.club,type:d.type,role:d.role,start:d.start,duration:d.duration,location:d.location,terms:d.terms,note:d.note},'Offer sent').then(ok=>{if(ok){closeModal();location.hash='#offers'}});return}
     storageAdapter.put('offers',{id:jmId('o'),from:jmMeId(),to:p.id,club:scStr(d.club,60),type:OF_TYPES.includes(d.type)?d.type:OF_TYPES[0],role:scStr(d.role,60),start:scStr(d.start,10),duration:scStr(d.duration,40),location:scStr(d.location,60),terms:scStr(d.terms,300),note:scStr(d.note,400),status:'Pending',ts:Date.now()});
     closeModal();location.hash='#offers';toast('Offer saved (demo, nothing sent)')}});
 const scFilterInput=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.scf)return;const k=t.dataset.scf;SC_F[k]=k==='low'?t.checked:k==='min'?(+t.value||16):k==='max'?(+t.value||60):(k==='score'||k==='speed')?+t.value:t.value;const l=document.getElementById('sclist');if(l)l.innerHTML=scListHtml()};

@@ -5,3 +5,4 @@ export function GET(request) {
   return handleApi(request, { ip: clientIp(request) });
 }
 export const HEAD = GET;
+export const POST = GET; // accounts; the handler checks methods per route

@@ -65,15 +65,15 @@ function vMessages(path){const other=dhParts(path)[0];const me=jmMeId();const th
   const people=[...storageAdapter.list('accounts'),...scListed()].filter(p=>p.id!==me&&p.name);
   const draft=o&&MSG.draft&&MSG.draft.to===other?MSG.draft.card:null;
   const minor=o&&scById(other)&&+scById(other).age<18&&jmRole()!=='player';
-  return scPage('messages','Messages','Direct chat between players, scouts and coaches. Demo: messages are stored in this browser and are not delivered to anyone.',
+  return scPage('messages','Messages',acUser()?'Messages to real accounts are delivered. Seeded demo people never reply on their own.':'Demo: messages are stored in this browser and are not delivered to anyone. <a href="#signin">Sign in</a> for real chat.',
   `<div class="msg${o?' open':''}"><aside class="card msg-list"><div class="pad" style="padding:10px"><select data-msgnew aria-label="Start a new conversation"><option value="">New conversation…</option>${people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${JM_ROLES[p.role||'player']}</option>`).join('')}</select></div>
     ${threads.map(([id,last])=>{const p=jmPerson(id);return `<a class="msg-row${id===other?' on':''}" href="${lk('messages',id)}">${scFace(p||{name:'?'},38)}<span><b>${esc(jmName(id))}</b> ${roleBdg(id)}<span class="faint">${esc(cut(last.text||msgCardLabel(last.card||{}),44))}</span></span></a>`}).join('')||'<div class="empty">No conversations for this role yet.</div>'}</aside>
-  <section class="card msg-main">${o?`<header class="msg-head"><a class="btn sm msg-back" href="#messages" style="text-decoration:none">‹</a>${scFace(o,38)}<div><b>${esc(o.name)}</b> ${roleBdg(other)}<div class="faint" style="font-size:12px">${esc(jmOrg(other))}${o.demo?' · fictional demo account':''}</div></div>${scById(other)?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="#cv/p/${esc(other)}">View CV</a>`:''}</header>
+  <section class="card msg-main">${o?`<header class="msg-head"><a class="btn sm msg-back" href="#messages" style="text-decoration:none">‹</a>${scFace(o,38)}<div><b>${esc(o.name)}</b> ${roleBdg(other)}<div class="faint" style="font-size:12px">${esc(jmOrg(other))}${o.demo?' · fictional demo account':o.real?' · real account, identity not verified':''}</div></div>${acIsReal(other)?`<button class="btn sm" data-ac="report" data-id="${esc(other)}">Report</button><button class="btn sm" data-ac="block" data-id="${esc(other)}">Block</button>`:''}${scById(other)?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="#cv/p/${esc(other)}">View CV</a>`:''}</header>
     ${minor?'<div class="note">This player is under 18. In a real service a parent or guardian would have to approve and see this conversation.</div>':''}
     <div class="msg-body" id="msgbody">${msgList(other).map(m=>`<div class="msg-b${m.from===me?' me':''}">${m.text?`<p>${esc(m.text)}</p>`:''}${m.card?msgCard(m.card):''}<span class="faint">${esc(fmtDT(m.ts))}${m.demo?' · demo':''}${m.sim?' · simulated reply':''}</span></div>`).join('')||'<div class="empty">Say hello.</div>'}</div>
     <form class="msg-form" data-msg-form data-to="${esc(other)}">${draft?`<div class="msg-draft">Attached: <b>${esc(msgCardLabel(draft))}</b><button type="button" class="btn sm" data-msgdrop>Remove</button></div>${msgCard(draft)}`:`<select name="attach" aria-label="Attach a card"><option value="">Attach a card…</option>${msgAttachOptions(other).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`}
       <div class="msg-send"><input name="text" maxlength="600" placeholder="Write a message" autocomplete="off"><button class="btn pri" type="submit">Send</button></div>
-      <button type="button" class="btn sm" data-msgsim="${esc(other)}">Simulate a reply (demo)</button></form>`:'<div class="empty" style="padding:60px 20px">Choose a conversation, or start a new one.</div>'}</section></div>`)}
+      ${acIsReal(other)?'':`<button type="button" class="btn sm" data-msgsim="${esc(other)}">Simulate a reply (demo)</button>`}</form>`:'<div class="empty" style="padding:60px 20px">Choose a conversation, or start a new one.</div>'}</section></div>`)}
 function msgAfter(){const b=document.getElementById('msgbody');if(b)b.scrollTop=b.scrollHeight}
 
 /* ---------- events ---------- */
@@ -98,6 +98,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
   if(f.hasAttribute('data-msg-form')){const to=f.dataset.to;let card=MSG.draft&&MSG.draft.to===to?MSG.draft.card:null;
     if(!card&&d.attach){const [type,ref]=d.attach.split('|');card={type,ref,title:type==='tactics'&&MSG.recent?MSG.recent.title:''}}
     const text=scStr(d.text,600);if(!text&&!card){toast('Write a message or attach a card');return}
+    if(acIsReal(to)){acSend('message',{to,text,card},'Sent').then(ok=>{if(ok){MSG.draft=null;render()}});return}
     storageAdapter.put('messages',{id:jmId('m'),thread:msgThread(me,to),from:me,to,text,card,ts:Date.now()});MSG.draft=null;render();return}
   const kind=f.dataset.rvForm;
   if(kind==='review'){const key=f.dataset.key;const old=rvList(key).find(r=>r.by===me);const rating=clamp(Math.round(+d.rating*2)/2,.5,5);

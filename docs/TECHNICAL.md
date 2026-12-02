@@ -113,3 +113,6 @@ The site uses Armata for text and headings, and JetBrains Mono for scores and st
 | `lib/ai.mjs` | Optional AI narrative: `GET /api/aireport`, off unless `ANTHROPIC_API_KEY` is set |
 
 CSP changes: `media-src 'self' blob:` (local video preview) and `frame-src https://www.youtube-nocookie.com`.
+
+## Accounts
+`lib/accounts.mjs` (routes `/api/acc-*`), `lib/kv.mjs` (Redis REST, local file or memory store), `src/19-accounts.js` (pages, sync, real offers and messages). Environment: `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or the `UPSTASH_REDIS_REST_*` pair). On Vercel without them the account routes answer 503.

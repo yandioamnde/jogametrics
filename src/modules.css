@@ -101,3 +101,20 @@
 }
 .tc-pitch{max-width:840px;margin:0 auto}
 .sk-map{max-width:420px}
+
+/* accounts */
+.ac-form{display:flex;flex-direction:column;gap:12px;max-width:460px}
+.ac-form.flat{max-width:none}
+.ac-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2)}
+.ac-form label.chk{flex-direction:row;align-items:flex-start;gap:8px;line-height:1.4}
+.ac-form input:not([type=checkbox]),.ac-form select{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:14px}
+.ac-form input:focus,.ac-form select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ac-form .btn{align-self:flex-start}
+.ac-links{display:flex;justify-content:space-between;gap:10px;font-size:13px;flex-wrap:wrap}.ac-links a{color:var(--accent)}
+.ac-err{color:var(--neg);font-size:13px}.ac-err:empty{display:none}
+.ac-code{font-size:22px;letter-spacing:.08em;padding:14px;border:1px dashed var(--accent);border-radius:10px;text-align:center;user-select:all;overflow-wrap:anywhere}
+.ac-btn{height:36px;display:inline-flex;align-items:center;text-decoration:none}
+.ac-danger{border-color:var(--neg);color:var(--neg)}
+.ac .btn:disabled{opacity:.55;cursor:wait}
+/* narrow screens: header actions wrap instead of pushing the page sideways */
+@media (max-width:560px){header .hdr-acts{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}header .hdr-acts .lang-sel,header .hdr-acts .ac-btn{height:36px;padding-left:6px;padding-right:6px}}

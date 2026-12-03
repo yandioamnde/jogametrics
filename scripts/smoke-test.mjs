@@ -105,7 +105,67 @@ await t('accounts: delete removes the account', async () => {
   const l = await acc('login', { username: 'smoke_player', password: pw.n }); eq((await acc('delete', { password: pw.n }, l.c)).s, 200, 'delete');
   eq((await acc('login', { username: 'smoke_player', password: pw.n })).s, 401, 'gone');
 });
-await t('accounts: sign-in attempts are throttled', async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
+/* member profiles: called in-process with a memory database, so each call can use its own address */
+const { handleAccounts } = await import('../lib/accounts.mjs');
+const { localStore } = await import('../lib/kv.mjs');
+const mem = localStore(null); let calls = 0;
+const api = async (route, { body, cookie, query = '' } = {}) => {
+  const url = new URL(`http://t.test/api/acc-${route}${query}`);
+  const r = await handleAccounts(new Request(url, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'content-type': 'application/json', origin: 'http://t.test' } : {}), ...(cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined }), url, { route: 'acc-' + route, ip: 'ip' + calls++, store: mem });
+  return { s: r.status, j: await r.json(), c: (r.headers.getSetCookie()[0] || '').split(';')[0] };
+};
+const join18 = async (username, role = 'player', birth = '2000-01-01') => { const password = secret(); const r = await api('register', { body: { username, name: username.replace('_', ' '), role, birth, password, consent: true } }); eq(r.s, 201, 'register ' + username); return { cookie: r.c, id: r.j.user.id, password }; };
+const view = (who, name) => api('profile', { cookie: who.cookie, query: name ? '?u=' + name : '' });
+const saveAs = (who, body) => api('saveprofile', { cookie: who.cookie, body: { name: 'Pat Player', ...body } });
+const PHOTO = 'data:image/jpeg;base64,' + 'A'.repeat(200);
+let P, Q, K;
+await t('profiles: private until the member turns it on', async () => {
+  P = await join18('pat_player'); Q = await join18('quinn_scout', 'scout', '1990-01-01'); K = await join18('kim_junior', 'player', new Date(Date.now() - 17 * 365.25 * 864e5).toISOString().slice(0, 10));
+  const own = await view(P); eq(own.s, 200, 'own'); eq(own.j.self, true, 'self'); eq(own.j.settings.visible, false, 'default hidden');
+  const hidden = await view(Q, 'pat_player'), unknown = await view(Q, 'nobody_here'); eq(hidden.s, 404, 'hidden'); eq(unknown.s, 404, 'unknown'); eq(hidden.j.error, unknown.j.error, 'same answer');
+  eq((await api('profile', { query: '?u=pat_player' })).s, 401, 'anonymous');
+});
+await t('profiles: saved fields are validated and only shared ones are shown', async () => {
+  eq((await saveAs(P, { photo: 'javascript:alert(1)' })).s, 400, 'bad photo');
+  eq((await saveAs(P, { photo: 'data:image/jpeg;base64,' + 'A'.repeat(50000) })).s, 400, 'big photo');
+  eq((await saveAs(P, { photo: PHOTO, bio: 'Left winger', city: 'Almaty', country: 'Kazakhstan', sport: 'soccer', team: 'Arsenal', visible: true })).s, 200, 'save');
+  const r = await view(Q, 'PAT_PLAYER'); eq(r.s, 200, 'visible'); eq(r.j.profile.bio, 'Left winger', 'bio'); eq(r.j.profile.photo, PHOTO, 'photo'); eq(r.j.profile.activity, null, 'activity off');
+  if (/birth|pass|recovery|settings/.test(JSON.stringify(r.j))) throw new Error('private fields exposed');
+  eq((await api('members', { cookie: Q.cookie, query: '?q=almaty' })).j.members.map(m => m.username).join(), 'pat_player', 'search');
+  eq((await api('members', { cookie: Q.cookie, query: '?q=zzz' })).j.members.length, 0, 'no match');
+});
+await t('profiles: diary activity is opt-in and never includes review text or health', async () => {
+  eq((await api('sync', { cookie: P.cookie, body: { rev: 0, data: { diary: [{ title: 'A v B', sport: 'soccer', rating: 4.5, date: '2026-11-30', review: 'SECRETREVIEW' }], sd: { subs: { teams: ['Arsenal'] }, pts: 6 }, db: { injuries: [{ note: 'SECRETKNEE' }] } } } })).s, 200, 'sync');
+  eq((await view(P)).j.profile.activity.matches, 1, 'owner preview');
+  eq((await saveAs(P, { visible: true, activity: true })).s, 200, 'share');
+  const r = await view(Q, 'pat_player'); const a = r.j.profile.activity; eq(a.matches, 1, 'count'); eq(a.average, 4.5, 'average'); eq(a.recent[0].title, 'A v B', 'recent'); eq(a.teams[0], 'Arsenal', 'team'); eq(a.points, 6, 'points');
+  eq(r.j.profile.photo, PHOTO, 'photo kept when not resent');
+  if (/SECRET/.test(JSON.stringify(r.j))) throw new Error('private text exposed');
+});
+await t('profiles: follow, opt-in messages and blocking', async () => {
+  eq((await api('message', { cookie: Q.cookie, body: { to: P.id, text: 'hello' } })).s, 403, 'messages off');
+  eq((await api('follow', { cookie: Q.cookie, body: { user: P.id } })).s, 200, 'follow');
+  const r = await view(Q, 'pat_player'); eq(r.j.profile.followers, 1, 'followers'); eq(r.j.profile.isFollowing, true, 'following'); eq(r.j.profile.canMessage, false, 'no message button');
+  eq((await view(P)).j.followers[0].username, 'quinn_scout', 'follower list');
+  eq((await saveAs(P, { visible: true, messages: true })).s, 200, 'allow messages');
+  eq((await api('message', { cookie: Q.cookie, body: { to: P.id, text: 'hello' } })).s, 201, 'message');
+  eq((await api('block', { cookie: P.cookie, body: { user: Q.id } })).s, 200, 'block');
+  eq((await view(Q, 'pat_player')).s, 404, 'blocked view'); eq((await view(P)).j.profile.followers, 0, 'follow removed');
+  eq((await api('follow', { cookie: Q.cookie, body: { user: P.id } })).s, 404, 'cannot refollow');
+});
+await t('profiles: accounts under 18 stay private', async () => {
+  eq((await saveAs(K, { visible: true })).s, 403, 'cannot publish'); eq((await saveAs(K, { bio: 'mine' })).s, 200, 'can edit own');
+  eq((await view(K, 'pat_player')).s, 403, 'cannot browse'); eq((await api('members', { cookie: K.cookie })).s, 403, 'no directory');
+  eq((await view(Q, 'kim_junior')).s, 404, 'not visible'); eq((await api('follow', { cookie: Q.cookie, body: { user: K.id } })).s, 404, 'cannot follow');
+});
+await t('profiles: deleting an account removes its page and follows', async () => {
+  const R = await join18('rene_coach', 'coach', '1985-05-05');
+  eq((await api('follow', { cookie: R.cookie, body: { user: P.id } })).s, 200, 'follow');
+  eq((await api('delete', { cookie: R.cookie, body: { password: R.password } })).s, 200, 'delete');
+  eq((await view(P)).j.profile.followers, 0, 'follower gone');
+  eq((await saveAs(P, { visible: false })).s, 200, 'hide'); eq((await view(Q, 'pat_player')).s, 404, 'hidden again');
+});
+await t('accounts: sign-in attempts are throttled',async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
 await t('per-IP rate limit kicks in', async () => {
   const rs = await Promise.all(Array.from({ length: 140 }, () => get('/api/scoreboard?sport=soccer&league=eng.1')));
   const n429 = rs.filter(r => r.status === 429).length;

@@ -1213,6 +1213,19 @@ a.dh-mrow:hover{background:var(--surface-2)}
 @media (max-width:560px){header .hdr-acts{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}header .hdr-acts .lang-sel,header .hdr-acts .ac-btn{height:36px;padding-left:6px;padding-right:6px}}
 .ac-note{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}.ac-note a,.ac-doc a{color:var(--accent)}
 .ac-doc{max-width:760px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}.ac-doc h2{font-size:16px;margin:20px 0 6px}.ac-doc h2:first-child{margin-top:0}.ac-doc p{margin:0}.ac-doc ul{margin:0;padding-left:20px}.ac-doc li{margin:5px 0}
+/* member profiles */
+.pr-av{flex:none;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;line-height:1}.pr-av img{width:100%;height:100%;object-fit:cover}
+.pr-chip{gap:7px;padding-left:5px}
+.pr-hero{display:flex;gap:20px;padding:20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}.pr-main{flex:1;min-width:220px}.pr-main h1{margin:0 0 4px;overflow-wrap:anywhere}
+.pr-id,.pr-meta,.pr-counts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.pr-meta{margin-top:8px;font-size:13px;color:var(--ink-2)}.pr-bio{margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere}.pr-counts{margin:12px 0;font-size:13px}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px;align-items:start}
+.pr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;font-size:13px}.pr-row:last-child{border-bottom:0}
+.pr-grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.pr-members{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}.pr-member{display:flex;gap:12px;padding:14px;text-decoration:none;color:inherit;align-items:flex-start}.pr-member:hover{border-color:var(--accent)}
+.pr-photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pr-photo [hidden]{display:none}
+.ac-form textarea{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical}
+.pr-priv{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:0}.pr-priv legend{font-size:12px;color:var(--ink-2);padding:0 6px}.pr-priv .faint{font-size:12px}
+.pr-empty h1{margin-top:0}.pr .btns .btn{display:inline-flex;align-items:center}
 
 </style>
 
@@ -3259,7 +3272,8 @@ function vProfile(){const tab=curTab('prof','diary');const n=diary.length,avg2=n
   if(tab==='follows')body=`<div class="cgrid"><div class="card pad">${blkH('Teams')}${subs.teams.map(t=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${teamLink(t)}</span><button class="btn sm" data-sh="subt" data-t="${esc(t)}">Unfollow</button></div>`).join('')||'<div class="faint">None</div>'}</div><div class="card pad">${blkH('Players')}${subs.players.map(id=>PLI[id]).filter(Boolean).map(p=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${plLink(p)}</span><button class="btn sm" data-sh="subp" data-id="${p.id}">Unfollow</button></div>`).join('')||'<div class="faint">None</div>'}</div><div class="card pad">${blkH('Competitions')}${subs.comps.map(c=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><a href="${lk('comp',c)}">${esc(compName(c))}</a><button class="btn sm" data-sh="subc" data-id="${esc(c)}">Unfollow</button></div>`).join('')||'<div class="faint">None</div>'}</div></div>`;
   if(tab==='preds'){body=`<div class="card pad">${blkH('Predictions')}<div class="facts"><div class="fact"><div class="l">Points</div><div class="v">${SD.pts}</div></div><div class="fact"><div class="l">Accuracy</div><div class="v">${accOf()}%</div></div><div class="fact"><div class="l">Streak</div><div class="v">${streakOf()}</div></div></div><a class="btn pri" href="#predictions" style="text-decoration:none">Open predictions</a></div>`}
   if(tab==='grounds')body=`<div class="card pad">${blkH('Stadiums visited')}${SD.grounds.map(g=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(g)}</span><button class="btn sm" data-sh="gdel" data-v="${esc(g)}">Remove</button></div>`).join('')||'<div class="faint">None. Tick stadiums in Forum → Fan tools, or log a match as “Was at the ground”.</div>'}</div>`;
-  return `<div class="card th"><div class="th-top"><span class="av big">${esc((SD.name||'Y')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><label class="inl">Display name <input id="uname" value="${esc(SD.name||'You')}" maxlength="24"></label><div class="faint" style="font-size:12px;margin-top:4px">Demo profile, not an account. Everything is saved in this browser only.</div></div></div>
+  const head=(typeof prDiaryHead==='function'&&prDiaryHead())||`<span class="av big">${esc((SD.name||'Y')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><label class="inl">Display name <input id="uname" value="${esc(SD.name||'You')}" maxlength="24"></label><div class="faint" style="font-size:12px;margin-top:4px">Guest diary, saved in this browser only. <a href="#register">Create an account</a> to get a profile.</div></div>`;
+  return `<div class="card th"><div class="th-top">${head}</div>
    <div style="padding:0 14px 14px"><div class="blk-h">Favourite matches<span>${favs.length}/4</span></div><div class="posters four">${[0,1,2,3].map(i=>favs[i]?`<div class="pcard"><a href="${lk('match',favs[i].id)}">${poster(favs[i])}</a><button class="btn sm" data-sh="favdel" data-id="${esc(favs[i].id)}" style="margin-top:4px">Remove</button></div>`:`<button class="pslot" data-sh="favadd" aria-label="Pick a favourite">+<span>Pick a favourite</span></button>`).join('')}</div></div></div>${tabs('prof',tl,'diary')}<div class="tabbody">${body}</div>`}
 /* ---------- search ---------- */
 function searchResults(q){q=fold(q).trim();if(q.length<2)return`<div class="card empty">Type at least two letters.</div>`;
@@ -5678,7 +5692,7 @@ function scFace(p,size){if(p&&scPhotoOk(p.photo))return `<span class="sc-face" s
   return `<span class="sc-face kitted" style="width:${size}px;height:${size}px;--kit:var(--${(p&&p.sport)||'soccer'})">${esc(dhInit(p&&p.name))}</span>`}
 
 /* ---------- shared UI ---------- */
-function scTabs(cur){const unread=0;return `<div class="tabs dh-tabs">${[['marketplace','Marketplace'],['cv','My profile'],['offers','Offers'],['messages','Messages'],['videolab','Video lab'],['skills','Skills insight'],['compare','Compare'],['benchmark','Benchmark lab'],['health','Health']].map(([r,l])=>`<a class="tab${r===cur?' on':''}" href="#${r}">${l}</a>`).join('')}</div>`}
+function scTabs(cur){const unread=0;return `<div class="tabs dh-tabs">${[['marketplace','Marketplace'],['cv','My CV'],['offers','Offers'],['messages','Messages'],['videolab','Video lab'],['skills','Skills insight'],['compare','Compare'],['benchmark','Benchmark lab'],['health','Health']].map(([r,l])=>`<a class="tab${r===cur?' on':''}" href="#${r}">${l}</a>`).join('')}</div>`}
 const scPage=(cur,title,sub,body)=>`<div class="dh sc"><div class="dh-head"><div><h1>${title}</h1><div class="muted">${sub}</div></div><div class="faint" style="font-size:12px">Signed in as <b>${esc(jmName(jmMeId()))}</b> ${roleBdg(jmMeId())}</div></div>${scTabs(cur)}${body}</div>`;
 
 /* ---------- marketplace ---------- */
@@ -5689,7 +5703,7 @@ function scFiltered(){const f=SC_F,q=fold(f.q);
   return l.sort(ord[f.sort]||ord.boost)}
 function scCard(p){const v=scVideoInfo(p.id);return `<article class="card sc-card${v?' boosted':''}">${v&&SC_F.sort==='boost'?'<div class="sc-boost">▲ Scout Boosted</div>':''}<a class="sc-who" href="#cv/p/${esc(p.id)}">${scFace(p,54)}<span><b>${esc(p.name)}</b><span class="faint">${sportIcon(p.sport,13)} ${esc(p.pos||SPORTS[p.sport])} · ${esc(p.age)} yrs · ${esc(p.foot)} foot</span><span class="faint">${esc([p.city,p.country].filter(Boolean).join(', '))}</span></span></a>
   <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.real?scRealBdg(p):p.demo?DEMO:'<span class="bdg ok">Your profile</span>'}${scVBdg(p.id)}${scRiskBdg(p)}</div>
-  <div class="faint" style="font-size:12px">${p.topSpeed?`Top speed ${esc(p.topSpeed)} km/h (${esc(p.topSpeedSrc||'self-reported')})`:'No speed recorded'} · ${scComplete(p)}% complete · ${p.views||0} scout views (simulated)</div>
+  <div class="faint" style="font-size:12px">${p.topSpeed?`Top speed ${esc(p.topSpeed)} km/h (${esc(p.topSpeedSrc||'self-reported')})`:'No speed recorded'} · ${scComplete(p)}% complete${p.real?'':` · ${p.views||0} scout views (simulated)`}</div>
   <div class="sc-meter" title="Profile completeness"><i style="width:${scComplete(p)}%"></i></div>
   <div class="btns"><a class="btn sm" href="#cv/p/${esc(p.id)}" style="text-decoration:none">View CV</a><button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button>${p.id!==jmMeId()?`<button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:''}</div></article>`}
 const scListHtml=()=>{const l=scFiltered();return `<div class="faint sc-count">${l.length} player${l.length===1?'':'s'}</div><div class="cm-grid">${l.map(scCard).join('')||'<div class="card empty">No players match these filters.</div>'}</div>`};
@@ -5745,18 +5759,18 @@ function scProfile(p,own){const shared=p.id==='shared';const facts=[['Age',p.age
   else if(tab==='health'){const r=own||p.shareHealth?(p.id==='me'?hlRisk('me'):null):null;body=own?`<div class="card pad"><div class="blk-h">Injury readiness</div>${hlRiskHtml(hlRisk('me'))}<label class="chk"><input type="checkbox" data-sc-share ${p.shareHealth?'checked':''}> Share my injury-risk level with scouts (off by default for new profiles)</label><div class="btns"><a class="btn sm" href="#health" style="text-decoration:none">Open Injury & Health</a></div></div>`
       :`<div class="card pad"><div class="blk-h">Injury readiness</div>${r&&p.shareHealth?hlRiskHtml(r):p.shareHealth&&p.load?`<span class="sc-load ${esc(p.load)}">Injury risk: ${esc(p.load)}</span> ${DEMO}`:'<div class="faint">The player has not shared health information.</div>'}</div>`}
   return `<section class="card dh-phero">${scFace(p,128)}<div class="dh-phero-b"><div class="dh-kick">${esc(SPORTS[p.sport])} · player CV${own?'':' · scout view'}</div><h1>${esc(p.name)}</h1>
-      <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.real?scRealBdg(p):p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional or template profile</span>':'<span class="bdg mid">Self-reported</span>'}${shared?'':scVBdg(p.id)}${shared?'':scRiskBdg(p)}</div>
+      <div class="chips"><span class="chip">${esc(p.avail)}</span>${p.real?scRealBdg(p):p.demo?DEMO+'<span class="faint" style="font-size:12px">fictional or template profile</span>':'<span class="bdg mid">Self-reported</span>'}${shared?'':scVBdg(p.id)}${shared?'':scRiskBdg(p)}${p.real&&p.username?`<a class="chip" href="#u/${esc(p.username)}">@${esc(p.username)}</a>`:''}</div>
       <dl class="dh-facts">${facts.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
       <div class="btns">${own?`<a class="btn sm pri" href="#cv/edit" style="text-decoration:none">Edit profile</a><a class="btn sm" href="#cv/p/me" style="text-decoration:none">Preview as scout</a><button class="btn sm" data-sc="copy" data-link="${esc(location.origin+location.pathname+'#cv/view/'+scEncode(p))}">Copy share link</button><a class="btn sm" href="#videolab" style="text-decoration:none">AI Video Lab</a>`
         :shared?'':`${p.id!==jmMeId()?`<button class="btn sm pri" data-sc="offer" data-id="${esc(p.id)}">Send Offer / Trial Invite</button><button class="btn sm" data-msg="${esc(p.id)}">Message</button>`:'<a class="btn sm" href="#cv" style="text-decoration:none">Back to editing</a>'}<a class="btn sm" href="#compare/m${esc(p.id)}" style="text-decoration:none">Compare</a>`}</div>
-      ${shared?'':`<div class="faint" style="font-size:12px;margin-top:6px">${p.views||0} scout views (simulated for the demo)</div>`}</div></section>
+      ${shared||p.real?'':`<div class="faint" style="font-size:12px;margin-top:6px">${p.views||0} scout views (simulated for the demo)</div>`}</div></section>
     ${shared?'':tabs('cvp',[['overview','Overview'],['skills','Skills insight'],['video','Highlights'],['health','Health']],'overview')}<div class="tabbody">${body}</div>`}
 function scForm(){const p=scById('me'),st=p.stats||{};
   const i=(k,l,val,extra='')=>`<label>${l}<input name="${k}" value="${esc(val==null?'':val)}" ${extra}></label>`;
   const s=(k,l,val,opts)=>`<label>${l}<select name="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   return `<form class="card pad" data-sc-form="cv"><div class="form">
     <label class="full">Photo (optional, resized on your device)<span class="sc-photo">${scFace(p,64)}<input type="file" accept="image/png,image/jpeg" data-sc-photo>${p.photo?'<button type="button" class="btn sm" data-sc="delphoto">Remove photo</button>':''}</span></label>
-    ${i('name','Full name',p.demo&&!acUser()?'':p.name,'required maxlength="40"')}${i('age','Age (16+)',p.age,'type="number" min="16" max="60" required')}${i('nationality','Nationality',p.nationality,'maxlength="40"')}${s('sport','Sport',p.sport,SC_SPORTS.map(x=>[x,SPORTS[x]]))}
+    ${acUser()?i('name','Full name (change it in Edit profile)',acUser().name,'readonly maxlength="40"'):i('name','Full name',p.demo?'':p.name,'required maxlength="40"')}${i('age','Age (16+)',p.age,'type="number" min="16" max="60" required')}${i('nationality','Nationality',p.nationality,'maxlength="40"')}${s('sport','Sport',p.sport,SC_SPORTS.map(x=>[x,SPORTS[x]]))}
     ${i('pos','Primary position',p.pos,'required maxlength="40"')}${i('pos2','Secondary position',p.pos2,'maxlength="40"')}${i('city','City or region',p.city,'maxlength="40"')}${i('country','Country',p.country,'maxlength="40"')}${i('club','Current club',p.club,'maxlength="60"')}${s('avail','Availability',p.avail,SC_AVAIL.map(x=>[x,x]))}
     ${i('height','Height (cm)',p.height,'type="number" min="120" max="240"')}${i('weight','Weight (kg)',p.weight,'type="number" min="35" max="180"')}${s('foot','Preferred foot',p.foot,[['right','Right'],['left','Left'],['both','Both']])}${i('topSpeed','Top speed km/h (self-reported)',p.topSpeedSrc==='timed'?'':p.topSpeed,'type="number" min="5" max="38"')}
     ${i('apps','Matches last season',st.apps,'type="number" min="0" max="200"')}${i('goals','Goals / points',st.goals,'type="number" min="0" max="500"')}${i('assists','Assists',st.assists,'type="number" min="0" max="500"')}${i('yc','Cautions',st.yc,'type="number" min="0" max="100"')}${i('injDays','Days out injured',st.injDays,'type="number" min="0" max="1000"')}
@@ -5770,6 +5784,7 @@ function vCV(path){const [mode,arg]=dhParts(path);
   if(mode==='view'){const x=scDecode(arg||'');return scPage('cv','Shared player CV','Opened from a link. The details are whatever the sender typed.',x?scProfile(x,false):'<div class="card empty">This link is not a valid player CV.</div>')}
   if(mode==='p'){const x=scById(arg);if(x&&x.id!==jmMeId()&&!SC_SEEN.has(x.id)){SC_SEEN.add(x.id);x.views=(x.views||0)+1;storageAdapter.put('people',x)}
     return scPage('marketplace','Scout-ready profile','This is what scouts and coaches see.',x?scProfile(x,false):'<div class="card empty">Profile not found.</div>')}
+  if(jmRole()!=='player'&&acUser())return scPage('cv','My profile','Players see your name and club on your offers and messages.','<div class="card empty">Your name, club, photo and bio are on your profile. <a href="#u">View my profile</a></div>');
   if(jmRole()!=='player')return scPage('cv',`My ${JM_ROLES[jmRole()].toLowerCase()} profile`,'Players see this name and affiliation on offers and messages.',scStaff());
   const me=scById('me');if(mode==='edit')return scPage('cv','Edit my player CV','Your digital football CV.',scForm());
   return scPage('cv','My player CV',me.demo?'This is a template. Press "Edit profile" to make it yours.':'Your digital football CV.',scProfile(me,true))}
@@ -6197,7 +6212,7 @@ function vMessages(path){const other=dhParts(path)[0];const me=jmMeId();const th
   return scPage('messages','Messages',acUser()?'Messages to real accounts are delivered. Seeded demo people never reply on their own.':'Demo: messages are stored in this browser and are not delivered to anyone. <a href="#signin">Sign in</a> for real chat.',
   `<div class="msg${o?' open':''}"><aside class="card msg-list"><div class="pad" style="padding:10px"><select data-msgnew aria-label="Start a new conversation"><option value="">New conversation…</option>${people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${JM_ROLES[p.role||'player']}</option>`).join('')}</select></div>
     ${threads.map(([id,last])=>{const p=jmPerson(id);return `<a class="msg-row${id===other?' on':''}" href="${lk('messages',id)}">${scFace(p||{name:'?'},38)}<span><b>${esc(jmName(id))}</b> ${roleBdg(id)}<span class="faint">${esc(cut(last.text||msgCardLabel(last.card||{}),44))}</span></span></a>`}).join('')||'<div class="empty">No conversations for this role yet.</div>'}</aside>
-  <section class="card msg-main">${o?`<header class="msg-head"><a class="btn sm msg-back" href="#messages" style="text-decoration:none">‹</a>${scFace(o,38)}<div><b>${esc(o.name)}</b> ${roleBdg(other)}<div class="faint" style="font-size:12px">${esc(jmOrg(other))}${o.demo?' · fictional demo account':o.real?' · real account, identity not verified':''}</div></div>${acIsReal(other)?`<button class="btn sm" data-ac="report" data-id="${esc(other)}">Report</button><button class="btn sm" data-ac="block" data-id="${esc(other)}">Block</button>`:''}${scById(other)?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="#cv/p/${esc(other)}">View CV</a>`:''}</header>
+  <section class="card msg-main">${o?`<header class="msg-head"><a class="btn sm msg-back" href="#messages" style="text-decoration:none">‹</a>${scFace(o,38)}<div><b>${esc(o.name)}</b> ${roleBdg(other)}<div class="faint" style="font-size:12px">${esc(jmOrg(other))}${o.demo?' · fictional demo account':o.real?' · real account, identity not verified':''}</div></div>${o.real&&o.username?`<a class="btn sm" href="#u/${esc(o.username)}" style="text-decoration:none">Profile</a>`:''}${acIsReal(other)?`<button class="btn sm" data-ac="report" data-id="${esc(other)}">Report</button><button class="btn sm" data-ac="block" data-id="${esc(other)}">Block</button>`:''}${scById(other)?`<a class="btn sm" style="margin-left:auto;text-decoration:none" href="#cv/p/${esc(other)}">View CV</a>`:''}</header>
     ${minor?'<div class="note">This player is under 18. In a real service a parent or guardian would have to approve and see this conversation.</div>':''}
     <div class="msg-body" id="msgbody">${msgList(other).map(m=>`<div class="msg-b${m.from===me?' me':''}">${m.text?`<p>${esc(m.text)}</p>`:''}${m.card?msgCard(m.card):''}<span class="faint">${esc(fmtDT(m.ts))}${m.demo?' · demo':''}${m.sim?' · simulated reply':''}</span></div>`).join('')||'<div class="empty">Say hello.</div>'}</div>
     <form class="msg-form" data-msg-form data-to="${esc(other)}">${draft?`<div class="msg-draft">Attached: <b>${esc(msgCardLabel(draft))}</b><button type="button" class="btn sm" data-msgdrop>Remove</button></div>${msgCard(draft)}`:`<select name="attach" aria-label="Attach a card"><option value="">Attach a card…</option>${msgAttachOptions(other).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`}
@@ -6248,7 +6263,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
 const AC_KEY='jm.auth',AC_GUEST='jm.guest',AC_REV='jm.rev';
 const AC_DATA=['jm.db.v1','fieldglass.diary.v1','fieldglass.sh.v1'];
 const AC_PRIVATE=['offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses'];
-const AC={live:false,checked:false,configured:true,pending:null,blocked:[],published:false,lastPush:'',sig:'',pushing:false,syncState:'',error:''};
+const AC={live:false,checked:false,configured:true,pending:null,contacts:{},blocked:[],published:false,lastPush:'',sig:'',pushing:false,syncState:'',error:''};
 function acUser(){try{const u=JSON.parse(localStorage.getItem(AC_KEY)||'null');return u&&/^u_[0-9a-f]{16}$/.test(u.id)?u:null}catch(e){return null}}
 const acIsReal=id=>/^u_[0-9a-f]{16}$/.test(String(id));
 async function acApi(route,body){
@@ -6278,11 +6293,11 @@ function acStashGuest(){if(localStorage.getItem(AC_GUEST))return;const o={};AC_D
 function acLeave(){AC.live=false;let o={};try{o=JSON.parse(localStorage.getItem(AC_GUEST)||'{}')}catch(e){}
   AC_DATA.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k]);else localStorage.removeItem(k)});[AC_GUEST,AC_KEY,AC_REV].forEach(k=>localStorage.removeItem(k))}
 function acReload(hash){history.replaceState(null,'',location.pathname+location.search+hash);location.reload()}
-async function acEnter(user,importData){const s=await acApi('sync');acStashGuest();localStorage.setItem(AC_KEY,JSON.stringify(user));localStorage.setItem(AC_REV,s.rev||0);acBuild(user,s.data||importData||null);AC.live=false;acReload('#account')}
+async function acEnter(user,importData,dest){const s=await acApi('sync');acStashGuest();localStorage.setItem(AC_KEY,JSON.stringify(user));localStorage.setItem(AC_REV,s.rev||0);acBuild(user,s.data||importData||null);AC.live=false;acReload(dest||'#u')}
 
 /* ---------- sync ---------- */
 async function acPush(){if(!AC.live||AC.pushing)return;const data=acPrivate(),text=JSON.stringify(data);if(text===AC.lastPush)return;AC.pushing=true;
-  try{const r=await acApi('sync',{rev:+localStorage.getItem(AC_REV)||0,data});localStorage.setItem(AC_REV,r.rev);AC.lastPush=text;acSyncNote('All changes saved')}
+  try{const r=await acApi('sync',{rev:+localStorage.getItem(AC_REV)||0,data});localStorage.setItem(AC_REV,r.rev);AC.lastPush=text;acSyncNote('All changes saved');prSynced()}
   catch(e){if(e.status===409){AC.live=false;acBuild(acUser(),e.data.data);localStorage.setItem(AC_REV,e.data.rev);acReload(location.hash)}else if(e.status===401){acLeave();acReload('#signin')}else acSyncNote('Not saved yet: '+e.message)}
   finally{AC.pushing=false}}
 function acSyncNote(t){AC.syncState=t;const el=document.getElementById('acsync');if(el)el.textContent=t}
@@ -6295,7 +6310,8 @@ function acMerge(inbox,profiles){const u=acUser(),mine=jmMeId(),map=id=>id===u.i
   const sig=JSON.stringify([inbox,profiles]);if(sig===AC.sig)return;AC.sig=sig;const d=storageAdapter.data;
   ['people','accounts','offers','messages','highlights'].forEach(c=>d[c]=d[c].filter(x=>!x.real));
   profiles.filter(p=>acIsReal(p.id)).forEach(p=>{d.people.push(Object.assign({},p,{real:true,demo:false,shareHealth:false,views:0}));(p.links||[]).forEach((l,i)=>d.highlights.push({id:'hl-'+p.id+i,owner:p.id,title:l.title,tag:l.tag,url:l.url,mediaId:'',ts:p.created,real:true}))});
-  (inbox.people||[]).forEach(p=>{if(acIsReal(p.id)&&!d.people.some(x=>x.id===p.id))d.accounts.push({id:p.id,role:p.role,name:p.name,org:p.org,city:'',bio:'',real:true,demo:false})});
+  (inbox.people||[]).forEach(p=>{if(acIsReal(p.id)&&!d.people.some(x=>x.id===p.id))d.accounts.push({id:p.id,username:p.username,role:p.role,name:p.name,org:p.org,city:'',bio:'',real:true,demo:false})});
+  Object.values(AC.contacts).forEach(c=>{if(!d.people.some(x=>x.id===c.id)&&!d.accounts.some(x=>x.id===c.id))d.accounts.push(Object.assign({},c))}); /* members opened from their profile, before a first message */
   (inbox.offers||[]).forEach(o=>d.offers.push(Object.assign({},o,{from:map(o.from),to:map(o.to),real:true})));
   (inbox.messages||[]).forEach(m=>{const from=map(m.from),to=map(m.to);let card=m.card;if(card&&card.type==='cv'&&card.ref===u.id)card={type:'cv',ref:'me'};d.messages.push({id:m.id,thread:msgThread(from,to),from,to,text:m.text,card,ts:m.ts,real:true})});
   storageAdapter.driver.replace(d);acRefresh()}
@@ -6307,9 +6323,9 @@ async function acPoll(){const u=acUser();if(!AC.live||!u||!u.adult||document.hid
   try{const[inbox,dir]=await Promise.all([acApi('inbox'),acApi('directory')]);acMerge(inbox,dir.profiles||[])}catch(e){if(e.status===401){acLeave();acReload('#signin')}}}
 async function acSend(route,body,ok){try{await acApi(route,body);AC.sig='';await acPoll();toast(ok);return true}catch(e){toast(e.message);return false}}
 function acPublishPayload(){const p=scById('me');const v=storageAdapter.list('analyses').filter(a=>a.owner==='me'&&a.source==='upload').sort((a,b)=>b.ts-a.ts)[0];
-  return Object.assign({},p,{links:storageAdapter.list('highlights').filter(h=>h.owner==='me'&&h.url).slice(0,6).map(h=>({title:h.title,tag:h.tag,url:h.url})),selfVideoScore:v?v.score:''})}
+  return Object.assign({},p,{photo:p.photo||(acUser()||{}).photo||'',links:storageAdapter.list('highlights').filter(h=>h.owner==='me'&&h.url).slice(0,6).map(h=>({title:h.title,tag:h.tag,url:h.url})),selfVideoScore:v?v.score:''})}
 async function acBoot(){const u=acUser();if(!u)return;
-  try{const r=await acApi('me');AC.blocked=r.blocked||[];AC.published=!!r.user.published;localStorage.setItem(AC_KEY,JSON.stringify(r.user));
+  try{const r=await acApi('me');AC.blocked=r.blocked||[];AC.published=!!r.user.published;localStorage.setItem(AC_KEY,JSON.stringify(r.user));prHeader();
     const s=await acApi('sync');if(s.rev>(+localStorage.getItem(AC_REV)||0)&&s.data){acBuild(r.user,s.data);localStorage.setItem(AC_REV,s.rev);acReload(location.hash);return}
     AC.lastPush=s.data?JSON.stringify(s.data):'';AC.live=true;setInterval(acPush,4000);setInterval(acPoll,20000);acPush();acPoll();acRefresh()}
   catch(e){if(e.status===401){acLeave();acReload('#signin')}else acSyncNote('Offline: changes will sync when the server is reachable')}}
@@ -6332,17 +6348,17 @@ function vRegister(){if(AC.pending)return acRecoveryView();if(acUser())return vA
     <div class="ac-note"><b>Before you sign up.</b> We store your account details, date of birth and what you save while signed in. A player profile is shown to others only if you publish it. The project team can read the database. <a href="#privacy" data-ac="privacy">Read the privacy notice</a></div>
     <label class="chk"><input type="checkbox" name="consent" required> I have read the privacy notice and agree that Jogametrics stores my account details and what I save, and shows my published profile and messages to other signed-in users. This is a student project: don't store sensitive information.</label>
     ${acErr()}<button class="btn pri" type="submit">Create account</button><div class="ac-links"><a href="#signin">I already have an account</a></div></form>`)}
-function acRecoveryView(){return acShell('Save your recovery code','It is the only way back in if you forget your password. It is shown once.',`<div class="card pad ac-form"><div class="ac-code mono">${esc(AC.pending.code)}</div><div class="btns"><button class="btn" data-ac="copycode">Copy code</button></div><label class="chk"><input type="checkbox" id="acsaved"> I have saved this code somewhere safe</label><button class="btn pri" data-ac="continue">Continue to my account</button></div>`)}
+function acRecoveryView(){return acShell('Save your recovery code','It is the only way back in if you forget your password. It is shown once.',`<div class="card pad ac-form"><div class="ac-code mono">${esc(AC.pending.code)}</div><div class="btns"><button class="btn" data-ac="copycode">Copy code</button></div><label class="chk"><input type="checkbox" id="acsaved"> I have saved this code somewhere safe</label><button class="btn pri" data-ac="continue">Continue to my profile</button></div>`)}
 function vRecover(){if(AC.pending)return acRecoveryView();acCheck();
   return acShell('Reset password','Use the recovery code you saved when you registered.',`<form class="card pad ac-form" data-ac-form="recover">${acField('Username','username','required maxlength="24" autocomplete="username"')}${acField('Recovery code','code','required maxlength="40" autocomplete="off" autocapitalize="characters"')}${acField('New password','password','type="password" required minlength="10" maxlength="128" autocomplete="new-password"')}${acErr()}<button class="btn pri" type="submit">Set new password</button><div class="ac-links"><a href="#signin">Back to sign in</a></div></form>`)}
 function vAccount(){const u=acUser();if(!u)return vSignin();const me=scById('me');
   const publish=u.role!=='player'?'<p class="muted">Scout and coach accounts do not publish player profiles. Players see your name and club on your offers and messages.</p>'
     :!u.adult?'<p class="muted">You are under 18, so your profile stays private: it is not listed, and you cannot receive offers or messages from other accounts.</p>'
-    :`<p class="muted">${AC.published?'Your profile is <b>public</b> to signed-in adults in the marketplace.':'Your profile is private.'} Publishing shares your profile, photo and web highlight links. Date of birth, health records and uploaded video files are never shared.</p><div class="btns">${me.demo?'<a class="btn pri" href="#cv/edit" style="text-decoration:none">Fill in your profile first</a>':`<button class="btn pri" data-ac="publish">${AC.published?'Update public profile':'Publish my profile'}</button>`}${AC.published?'<button class="btn" data-ac="unpublish">Unpublish</button>':''}</div>`;
+    :`<p class="muted">${AC.published?'Your player card is <b>public</b> to signed-in adults in the marketplace.':'Your player card is private.'} Publishing shares your player CV, photo and web highlight links. Date of birth, health records and uploaded video files are never shared.</p><div class="btns">${me.demo?'<a class="btn pri" href="#cv/edit" style="text-decoration:none">Fill in your player CV first</a>':`<button class="btn pri" data-ac="publish">${AC.published?'Update player card':'Publish my player card'}</button>`}${AC.published?'<button class="btn" data-ac="unpublish">Unpublish</button>':''}</div>`;
   return acShell('My account',`Signed in as <b>@${esc(u.username)}</b> <span class="role ${esc(u.role)}">${esc(JM_ROLES[u.role])}</span>`,`
-  <div class="dh-2col bm"><div><div class="card pad"><div class="blk-h">Details <span id="acsync">${esc(AC.syncState||'Syncing…')}</span></div><form class="ac-form flat" data-ac-form="update">${acField('Name','name',`required minlength="2" maxlength="40" value="${esc(u.name)}"`)}${acField('Club or academy','org',`maxlength="60" value="${esc(u.org||'')}"`)}<button class="btn sm pri" type="submit">Save details</button></form>
-      <div class="btns" style="margin-top:12px"><a class="btn sm" href="#cv" style="text-decoration:none">My profile</a><a class="btn sm" href="#offers" style="text-decoration:none">Offers</a><a class="btn sm" href="#messages" style="text-decoration:none">Messages</a></div></div>
-    <div class="card pad" style="margin-top:12px"><div class="blk-h">Public profile</div>${publish}</div>
+  <div class="dh-2col bm"><div><div class="card pad"><div class="blk-h">Your profile <span id="acsync">${esc(AC.syncState||'Syncing…')}</span></div><div class="pr-row">${prAvatar(u,44)}<span class="pr-grow"><b>${esc(u.name)}</b><span class="faint">${esc(u.org||'Photo, bio and who can see it')}</span></span></div>
+      <div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#u" style="text-decoration:none">View my profile</a><a class="btn sm" href="#editprofile" style="text-decoration:none">Edit profile</a><a class="btn sm" href="#cv" style="text-decoration:none">Player CV</a><a class="btn sm" href="#offers" style="text-decoration:none">Offers</a><a class="btn sm" href="#messages" style="text-decoration:none">Messages</a></div></div>
+    <div class="card pad" style="margin-top:12px"><div class="blk-h">Player card in the marketplace</div>${publish}</div>
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Blocked accounts</div>${AC.blocked.length?AC.blocked.map(b=>`<div class="bm-li"><span style="flex:1">${esc(b.name)}</span><button class="btn sm" data-ac="unblock" data-id="${esc(b.id)}">Unblock</button></div>`).join(''):'<div class="faint">Nobody is blocked.</div>'}</div></div>
   <div><div class="card pad"><div class="blk-h">Change password</div><form class="ac-form flat" data-ac-form="password">${acField('Current password','current','type="password" required maxlength="128" autocomplete="current-password"')}${acField('New password','password','type="password" required minlength="10" maxlength="128" autocomplete="new-password"')}${acErr()}<button class="btn sm pri" type="submit">Change password</button><div class="faint" style="font-size:12px">This signs out your other devices.</div></form></div>
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Session and data</div><div class="btns"><button class="btn sm" data-ac="signout">Sign out</button><button class="btn sm" data-ac="export">Download my data</button></div><div class="ac-links" style="margin-top:10px"><a href="#privacy">Privacy notice</a></div></div>
@@ -6362,14 +6378,19 @@ function acPrivacyDoc(){return `<article class="ac-doc">
     <li><b>Account details:</b> username, name, role, club or academy, date of birth and the date you registered. We do not ask for an email address.</li>
     <li><b>Password and recovery code:</b> only salted hashes (scrypt), never the originals.</li>
     <li><b>What you save while signed in:</b> your profile and photo, match diary, health, injury and training records, video analysis results, highlight entries, reviews, lists, predictions and forum posts. It is copied to your account so you can use it on another device. Uploaded video files are not sent to the server.</li>
+    <li><b>Your member profile:</b> photo, bio, city, country, favourite sport and team, your choices about who can see it, who you follow and who follows you.</li>
     <li><b>Contact with others:</b> offers, messages, the accounts you block and the reports you send.</li>
     <li><b>IP address:</b> used to limit repeated requests. Counters for registration, sign-in and password recovery are kept with it for up to one hour (sign-in counters also with the username). The hosting provider keeps its own request logs.</li>
     <li><b>Cookie and browser storage:</b> one sign-in cookie that lasts 14 days, and a working copy of your data in this browser until you sign out. The site has no advertising or analytics trackers. On a shared device, sign out when you finish.</li>
   </ul>
   <h2>Who can see it</h2>
   <ul>
-    <li><b>Other signed-in adults</b> see a player profile only if you are 18 or over and publish it. It shows your name, age (not your date of birth), sport, nationality, positions, city, country, club, availability, height, weight, preferred foot, statistics, top speed, club history, bio, photo, skill ratings, YouTube or TikTok links, video analysis score and registration date.</li>
-    <li><b>People you exchange offers or messages with</b> see your name, role, club or academy and what you send them.</li>
+    <li><b>Your member profile is private until you turn it on</b>, which needs an age of 18 or over. Signed-in adults then see your name, username, role, club or academy, registration date, photo, bio, city, country, favourite sport and team, and follower and following counts.</li>
+    <li><b>Your diary summary</b> is added only if you also choose to share it: number of matches logged, average rating, your five latest entries (title, sport, rating and date), followed teams and prediction points. Review text and health records are not part of it.</li>
+    <li><b>If you follow someone</b>, they see your name, username, role and club or academy, even if your profile is private.</li>
+    <li><b>Other signed-in adults</b> see a player card only if you are 18 or over and publish it. It shows your name, age (not your date of birth), sport, nationality, positions, city, country, club, availability, height, weight, preferred foot, statistics, top speed, club history, bio, photo, skill ratings, YouTube or TikTok links, video analysis score and registration date.</li>
+    <li><b>A published player card</b> also gives you a page under your username that shows your role, club or academy, registration date and follower counts, even if your member profile is hidden.</li>
+    <li><b>People you exchange offers or messages with</b> see your name, username, role, club or academy and what you send them. Others can start a conversation only if you allow messages on your profile or have published a player card.</li>
     <li><b>The project team</b> administers the database and can read what is stored there, including dates of birth, health records, messages and reports. Messages are not end-to-end encrypted.</li>
     <li>Health records and uploaded video files are never part of a public profile. Accounts under 18 are not listed and cannot exchange offers or messages.</li>
   </ul>
@@ -6381,22 +6402,20 @@ function acPrivacyDoc(){return `<article class="ac-doc">
   <h2>Keeping and deleting</h2>
   <ul>
     <li>Account data is kept until you delete your account. This is a student project that may lose data or go offline, so keep your own copy of anything important.</li>
-    <li>On the <b>My account</b> page you can change your name, club and password, unpublish your profile, unblock accounts and download your account details and saved data. The download does not include offers or messages exchanged with other accounts.</li>
-    <li><b>Deleting your account</b> removes your account details, saved data, public profile, offers and conversations, for you and for the other person.</li>
+    <li>On the <b>My account</b> page you can change your password, unpublish your player card, unblock accounts and download your account details and saved data. The download does not include your member profile, follows, or offers and messages exchanged with other accounts. On the <b>Edit profile</b> page you can change your name, club, photo and bio, or hide your profile again.</li>
+    <li><b>Deleting your account</b> removes your account details, saved data, member profile, player card, follows, offers and conversations, for you and for the other person.</li>
     <li>What remains: reports sent by you or about you, and your account number on other people's block lists. Video files stay on your device until you clear this site's data in your browser. We cannot take back what others have already seen or copied.</li>
   </ul>
   <h2>Age and safety</h2>
   <p>Accounts are for people aged 16 or over; scouts and coaches must be 18 or over. Ages, roles and clubs are typed in by users and <b>are not verified</b>. Health records are sensitive: add only what you are comfortable having stored here.</p>
 </article>`}
 
-/* the original profile page says there is no account; correct that when signed in */
-const _acProfile=vProfile;
-vProfile=function(){const h=_acProfile();const u=acUser();return u?`<div class="note">Signed in as <b>@${esc(u.username)}</b>. This diary and these settings sync to your account. <a href="#account">Manage account</a></div>`+h.replace('Demo profile, not an account.',''):h};
 
 /* ---------- header + events ---------- */
 function acMount(){const box=document.querySelector('.hdr-acts');if(!box||document.getElementById('acbtn'))return;const u=acUser();
-  if(u){const s=document.getElementById('role');if(s)s.remove()}
-  box.insertAdjacentHTML('afterbegin',u?`<a id="acbtn" class="btn sm ac-btn" href="#account" data-r="account" title="My account">@${esc(cut(u.username,12))}</a>`:'<a id="acbtn" class="btn sm pri ac-btn" href="#signin" data-r="account">Sign in</a>')}
+  if(u){const s=document.getElementById('role');if(s)s.remove();const i=box.querySelector('a[data-r="profile"]');if(i)i.remove()}
+  box.insertAdjacentHTML('afterbegin',u?'<a id="acbtn" class="btn sm ac-btn pr-chip" href="#u" data-r="u" title="My profile" aria-label="My profile"></a>':'<a id="acbtn" class="btn sm pri ac-btn" href="#signin" data-r="u">Sign in</a>');
+  if(u)prHeader()}
 setTimeout(acMount,0);setTimeout(()=>{acBoot()},50);
 const acShowError=(f,msg)=>{const el=f.querySelector('.ac-err');if(el)el.textContent=msg;else toast(msg)};
 document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('[data-ac-form]');if(!f)return;e.preventDefault();
@@ -6405,26 +6424,171 @@ document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.
     if(kind==='signin'){const r=await acApi('login',{username:d.username,password:d.password});await acEnter(r.user,null)}
     else if(kind==='register'){if(d.password!==d.confirm)throw new Error('The two passwords do not match.');const keep=d.import?acPrivate():null;
       const r=await acApi('register',{username:d.username,name:d.name,role:d.role,org:d.org,birth:d.birth,password:d.password,consent:!!d.consent});
-      AC.pending={user:r.user,code:r.recoveryCode,keep};render();window.scrollTo(0,0)}
+      AC.pending={user:r.user,code:r.recoveryCode,keep,dest:'#editprofile'};render();window.scrollTo(0,0)}
     else if(kind==='recover'){const r=await acApi('recover',{username:d.username,code:d.code,password:d.password});AC.pending={user:r.user,code:r.recoveryCode,keep:null};render()}
     else if(kind==='password'){await acApi('password',{current:d.current,password:d.password});f.reset();toast('Password changed')}
-    else if(kind==='update'){const r=await acApi('update',{name:d.name,org:d.org});localStorage.setItem(AC_KEY,JSON.stringify(r.user));
-      ['me-scout','me-coach'].forEach(id=>{const a=storageAdapter.get('accounts',id);if(a){a.name=r.user.name;a.org=r.user.org;storageAdapter.put('accounts',a)}});render();toast('Saved')}
     else if(kind==='delete'){if(!window.confirm('Permanently delete your account and everything saved in it? This cannot be undone.'))return;await acApi('delete',{password:d.password});acLeave();acReload('#home')}
     else if(kind==='report'){if(await acSend('report',{user:f.dataset.id,reason:d.reason},'Reported and blocked')){closeModal();location.hash='#messages'}}
   }catch(err){acShowError(f,err.message)}finally{btn.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ac]');if(!b)return;const a=b.dataset.ac,id=b.dataset.id;
   if(a==='privacy'){e.preventDefault();acPrivacyModal()}
   else if(a==='copycode'){(navigator.clipboard?navigator.clipboard.writeText(AC.pending.code):Promise.reject()).then(()=>toast('Copied')).catch(()=>toast('Select the code and copy it'))}
-  else if(a==='continue'){if(!document.getElementById('acsaved').checked){toast('Confirm that you saved the code');return}const p=AC.pending;try{await acEnter(p.user,p.keep);AC.pending=null}catch(err){toast(err.message)}}
+  else if(a==='continue'){if(!document.getElementById('acsaved').checked){toast('Confirm that you saved the code');return}const p=AC.pending;try{await acEnter(p.user,p.keep,p.dest);AC.pending=null}catch(err){toast(err.message)}}
   else if(a==='signout'){await acPush();try{await acApi('logout',{})}catch(err){}acLeave();acReload('#home')}
-  else if(a==='publish'){try{await acApi('publish',{profile:acPublishPayload()});AC.published=true;render();toast('Profile published')}catch(err){toast(err.message)}}
-  else if(a==='unpublish'){try{await acApi('publish',{profile:null});AC.published=false;render();toast('Profile is private again')}catch(err){toast(err.message)}}
+  else if(a==='publish'){try{await acApi('publish',{profile:acPublishPayload()});AC.published=true;render();toast('Player card published')}catch(err){toast(err.message)}}
+  else if(a==='unpublish'){try{await acApi('publish',{profile:null});AC.published=false;render();toast('Player card is private again')}catch(err){toast(err.message)}}
   else if(a==='block'){if(!window.confirm('Block this account? Neither of you will see the other\'s messages or offers.'))return;const name=jmName(id);if(await acSend('block',{user:id,blocked:true},'Blocked')){AC.blocked.push({id,name});location.hash='#messages';render()}}
   else if(a==='unblock'){if(await acSend('block',{user:id,blocked:false},'Unblocked')){AC.blocked=AC.blocked.filter(x=>x.id!==id);render()}}
   else if(a==='report'){modal(`<form data-ac-form="report" data-id="${esc(id)}"><div class="blk-h">Report this account<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><div class="form"><label class="full">What happened?<textarea name="reason" required minlength="5" maxlength="500"></textarea></label><div class="ac-err full"></div><div class="full btns"><button class="btn pri" type="submit">Send report and block</button></div></div></form>`,'wide')}
   else if(a==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify({account:acUser(),data:acPrivate()},null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=url;l.download='jogametrics-data.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}});
 window.addEventListener('hashchange',()=>{if(AC.live)acPoll()});
+
+
+/* === 20-profiles.js === */
+/* =====================================================================
+   Member profiles: #u (mine) · #u/:username · #editprofile · #members
+   One profile per account. Private until the owner turns it on; other
+   people's profiles are shown only to signed-in members aged 18 and over.
+   Everything here comes from the server, which decides what may be shown.
+   ===================================================================== */
+const PR={at:null,key:null,data:null,err:null,draft:null,mq:'',members:null,merr:null};
+const prPhotoOk=s=>typeof s==='string'&&s.length<=60000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s);
+function prAvatar(p,size){const inner=prPhotoOk(p&&p.photo)?`<img src="${p.photo}" alt="">`:esc(dhInit(p&&p.name));
+  return `<span class="pr-av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${inner}</span>`}
+const prRole=r=>`<span class="role ${esc(r)}">${esc(JM_ROLES[r]||'Member')}</span>`;
+const prPlace=p=>[p.city,p.country].filter(Boolean).join(', ');
+const prShell=body=>`<div class="dh pr">${body}</div>`;
+const prCard=(title,body)=>`<div class="card pad"><div class="blk-h">${title}</div>${body}</div>`;
+const prLink=(href,label,pri)=>`<a class="btn sm${pri?' pri':''}" href="${href}" style="text-decoration:none">${label}</a>`;
+const prGuest=text=>prShell(`<div class="card pad pr-empty"><h1>Member profiles</h1><p class="muted">${text}</p><div class="btns">${prLink('#register','Create an account',true)}${prLink('#signin','Sign in')}</div></div>`);
+const prLoading=()=>prShell('<div class="card pad pr-empty muted" role="status">Loading…</div>');
+function prFail(e){if(e.status===401){acLeave();acReload('#signin');return prLoading()}
+  return prShell(`<div class="card pad pr-empty"><h1>${e.status===404?'Profile not available':'Profile'}</h1><p class="muted">${esc(e.message)}</p><div class="btns">${prLink('#u','My profile',true)}${prLink('#members','Find members')}</div></div>`)}
+
+/* ---------- loading ---------- */
+function prLoad(key){PR.key=key;PR.data=null;PR.err=null;prFetch(key)}
+function prFetch(key){return acApi('profile'+(key?'?u='+encodeURIComponent(key):''))
+  .then(r=>{if(PR.key!==key)return;PR.data=r;PR.err=null;render()}).catch(e=>{if(PR.key!==key)return;PR.err=e;render()})}
+/* What is loaded belongs to one address. The router usually draws before our hashchange listener runs,
+   so both the pages and the listener compare addresses instead of relying on who goes first. */
+function prReset(at){PR.at=at;PR.key=null;PR.data=null;PR.err=null;PR.draft=null;PR.members=null;PR.merr=null}
+const prEnter=()=>{if(PR.at!==location.hash)prReset(location.hash)};
+window.addEventListener('hashchange',()=>{if(PR.at!==location.hash)prReset(null)});
+
+/* ---------- profile page ---------- */
+function vUser(path){prEnter();const me=acUser();if(!me)return prGuest('Sign in to create your profile and see other members.');
+  const name=String(dhParts(path)[0]||'').toLowerCase(),key=name===me.username.toLowerCase()?'':name;
+  if(PR.key!==key)prLoad(key);
+  if(PR.err)return prFail(PR.err);
+  return PR.data?prPage(PR.data):prLoading()}
+function prHero(r){const p=r.profile,self=r.self;
+  const meta=[p.org,prPlace(p),p.sport&&SPORTS[p.sport],p.team&&'Supports '+p.team,'Joined '+new Date(p.joined).toLocaleDateString([],{month:'long',year:'numeric'})].filter(Boolean);
+  const actions=self
+    ?`${prLink('#editprofile','Edit profile',true)}<button class="btn sm" data-pr="copy" data-name="${esc(p.username)}">Copy profile link</button>${prLink('#profile','Match diary')}${prLink('#members','Find members')}${prLink('#account','Settings')}`
+    :`<button class="btn sm${p.isFollowing?'':' pri'}" data-pr="follow" data-id="${esc(p.id)}" data-on="${p.isFollowing?1:0}" aria-pressed="${!!p.isFollowing}">${p.isFollowing?'Following ✓':'Follow'}</button>${p.canMessage?'<button class="btn sm" data-pr="message">Message</button>':''}<button class="btn sm" data-ac="report" data-id="${esc(p.id)}">Report</button><button class="btn sm" data-pr="block">Block</button>`;
+  return `<section class="card pr-hero">${prAvatar(p,104)}<div class="pr-main"><h1>${esc(p.name)}</h1>
+    <div class="pr-id"><span class="muted">@${esc(p.username)}</span>${prRole(p.role)}<span class="bdg mid" title="Names, ages, roles and clubs are typed in by members">Not verified</span>${p.followsYou?'<span class="chip">Follows you</span>':''}</div>
+    <div class="pr-meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    ${p.bio?`<p class="pr-bio">${esc(p.bio)}</p>`:self?'<p class="faint">No bio yet.</p>':''}
+    <div class="pr-counts"><span><b>${+p.followers||0}</b> follower${p.followers===1?'':'s'}</span><span><b>${+p.following||0}</b> following</span></div>
+    <div class="btns">${actions}</div></div></section>`}
+function prVisibility(r){if(!r.self)return r.profile.open?'':'<div class="note">This member has only published a player card.</div>';
+  const card=r.profile.player;
+  if(!r.adult)return '<div class="note"><b>Private.</b> Only you can see this page. Public profiles are for members aged 18 and over.</div>';
+  if(r.settings.visible)return `<div class="note"><b>Visible</b> to signed-in members aged 18 and over. ${r.settings.activity?'Your diary summary is shared.':'Your diary summary is private.'}</div>`;
+  return `<div class="note"><b>${card?'Partly visible.':'Private.'}</b> ${card?'Members can see your name and published player card, but not your bio or diary.':'Only you can see this page.'} <a href="#editprofile">Change who can see it</a></div>`}
+function prPlayer(r){const c=r.profile.player;
+  if(!c)return r.self&&r.profile.role==='player'?prCard('Player card',`<p class="muted">Add your position, club and statistics so scouts can find you.${r.adult?' Publish it from Settings when it is ready.':''}</p><div class="btns">${prLink('#cv/edit','Fill in my player CV',true)}${r.adult?prLink('#account','Publish settings'):''}</div>`):'';
+  const facts=[['Position',c.pos],['Age',c.age],['Sport',SPORTS[c.sport]],['Club',c.club],['Availability',c.avail],['Matches',c.apps],['Goals / points',c.goals],['Assists',c.assists]].filter(x=>x[1]!==''&&x[1]!=null);
+  return prCard('Player card <span>self-reported</span>',`<dl class="dh-facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="btns">${r.self?prLink('#cv','Edit my player CV'):prLink('#cv/p/'+esc(r.profile.id),'View full CV')}</div>`)}
+function prActivity(r){const a=r.profile.activity;if(!a)return'';
+  const own=r.self&&!(r.settings.visible&&r.settings.activity)?'<span>only you see this</span>':'';
+  const kpi=(l,v)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  const recent=a.recent.map(e=>`<div class="pr-row">${e.sport?sportIcon(e.sport,14):''}<span class="pr-grow">${esc(e.title)}<span class="faint">${esc(e.date)}</span></span>${e.rating!==''?stars(e.rating):''}</div>`).join('');
+  return prCard('Match diary '+own,`<div class="kpis">${kpi('Matches logged',+a.matches||0)}${kpi('Average rating',a.average===''?'–':esc(a.average))}${kpi('Prediction points',+a.points||0)}</div>
+    ${recent||(r.self?'<p class="muted">Nothing logged yet.</p><div class="btns"><button class="btn sm pri" data-sh="log" data-id="">Log your first match</button></div>':'<p class="muted">Nothing logged yet.</p>')}
+    ${a.teams.length?`<div class="lbl" style="margin-top:12px">Teams followed</div><div class="chips">${a.teams.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}`)}
+function prPerson(m){const body=`${prAvatar(m,38)}<span class="pr-grow"><b>${esc(m.name)}</b><span class="faint">@${esc(m.username)}${m.listed?'':' · private profile'}</span></span>${prRole(m.role)}`;
+  return m.listed?`<a class="pr-row" href="#u/${esc(m.username)}">${body}</a>`:`<div class="pr-row">${body}</div>`}
+function prPage(r){const lists=r.self?prCard(`Followers <span>${r.followers.length}</span>`,r.followers.map(prPerson).join('')||'<p class="faint">Nobody follows you yet.</p>')
+    +prCard(`Following <span>${r.following.length}</span>`,r.following.map(prPerson).join('')||'<p class="faint">You do not follow anyone yet. <a href="#members">Find members</a></p>'):'';
+  return prShell(`${prHero(r)}${prVisibility(r)}<div class="pr-grid">${prActivity(r)}${prPlayer(r)}${lists}</div>`)}
+
+/* ---------- edit ---------- */
+function vEditProfile(){prEnter();const me=acUser();if(!me)return prGuest('Sign in to edit your profile.');
+  if(PR.key!=='')prLoad('');
+  if(PR.err)return prFail(PR.err);
+  const r=PR.data;if(!r||!r.self)return prLoading();
+  if(!PR.draft){const p=r.profile;PR.draft={name:p.name,org:p.org,bio:p.bio,city:p.city,country:p.country,sport:p.sport,team:p.team,photo:p.photo,visible:r.settings.visible,activity:r.settings.activity,messages:r.settings.messages}}
+  const d=PR.draft;
+  const field=(label,key,attrs)=>`<label>${label}<input data-prf="${key}" value="${esc(d[key]||'')}" ${attrs}></label>`;
+  const check=(key,label)=>`<label class="chk"><input type="checkbox" data-prf="${key}" ${d[key]?'checked':''} ${r.adult?'':'disabled'}> ${label}</label>`;
+  return prShell(`<div class="dh-head"><div><h1>Edit profile</h1><div class="muted">@${esc(r.profile.username)}. Do not enter phone numbers, addresses or ID numbers.</div></div></div>
+  <form class="card pad ac-form" data-pr-form="edit">
+    <div class="pr-photo"><span id="prphoto">${prAvatar(d,88)}</span><label>Photo (JPEG or PNG, resized on your device)<input type="file" accept="image/png,image/jpeg" data-pr-photo></label><button type="button" class="btn sm" data-pr="delphoto" ${d.photo?'':'hidden'}>Remove photo</button></div>
+    ${field('Name','name','required minlength="2" maxlength="40" autocomplete="name"')}${field('Club or academy','org','maxlength="60"')}
+    <label>Bio<textarea data-prf="bio" maxlength="400" rows="4">${esc(d.bio||'')}</textarea></label>
+    ${field('City','city','maxlength="40"')}${field('Country','country','maxlength="40"')}
+    <label>Favourite sport<select data-prf="sport"><option value="">Not set</option>${SC_SPORTS.map(s=>`<option value="${s}" ${d.sport===s?'selected':''}>${esc(SPORTS[s])}</option>`).join('')}</select></label>
+    ${field('Favourite team','team','maxlength="60"')}
+    <fieldset class="pr-priv"><legend>Who can see it</legend>
+      ${check('visible','Show my profile to signed-in members aged 18 and over')}
+      ${check('activity','Include my match diary summary: counts, five latest entries without review text, followed teams and prediction points')}
+      ${check('messages','Let members who can see my profile send me messages')}
+      <div class="faint">${r.adult?'The second and third choices apply only while your profile is shown. A published player card has its own switch in Settings.':'Your profile stays private until you are 18.'}</div></fieldset>
+    <div class="ac-err" role="alert"></div>
+    <div class="btns"><button class="btn pri" type="submit">Save profile</button>${prLink('#u','Cancel')}</div></form>`)}
+function prSetPhoto(value){if(!PR.draft)return;PR.draft.photo=value;const box=document.getElementById('prphoto');if(box)box.innerHTML=prAvatar(PR.draft,88);const del=document.querySelector('[data-pr="delphoto"]');if(del)del.hidden=!value}
+function prReadPhoto(file){if(!/^image\/(png|jpeg)$/.test(file.type)){toast('Choose a JPEG or PNG image');return}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=192;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);URL.revokeObjectURL(url);
+    let out=c.toDataURL('image/jpeg',.82);if(out.length>40000)out=c.toDataURL('image/jpeg',.55);
+    if(out.length>40000){toast('That image is too detailed. Try another one');return}prSetPhoto(out)};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('That image could not be read')};img.src=url}
+/* the account name is the one name: copy it to the player CV, staff profiles and forum posts */
+function prSyncNames(u){const me=storageAdapter.get('people','me');if(me&&me.name!==u.name){me.name=u.name;storageAdapter.put('people',me)}
+  ['me-scout','me-coach'].forEach(id=>{const a=storageAdapter.get('accounts',id);if(a&&(a.name!==u.name||a.org!==(u.org||''))){a.name=u.name;a.org=u.org||'';storageAdapter.put('accounts',a)}});
+  if(SD.name!==u.name){SD.name=u.name;persist()}}
+
+/* ---------- members ---------- */
+function prMemberCard(m){return `<a class="card pr-member" href="#u/${esc(m.username)}">${prAvatar(m,54)}<span class="pr-grow"><b>${esc(m.name)}</b><span class="faint">@${esc(m.username)}</span><span class="faint">${esc([m.org,prPlace(m)].filter(Boolean).join(' · '))}</span><span class="chips">${prRole(m.role)}${m.player?'<span class="chip">Player card</span>':''}${m.sport&&SPORTS[m.sport]?`<span class="chip">${esc(SPORTS[m.sport])}</span>`:''}</span></span></a>`}
+function prMemberList(){if(PR.merr)return `<div class="card pad muted">${esc(PR.merr)}</div>`;
+  if(!PR.members)return '<div class="card pad muted" role="status">Loading…</div>';
+  return PR.members.map(prMemberCard).join('')||`<div class="card pad muted">${PR.mq?'No member matches that search.':'No other member is visible yet. You can be the first: turn your profile on in <a href="#editprofile">Edit profile</a>.'}</div>`}
+function prFind(){const q=PR.mq;PR.members=null;PR.merr=null;PR.asked=q;
+  const paint=()=>{const l=document.getElementById('prlist');if(l)l.innerHTML=prMemberList()};paint();
+  acApi('members'+(q?'?q='+encodeURIComponent(q):'')).then(r=>{if(PR.asked!==q)return;PR.members=r.members;paint()}).catch(e=>{if(PR.asked!==q)return;PR.merr=e.message;PR.members=[];paint()})}
+function vMembers(){prEnter();const me=acUser();if(!me)return prGuest('Sign in to find other members.');
+  if(!me.adult)return prShell('<div class="card pad pr-empty"><h1>Members</h1><p class="muted">Browsing member profiles is for accounts aged 18 and over.</p></div>');
+  if(!PR.members&&!PR.merr)setTimeout(()=>{if(!PR.members&&!PR.merr&&document.getElementById('prlist'))prFind()},0);
+  return prShell(`<div class="dh-head"><div><h1>Members</h1><div class="muted">People who chose to show their profile. Names, roles and clubs are not verified.</div></div></div>
+    <form class="card pad sc-filters" data-pr-form="find"><label class="sc-q">Search<input name="q" maxlength="40" value="${esc(PR.mq)}" placeholder="Name, username, club, city or team"></label><button class="btn sm pri" type="submit">Search</button></form>
+    <div class="pr-members" id="prlist">${prMemberList()}</div>`)}
+
+/* after a sync, an open "my profile" page picks up the new diary summary */
+function prSynced(){if(PR.key===''&&PR.data&&PR.at===location.hash&&parseRoute().r==='u')prFetch('')}
+
+/* ---------- diary page and header ---------- */
+function prDiaryHead(){const u=acUser();return u?`${prAvatar(u,54)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(u.name)}</b><div class="faint" style="font-size:12px">@${esc(u.username)} · this diary syncs to your account</div></div>${prLink('#u','View my profile',true)}${prLink('#editprofile','Edit profile')}`:''}
+function prHeader(){const u=acUser(),a=document.getElementById('acbtn');if(!u||!a)return;
+  a.innerHTML=`${prAvatar(u,26)}<span>${esc(cut(String(u.name).split(' ')[0],12))}</span>`}
+setTimeout(()=>{const u=acUser();if(u){prHeader();prSyncNames(u)}},60);
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pr]');if(!b)return;const a=b.dataset.pr,p=PR.data&&PR.data.profile;
+  if(a==='delphoto'){prSetPhoto('');const f=document.querySelector('[data-pr-photo]');if(f)f.value=''}
+  else if(a==='copy'){const link=location.origin+location.pathname+'#u/'+b.dataset.name;(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast('Profile link copied')).catch(()=>{window.prompt('Copy this link',link)})}
+  else if(a==='follow'){b.disabled=true;const on=b.dataset.on==='1';try{await acApi('follow',{user:b.dataset.id,follow:!on});await prFetch(PR.key);toast(on?'Unfollowed':'Following')}catch(err){toast(err.message);b.disabled=false}}
+  else if(a==='message'&&p){const c={id:p.id,username:p.username,role:p.role,name:p.name,org:p.org,city:p.city,bio:'',real:true,demo:false};AC.contacts[p.id]=c;if(!jmPerson(p.id))storageAdapter.put('accounts',Object.assign({},c));msgOpen(p.id)}
+  else if(a==='block'&&p){if(!window.confirm('Block this account? Neither of you will see the other\'s profile, messages or offers.'))return;if(await acSend('block',{user:p.id,blocked:true},'Blocked')){delete AC.contacts[p.id];AC.blocked.push({id:p.id,name:p.name});location.hash='#members'}}});
+const prEdit=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.prf||!PR.draft)return;PR.draft[t.dataset.prf]=t.type==='checkbox'?t.checked:t.value};
+document.addEventListener('input',prEdit);
+document.addEventListener('change',e=>{prEdit(e);const t=e.target;if(t&&t.matches&&t.matches('[data-pr-photo]')&&t.files[0])prReadPhoto(t.files[0])});
+document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('[data-pr-form]');if(!f)return;e.preventDefault();
+  if(f.dataset.prForm==='find'){PR.mq=f.elements.q.value.trim();prFind();return}
+  const btn=f.querySelector('[type="submit"]');if(btn.disabled||!PR.draft)return;btn.disabled=true;acShowError(f,'');
+  try{const r=await acApi('saveprofile',PR.draft);localStorage.setItem(AC_KEY,JSON.stringify(r.user));prSyncNames(r.user);prHeader();PR.key=null;PR.draft=null;location.hash='#u';toast('Profile saved')}
+  catch(err){if(err.status===401){acLeave();acReload('#signin');return}acShowError(f,err.message)}finally{btn.disabled=false}});
 
 
 /* === 14-i18n.js === */
@@ -6531,6 +6695,7 @@ const ICONS={
         <a href="#comps" data-r="comps">Leagues</a>
         <a href="#live" data-r="live">Live</a>
         <a href="#lab" data-r="lab">Lab</a>
+        <a href="#members" data-r="members">Members</a>
       </div>
       <div class="hdr-acts">
         <a class="icon-btn" href="#search" data-r="search" aria-label="Search site" title="Search">${ICONS.search}</a>
@@ -6545,7 +6710,7 @@ const ICONS={
   }
   const ft=document.querySelector('footer');
   if(ft){
-    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a> · <a href="#privacy">Privacy</a></div></div>`;
+    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Diary</a> · <a href="#u">My profile</a> · <a href="#members">Members</a> · <a href="#privacy">Privacy</a></div></div>`;
   }
 })();
 
@@ -6570,11 +6735,11 @@ function parseRoute(){
   const p=i<0?'':raw.slice(i+1);
   return{r,p};
 }
-const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',marketplace:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout',health:'scout',videolab:'scout',skills:'scout',compare:'scout',messages:'messages',signin:'account',register:'account',recover:'account',account:'account'};
+const NAV_MAP={u:'u',editprofile:'u',account:'u',signin:'u',register:'u',recover:'u',frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'matches',match:'matches',comps:'comps',comp:'comps',team:'matches',coach:'players',player:'players',players:'players',news:'news',forum:'forum',thread:'forum',ratings:'ratings',analytics:'analytics',tactics:'analytics',predictions:'predictions',profile:'profile',search:'search',live:'live',fixtures:'matches',history:'matches',diary:'profile',lab:'lab',data:'data',dteam:'data',dmatch:'data',dplayer:'data',dtsdbplayer:'data',dsearch:'data',scout:'scout',marketplace:'scout',cv:'scout',offers:'scout',benchmark:'scout',injury:'scout',health:'scout',videolab:'scout',skills:'scout',compare:'scout',messages:'messages',signin:'account',register:'account',recover:'account',account:'account'};
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['signin','register','recover','account','privacy','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['signin','register','recover','account','privacy','u','editprofile','members','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -6626,6 +6791,9 @@ function shRender(){
     case'recover':html=vRecover();break;
     case'account':html=vAccount();break;
     case'privacy':html=vPrivacy();break;
+    case'u':html=vUser(p);break;
+    case'editprofile':html=vEditProfile();break;
+    case'members':html=vMembers();break;
     case'videolab':html=vVideoLab();break;
     case'skills':html=vSkills();break;
     case'compare':html=vCompare(p);break;

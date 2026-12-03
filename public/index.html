@@ -1211,6 +1211,8 @@ a.dh-mrow:hover{background:var(--surface-2)}
 .ac .btn:disabled{opacity:.55;cursor:wait}
 /* narrow screens: header actions wrap instead of pushing the page sideways */
 @media (max-width:560px){header .hdr-acts{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}header .hdr-acts .lang-sel,header .hdr-acts .ac-btn{height:36px;padding-left:6px;padding-right:6px}}
+.ac-note{font-size:12px;line-height:1.5;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}.ac-note a,.ac-doc a{color:var(--accent)}
+.ac-doc{max-width:760px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}.ac-doc h2{font-size:16px;margin:20px 0 6px}.ac-doc h2:first-child{margin-top:0}.ac-doc p{margin:0}.ac-doc ul{margin:0;padding-left:20px}.ac-doc li{margin:5px 0}
 
 </style>
 
@@ -6318,7 +6320,7 @@ function acCheck(){if(AC.checked)return;AC.checked=true;acApi('me').catch(e=>{if
 const acField=(label,name,attrs)=>`<label>${label}<input name="${name}" ${attrs}></label>`;
 const acErr=()=>`<div class="ac-err" role="alert" id="acerr"></div>`;
 function vSignin(){if(acUser())return vAccount();acCheck();
-  return acShell('Sign in','Your profile, offers, messages and diary on any device.',`<form class="card pad ac-form" data-ac-form="signin">${acField('Username','username','required maxlength="24" autocomplete="username" autocapitalize="off"')}${acField('Password','password','type="password" required maxlength="128" autocomplete="current-password"')}${acErr()}<button class="btn pri" type="submit">Sign in</button><div class="ac-links"><a href="#register">Create an account</a><a href="#recover">Forgot your password?</a></div></form>`)}
+  return acShell('Sign in','Your profile, offers, messages and diary on any device.',`<form class="card pad ac-form" data-ac-form="signin">${acField('Username','username','required maxlength="24" autocomplete="username" autocapitalize="off"')}${acField('Password','password','type="password" required maxlength="128" autocomplete="current-password"')}${acErr()}<button class="btn pri" type="submit">Sign in</button><div class="ac-links"><a href="#register">Create an account</a><a href="#recover">Forgot your password?</a><a href="#privacy">Privacy notice</a></div></form>`)}
 function vRegister(){if(AC.pending)return acRecoveryView();if(acUser())return vAccount();acCheck();
   const max=new Date();max.setFullYear(max.getFullYear()-16);const has=Object.values(acPrivate().db).some(l=>l.length&&l.some(x=>!/^me-/.test(x.id)))||diary.length>0;
   return acShell('Create account','No email needed. Players must be 16 or over; scouts and coaches 18 or over.',`<form class="card pad ac-form" data-ac-form="register">
@@ -6327,7 +6329,8 @@ function vRegister(){if(AC.pending)return acRecoveryView();if(acUser())return vA
     ${acField('Date of birth (never shown to others)','birth',`type="date" required max="${iso(+max)}" min="1936-01-01" autocomplete="bday"`)}
     ${acField('Password (10 characters or more)','password','type="password" required minlength="10" maxlength="128" autocomplete="new-password"')}${acField('Repeat password','confirm','type="password" required minlength="10" maxlength="128" autocomplete="new-password"')}
     ${has?'<label class="chk"><input type="checkbox" name="import" checked> Bring what I saved as a guest on this device into the account</label>':''}
-    <label class="chk"><input type="checkbox" name="consent" required> I agree that Jogametrics stores my account details and what I save, and shows my published profile and messages to other signed-in users. This is a student project: don't store sensitive information.</label>
+    <div class="ac-note"><b>Before you sign up.</b> We store your account details, date of birth and what you save while signed in. A player profile is shown to others only if you publish it. The project team can read the database. <a href="#privacy" data-ac="privacy">Read the privacy notice</a></div>
+    <label class="chk"><input type="checkbox" name="consent" required> I have read the privacy notice and agree that Jogametrics stores my account details and what I save, and shows my published profile and messages to other signed-in users. This is a student project: don't store sensitive information.</label>
     ${acErr()}<button class="btn pri" type="submit">Create account</button><div class="ac-links"><a href="#signin">I already have an account</a></div></form>`)}
 function acRecoveryView(){return acShell('Save your recovery code','It is the only way back in if you forget your password. It is shown once.',`<div class="card pad ac-form"><div class="ac-code mono">${esc(AC.pending.code)}</div><div class="btns"><button class="btn" data-ac="copycode">Copy code</button></div><label class="chk"><input type="checkbox" id="acsaved"> I have saved this code somewhere safe</label><button class="btn pri" data-ac="continue">Continue to my account</button></div>`)}
 function vRecover(){if(AC.pending)return acRecoveryView();acCheck();
@@ -6342,8 +6345,50 @@ function vAccount(){const u=acUser();if(!u)return vSignin();const me=scById('me'
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Public profile</div>${publish}</div>
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Blocked accounts</div>${AC.blocked.length?AC.blocked.map(b=>`<div class="bm-li"><span style="flex:1">${esc(b.name)}</span><button class="btn sm" data-ac="unblock" data-id="${esc(b.id)}">Unblock</button></div>`).join(''):'<div class="faint">Nobody is blocked.</div>'}</div></div>
   <div><div class="card pad"><div class="blk-h">Change password</div><form class="ac-form flat" data-ac-form="password">${acField('Current password','current','type="password" required maxlength="128" autocomplete="current-password"')}${acField('New password','password','type="password" required minlength="10" maxlength="128" autocomplete="new-password"')}${acErr()}<button class="btn sm pri" type="submit">Change password</button><div class="faint" style="font-size:12px">This signs out your other devices.</div></form></div>
-    <div class="card pad" style="margin-top:12px"><div class="blk-h">Session and data</div><div class="btns"><button class="btn sm" data-ac="signout">Sign out</button><button class="btn sm" data-ac="export">Download my data</button></div></div>
+    <div class="card pad" style="margin-top:12px"><div class="blk-h">Session and data</div><div class="btns"><button class="btn sm" data-ac="signout">Sign out</button><button class="btn sm" data-ac="export">Download my data</button></div><div class="ac-links" style="margin-top:10px"><a href="#privacy">Privacy notice</a></div></div>
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Delete account</div><form class="ac-form flat" data-ac-form="delete">${acField('Password, to confirm','password','type="password" required maxlength="128" autocomplete="current-password"')}<button class="btn sm ac-danger" type="submit">Delete my account permanently</button><div class="faint" style="font-size:12px">Removes your account, saved data, public profile, offers and conversations.</div></form></div></div></div>`)}
+/* ---------- privacy notice: keep in step with what lib/accounts.mjs really stores ---------- */
+const AC_PRIVACY_SUB='What Jogametrics stores, who can see it and how to remove it. Last updated 3 December 2026.';
+const vPrivacy=()=>acShell('Privacy notice',AC_PRIVACY_SUB,`<div class="card pad">${acPrivacyDoc()}</div>`);
+/* opened over the sign-up form, so nothing typed there is lost */
+const acPrivacyModal=()=>modal(`<div class="blk-h">Privacy notice<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><p class="muted" style="margin:0 0 12px">${AC_PRIVACY_SUB}</p>${acPrivacyDoc()}`,'wide');
+function acPrivacyDoc(){return `<article class="ac-doc">
+  <h2>Who runs this site</h2>
+  <p>Jogametrics is a student hackathon project by Iskander Burkutov, Adilet Muratbekov, Asanali Ktanov and Sarsenbayev Tair. For questions about your data, <a href="https://github.com/yandioamnde/jogametrics/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>. Issues are public, so do not put personal details in one.</p>
+  <h2>Without an account</h2>
+  <p>What you save as a guest stays in this browser and is not saved on our server.</p>
+  <h2>What an account stores</h2>
+  <ul>
+    <li><b>Account details:</b> username, name, role, club or academy, date of birth and the date you registered. We do not ask for an email address.</li>
+    <li><b>Password and recovery code:</b> only salted hashes (scrypt), never the originals.</li>
+    <li><b>What you save while signed in:</b> your profile and photo, match diary, health, injury and training records, video analysis results, highlight entries, reviews, lists, predictions and forum posts. It is copied to your account so you can use it on another device. Uploaded video files are not sent to the server.</li>
+    <li><b>Contact with others:</b> offers, messages, the accounts you block and the reports you send.</li>
+    <li><b>IP address:</b> used to limit repeated requests. Counters for registration, sign-in and password recovery are kept with it for up to one hour (sign-in counters also with the username). The hosting provider keeps its own request logs.</li>
+    <li><b>Cookie and browser storage:</b> one sign-in cookie that lasts 14 days, and a working copy of your data in this browser until you sign out. The site has no advertising or analytics trackers. On a shared device, sign out when you finish.</li>
+  </ul>
+  <h2>Who can see it</h2>
+  <ul>
+    <li><b>Other signed-in adults</b> see a player profile only if you are 18 or over and publish it. It shows your name, age (not your date of birth), sport, nationality, positions, city, country, club, availability, height, weight, preferred foot, statistics, top speed, club history, bio, photo, skill ratings, YouTube or TikTok links, video analysis score and registration date.</li>
+    <li><b>People you exchange offers or messages with</b> see your name, role, club or academy and what you send them.</li>
+    <li><b>The project team</b> administers the database and can read what is stored there, including dates of birth, health records, messages and reports. Messages are not end-to-end encrypted.</li>
+    <li>Health records and uploaded video files are never part of a public profile. Accounts under 18 are not listed and cannot exchange offers or messages.</li>
+  </ul>
+  <h2>Other services</h2>
+  <ul>
+    <li><b>Vercel</b> hosts the site and <b>Upstash</b> stores the account database.</li>
+    <li>Your browser also loads sports data, images and fonts from other sites, including ESPN, TheSportsDB, Wikipedia and Google Fonts, and from YouTube when you choose to load a video. Those sites receive your IP address and apply their own policies.</li>
+  </ul>
+  <h2>Keeping and deleting</h2>
+  <ul>
+    <li>Account data is kept until you delete your account. This is a student project that may lose data or go offline, so keep your own copy of anything important.</li>
+    <li>On the <b>My account</b> page you can change your name, club and password, unpublish your profile, unblock accounts and download your account details and saved data. The download does not include offers or messages exchanged with other accounts.</li>
+    <li><b>Deleting your account</b> removes your account details, saved data, public profile, offers and conversations, for you and for the other person.</li>
+    <li>What remains: reports sent by you or about you, and your account number on other people's block lists. Video files stay on your device until you clear this site's data in your browser. We cannot take back what others have already seen or copied.</li>
+  </ul>
+  <h2>Age and safety</h2>
+  <p>Accounts are for people aged 16 or over; scouts and coaches must be 18 or over. Ages, roles and clubs are typed in by users and <b>are not verified</b>. Health records are sensitive: add only what you are comfortable having stored here.</p>
+</article>`}
+
 /* the original profile page says there is no account; correct that when signed in */
 const _acProfile=vProfile;
 vProfile=function(){const h=_acProfile();const u=acUser();return u?`<div class="note">Signed in as <b>@${esc(u.username)}</b>. This diary and these settings sync to your account. <a href="#account">Manage account</a></div>`+h.replace('Demo profile, not an account.',''):h};
@@ -6369,7 +6414,8 @@ document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.
     else if(kind==='report'){if(await acSend('report',{user:f.dataset.id,reason:d.reason},'Reported and blocked')){closeModal();location.hash='#messages'}}
   }catch(err){acShowError(f,err.message)}finally{btn.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ac]');if(!b)return;const a=b.dataset.ac,id=b.dataset.id;
-  if(a==='copycode'){(navigator.clipboard?navigator.clipboard.writeText(AC.pending.code):Promise.reject()).then(()=>toast('Copied')).catch(()=>toast('Select the code and copy it'))}
+  if(a==='privacy'){e.preventDefault();acPrivacyModal()}
+  else if(a==='copycode'){(navigator.clipboard?navigator.clipboard.writeText(AC.pending.code):Promise.reject()).then(()=>toast('Copied')).catch(()=>toast('Select the code and copy it'))}
   else if(a==='continue'){if(!document.getElementById('acsaved').checked){toast('Confirm that you saved the code');return}const p=AC.pending;try{await acEnter(p.user,p.keep);AC.pending=null}catch(err){toast(err.message)}}
   else if(a==='signout'){await acPush();try{await acApi('logout',{})}catch(err){}acLeave();acReload('#home')}
   else if(a==='publish'){try{await acApi('publish',{profile:acPublishPayload()});AC.published=true;render();toast('Profile published')}catch(err){toast(err.message)}}
@@ -6499,7 +6545,7 @@ const ICONS={
   }
   const ft=document.querySelector('footer');
   if(ft){
-    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a></div></div>`;
+    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Profile</a> · <a href="#privacy">Privacy</a></div></div>`;
   }
 })();
 
@@ -6528,7 +6574,7 @@ const NAV_MAP={frontpage:'frontpage',editorial:'frontpage',home:'home',matches:'
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['signin','register','recover','account','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['signin','register','recover','account','privacy','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -6579,6 +6625,7 @@ function shRender(){
     case'register':html=vRegister();break;
     case'recover':html=vRecover();break;
     case'account':html=vAccount();break;
+    case'privacy':html=vPrivacy();break;
     case'videolab':html=vVideoLab();break;
     case'skills':html=vSkills();break;
     case'compare':html=vCompare(p);break;

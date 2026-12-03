@@ -38,7 +38,8 @@ const server = http.createServer(async (req, res) => {
       let reqBody;
       if (req.method === 'POST' && url.pathname.startsWith('/api/acc-')) {
         const chunks = []; let size = 0;
-        for await (const c of req) { size += c.length; if (size > 400_000) return send(res, 413, { ...BASE_HEADERS, 'Content-Type': 'application/json' }, '{"error":"Request too large."}', req); chunks.push(c); }
+        const max = url.pathname === '/api/acc-ratevideo' ? 3_000_000 : 400_000;
+        for await (const c of req) { size += c.length; if (size > max) return send(res, 413, { ...BASE_HEADERS, 'Content-Type': 'application/json' }, '{"error":"Request too large."}', req); chunks.push(c); }
         reqBody = Buffer.concat(chunks);
       }
       const r = await handleApi(new Request(url, { method: req.method, headers, body: reqBody }), { ip });

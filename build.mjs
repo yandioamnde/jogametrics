@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SPORTS, LEAGUES, SOURCES } from './lib/catalog.mjs';
 import { ROUTES, IMG_HOSTS } from './lib/routes.mjs';
+import { RUBRICS } from './lib/rubrics.mjs';
 import { BASE_HEADERS, buildCsp } from './lib/security.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,8 @@ let js = JS.map(f => `\n/* === ${f} === */\n` + rd('src/' + f)).join('\n')
 const CAT_RE = /\/\*@DH_CATALOG@\*\/\{[^\n]*?\};/;
 if (!CAT_RE.test(js)) throw new Error('DH_CATALOG placeholder missing');
 js = js.replace(CAT_RE, () => `/*@DH_CATALOG@*/${catalog};`);
+if (!js.includes('/*@VL_RUBRICS@*/{}')) throw new Error('VL_RUBRICS placeholder missing');
+js = js.replace('/*@VL_RUBRICS@*/{}', () => JSON.stringify(RUBRICS));
 if (js.includes('</script')) throw new Error('JS source contains </script — would break the page');
 
 const sc = html.indexOf('</style>', html.indexOf('</style>') + 8);
@@ -108,7 +111,7 @@ const vercel = {
   outputDirectory: 'public',
   cleanUrls: true,
   rewrites: [{ source: '/api/:route', destination: '/api/proxy?route=:route' }],
-  functions: { 'api/proxy.mjs': { maxDuration: 60, memory: 512 } },
+  functions: { 'api/proxy.mjs': { maxDuration: 120, memory: 512 } },
   headers: [
     { source: '/(.*)', headers: Object.entries(headers).map(([key, value]) => ({ key, value })) },
     { source: '/api/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },

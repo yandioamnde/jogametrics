@@ -6,7 +6,7 @@
    ===================================================================== */
 const AC_KEY='jm.auth',AC_GUEST='jm.guest',AC_REV='jm.rev';
 const AC_DATA=['jm.db.v1','fieldglass.diary.v1','fieldglass.sh.v1'];
-const AC_PRIVATE=['offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses'];
+const AC_PRIVATE=['offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses','ratings'];
 const AC={live:false,checked:false,configured:true,pending:null,contacts:{},blocked:[],published:false,lastPush:'',sig:'',pushing:false,syncState:'',error:''};
 function acUser(){try{const u=JSON.parse(localStorage.getItem(AC_KEY)||'null');return u&&/^u_[0-9a-f]{16}$/.test(u.id)?u:null}catch(e){return null}}
 const acIsReal=id=>/^u_[0-9a-f]{16}$/.test(String(id));
@@ -22,7 +22,7 @@ function acPrivate(){const d=storageAdapter.data,db={people:d.people.filter(p=>p
   AC_PRIVATE.forEach(c=>db[c]=d[c].filter(x=>!x.demo&&!x.real));return{db,diary,sd:SD}}
 function acBuild(user,saved){const db=jmSeed(),mine=x=>/^me(-|$)/.test(String(x));
   db.offers=db.offers.filter(o=>!mine(o.from)&&!mine(o.to));db.messages=db.messages.filter(m=>!mine(m.from)&&!mine(m.to));
-  ['injuries','sessions','checks','highlights','analyses'].forEach(c=>db[c]=db[c].filter(x=>!mine(x.owner)));
+  ['injuries','sessions','checks','highlights','analyses','ratings'].forEach(c=>db[c]=db[c].filter(x=>!mine(x.owner)));
   const me=db.people.find(p=>p.id==='me');
   Object.assign(me,{name:user.name,demo:true,pos:'',pos2:'',city:'',country:'',nationality:'',club:'',bio:'',history:[],stats:{apps:'',goals:'',assists:'',yc:'',injDays:''},height:'',weight:'',topSpeed:'',views:0,shareHealth:false,load:''});
   db.accounts.filter(a=>mine(a.id)).forEach(a=>{a.name=user.name;a.org=user.org||''});
@@ -121,7 +121,7 @@ function acPrivacyDoc(){return `<article class="ac-doc">
   <ul>
     <li><b>Account details:</b> username, name, role, club or academy, date of birth and the date you registered. We do not ask for an email address.</li>
     <li><b>Password and recovery code:</b> only salted hashes (scrypt), never the originals.</li>
-    <li><b>What you save while signed in:</b> your profile and photo, match diary, health, injury and training records, video analysis results, highlight entries, reviews, lists, predictions and forum posts. It is copied to your account so you can use it on another device. Uploaded video files are not sent to the server.</li>
+    <li><b>What you save while signed in:</b> your profile and photo, match diary, health, injury and training records, video analysis results and skill ratings, highlight entries, reviews, lists, predictions and forum posts. It is copied to your account so you can use it on another device. Uploaded video files are not sent to the server (the optional AI rating sends still frames, see below).</li>
     <li><b>Your member profile:</b> photo, bio, city, country, favourite sport and team, your choices about who can see it, who you follow and who follows you.</li>
     <li><b>Contact with others:</b> offers, messages, the accounts you block and the reports you send.</li>
     <li><b>IP address:</b> used to limit repeated requests. Counters for registration, sign-in and password recovery are kept with it for up to one hour (sign-in counters also with the username). The hosting provider keeps its own request logs.</li>
@@ -141,6 +141,7 @@ function acPrivacyDoc(){return `<article class="ac-doc">
   <h2>Other services</h2>
   <ul>
     <li><b>Vercel</b> hosts the site and <b>Upstash</b> stores the account database.</li>
+    <li><b>Anthropic</b>, only if the site owner has switched AI rating on and you press "Rate the whole clip with AI" (18 or over): up to 20 still frames from your clip and your description of the athlete are sent through our server to Anthropic, which rates the skills. Jogametrics does not store the frames; Anthropic handles them under its own terms. Only send clips of people who agreed to it. We count your ratings per day to limit cost.</li>
     <li>Your browser also loads sports data, images and fonts from other sites, including ESPN, TheSportsDB, Wikipedia and Google Fonts, and from YouTube when you choose to load a video. Those sites receive your IP address and apply their own policies.</li>
   </ul>
   <h2>Keeping and deleting</h2>

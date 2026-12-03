@@ -1,19 +1,5 @@
 /* ===================== deep modules ===================== */
 /* tactics */
-.tc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.tc-tog{cursor:pointer;gap:6px}.tc-tog em{font-style:normal;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
-.tc-pitchwrap{overflow-x:auto}
-.tc-pitch{display:block;width:100%;min-width:520px;height:auto;border-radius:10px}
-.tc-grass{fill:#15301f}
-.tc-lines *{fill:none;stroke:rgba(255,255,255,.32);stroke-width:.3}
-.tc-heat{fill:#ff7a45}
-.tc-trap{fill:rgba(239,68,68,.16);stroke:#ef4444;stroke-width:.5;stroke-dasharray:1.6 1}
-.tc-trapn{fill:#ffd0d0;font:700 5px "JetBrains Mono",monospace;text-anchor:middle}
-.tc-pass{stroke:rgba(229,193,88,.7);stroke-linecap:round}
-.tc-shot{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:.3}.tc-shot.goal{fill:#e5c158;stroke:#111}
-.tc-node circle{fill:#0f1215;stroke:#fff;stroke-width:.5}.tc-node.away circle{stroke:#ffd43b}
-.tc-node text{fill:#fff;font:600 2.6px Armata,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0b120d;stroke-width:.6px}
-.tc-node text.n{font-size:2.8px;stroke:none}
 .tc-flow,.vl-chart,.hl-bars,.sk-vc svg{display:block;width:100%;height:auto}
 .tc-flow text,.hl-bars text,.sk-vc text{fill:var(--ink-3);font:10px "JetBrains Mono",monospace}
 .hl-bars text{text-anchor:middle}
@@ -99,7 +85,6 @@
   .msg{grid-template-columns:1fr}.msg .msg-main{display:none}.msg.open .msg-list{display:none}.msg.open .msg-main{display:flex}.msg-back{display:inline-block}
   .sc-tl{grid-template-columns:1fr}
 }
-.tc-pitch{max-width:840px;margin:0 auto}
 .sk-map{max-width:420px}
 
 /* accounts */

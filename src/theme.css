@@ -146,6 +146,58 @@ header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:none}
   .cx-list a span:last-child{color:var(--ink-3)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- tactics pitch ---------- */
+:root,:root[data-theme="light"]{--tc-bg:#f7f9fb;--tc-stripe:rgba(28,33,39,.028);--tc-line:rgba(28,33,39,.26)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tc-bg:#141a22;--tc-stripe:rgba(255,255,255,.022);--tc-line:rgba(171,179,191,.32)}}
+:root[data-theme="dark"]{--tc-bg:#141a22;--tc-stripe:rgba(255,255,255,.022);--tc-line:rgba(171,179,191,.32)}
+.tc-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tc-ctl .seg button{padding:6px 12px}.tc-ctl .seg button.on{background:var(--btn);color:#fff}
+.tc-layers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.tc-layer{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-size:12.5px;user-select:none}
+.tc-layer input{position:absolute;opacity:0;width:1px;height:1px}
+.tc-layer i{width:26px;height:14px;border-radius:8px;background:var(--line-2);position:relative;flex:none}
+.tc-layer i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .15s}
+.tc-layer input:checked+i{background:var(--btn)}.tc-layer input:checked+i::after{transform:translateX(12px)}
+.tc-layer input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.tc-layer em{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;color:var(--ink-3)}
+.tc-pitchwrap{overflow-x:auto;border:1px solid var(--line);background:var(--tc-bg)}
+.tc-pitch{display:block;width:100%;min-width:520px;max-width:900px;height:auto;margin:0 auto;--team:#2d72d2;--team-line:#4c90f0}
+.tc-pitch.away{--team:#b86b0d;--team-line:#ec9a3c}
+.tc-grass{fill:var(--tc-bg)}.tc-stripe{fill:var(--tc-stripe)}
+.tc-lines *{fill:none;stroke:var(--tc-line);stroke-width:.28}
+.tc-heat{fill:#db2c6f}
+.tc-trap{fill:rgba(231,106,110,.07);stroke:var(--neg);stroke-width:.3;stroke-dasharray:1.4 .9}
+.tc-trapt{fill:var(--neg)}.tc-trapn{fill:var(--tc-bg);font:700 2.5px Armata,sans-serif;text-anchor:middle}
+.tc-pass{stroke:var(--team-line);stroke-linecap:round;transition:opacity .15s}
+.tc-pitch.tracing .tc-pass{opacity:.08!important}.tc-pitch.tracing .tc-pass.hot{opacity:1!important}
+.tc-shot{fill:rgba(143,153,168,.2);stroke:var(--ink);stroke-width:.35}.tc-shot.goal{fill:var(--pos);stroke:var(--ink);stroke-width:.5}
+.tc-node{cursor:pointer}.tc-node:focus{outline:none}
+.tc-halo{fill:var(--tc-bg);stroke:var(--team-line);stroke-width:.35;opacity:.95}
+.tc-dot{fill:var(--team)}
+.tc-node:hover .tc-halo,.tc-node:focus-visible .tc-halo{stroke:var(--ink);stroke-width:.7}
+.tc-node text{text-anchor:middle;font-family:Armata,sans-serif}
+.tc-node text.n{fill:#fff;font:700 2.6px "JetBrains Mono",monospace;text-anchor:middle}
+.tc-node text.nm{fill:var(--ink);font-size:2.55px;paint-order:stroke;stroke:var(--tc-bg);stroke-width:1px;stroke-linejoin:round}
+.tc-dir text{fill:var(--ink-3);font:2.4px Armata,sans-serif}.tc-dir line{stroke:var(--ink-3);stroke-width:.3}.tc-dir path{fill:var(--ink-3)}
+.tc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.tc-legend span{display:flex;align-items:center;gap:6px}.tc-legend i{width:11px;height:11px;flex:none}
+.tc-legend i.shot{border:1.5px solid var(--ink);border-radius:50%}.tc-legend i.goal{background:var(--pos);border-radius:50%}.tc-legend i.trap{border:1.5px dashed var(--neg)}
+
+/* ---------- clip skill rating ---------- */
+.vl-panel{margin-top:12px}.vl-panel .ac-form{max-width:640px}
+.vl-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 36px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.vl-row label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.vl-row label span span{display:block;font-size:12px}
+.vl-row input[type=range]{width:100%;accent-color:var(--btn)}.vl-row input[type=range]:disabled{opacity:.35}.vl-row output{text-align:right}
+.vl-panel>.btns{margin-top:12px}
+.vl-rating{margin-top:12px}
+.vl-over{display:flex;gap:16px;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.vl-over b{font-size:44px;line-height:1;color:var(--accent)}.vl-over strong{display:block;font-size:15px}.vl-over span{font-size:12px;display:block;overflow-wrap:anywhere}
+.vl-skill{padding:10px 0;border-bottom:1px solid var(--line)}.vl-skill.off{opacity:.55}
+.vl-skill-top{display:flex;justify-content:space-between;gap:10px}
+.vl-bar{height:6px;background:var(--sunk);margin-top:6px}.vl-bar i{display:block;height:100%;background:var(--btn)}
+.vl-why{font-size:12.5px;color:var(--ink-2);margin-top:7px;overflow-wrap:anywhere}.vl-tip{font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
+@media (max-width:620px){.vl-row{grid-template-columns:minmax(0,1fr) 36px}.vl-row label{grid-column:1/-1}}
+
 /* ---------- square corners: every rounded rectangle in the older styles (circles stay round) ---------- */
 html .chip-demo,
 html nav a,

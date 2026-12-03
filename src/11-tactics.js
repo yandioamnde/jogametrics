@@ -66,47 +66,76 @@ function tcEleven(roster,key,teamId,teamName,half){
     if(o&&i){i.starter=true;i.position=o.position;i.formationPlace=o.formationPlace;o.starter=false}});
   return r}
 function tcRole(ab){const a=String(ab||'').toUpperCase();if(a==='G'||a==='GK')return'GK';if(/^(CD|CB|SW|D)(-|$)/.test(a))return'CB';if(/^(LB|RB|LWB|RWB)/.test(a))return'FB';if(/^(DM|CDM|LDM|RDM)/.test(a))return'DM';if(/^(CAM|AM)(-[LR])?$/.test(a))return'AM';if(/^(LW|RW|LF|RF)|^W/.test(a))return'W';if(/^(F|CF|ST|S)(-|$)/.test(a))return'F';if(/^(LM|RM)/.test(a))return'WM';return'CM'}
-/* returns [{x,y,p}] with x 0-100 attacking to the right, y 0 = left touchline */
+/* returns [{x,y,p}] with x 0-100 attacking to the right, y 0 = left touchline.
+   Who plays where comes from the formation rows (goalkeeper first, each ordered left to right):
+   the feed's position codes alone would send a double pivot listed as LM/RM out to the wings. */
 function tcLayout(r,phase){
   const rows=dhLineRows(r);const all=rows.flat();if(!all.length)return[];
-  const P=all.map(p=>{const ab=(p.position||{}).abbreviation||'';return{p,role:tcRole(ab),lat:dhSideOrd(ab)}});
-  const gk=P.find(q=>q.role==='GK')||P[0];const out=P.filter(q=>q!==gk);
-  const spread=(list,x,lo,hi)=>list.sort((a,b)=>a.lat-b.lat).map((q,i)=>({p:q.p,x,y:list.length===1?(lo+hi)/2:lo+i*(hi-lo)/(list.length-1)}));
-  const back3=String(r.formation||'').startsWith('3');
-  const att={F:6,W:5,AM:4,WM:3.4,FB:3.2,CM:2.6,DM:1.8,CB:1};
-  const sorted=out.slice().sort((a,b)=>att[b.role]-att[a.role]);
+  const code=p=>(p.position||{}).abbreviation||'';
+  const gk=all.find(p=>tcRole(code(p))==='GK')||all[0];
+  const lines=rows.map(row=>row.filter(p=>p!==gk)).filter(row=>row.length);
+  /* lat: 0 left, 1 right. A pair sits centrally, four or more use the full width */
+  const P=lines.flatMap((row,line)=>row.map((p,i)=>({p,line,lat:row.length===1?.5:.5+(i/(row.length-1)-.5)*(row.length===2?.4:row.length===3?.8:1)})));
+  const def=P.filter(q=>q.line===0),rest=P.filter(q=>q.line>0);
+  const off=q=>Math.abs(q.lat-.5);
+  const push=q=>{q.lat=q.lat<.5?-.1:1.1;return q};
+  const place=(list,x,lo,hi)=>list.sort((a,b)=>a.lat-b.lat||b.line-a.line).map((q,i)=>({p:q.p,x,y:list.length===1?(lo+hi)/2:lo+i*(hi-lo)/(list.length-1)}));
   if(phase==='in'){
-    const wide=sorted.filter(q=>q.lat===0||q.lat===4);const widths=[wide.find(q=>q.lat===0),wide.find(q=>q.lat===4)].filter(Boolean);
-    const front=[...widths,...sorted.filter(q=>!widths.includes(q))].slice(0,5);const rest=sorted.filter(q=>!front.includes(q));
-    const back=rest.slice(-3),mid=rest.slice(0,-3);
-    return[{p:gk.p,x:7,y:50},...spread(back,28,22,78),...spread(mid,50,35,65),...spread(front,79,9,91)]}
-  const nB=back3?5:4,nF=back3?1:2;const def=sorted.slice().reverse();
-  const back=def.slice(0,nB),front=sorted.filter(q=>!back.includes(q)).slice(0,nF),mid=sorted.filter(q=>!back.includes(q)&&!front.includes(q));
-  return[{p:gk.p,x:6,y:50},...spread(back,22,12,88),...spread(mid,39,14,86),...spread(front,55,38,62)]}
-const tcShapeName=(phase,f)=>phase==='in'?'3-2-5 build-up':String(f||'').startsWith('3')?'5-4-1 block':'4-4-2 mid-block';
+    /* 3-2-5: wing-backs push on from a back five, one full-back from a back four */
+    const up=def.length>=5?[def[0],def[def.length-1]]:def.length===4?[def[0]]:[];
+    const back=def.filter(q=>!up.includes(q));
+    const front=rest.slice().sort((a,b)=>b.line-a.line||off(b)-off(a)||b.lat-a.lat).slice(0,Math.max(0,5-up.length));
+    const mid=rest.filter(q=>!front.includes(q));
+    /* a five across the front is staggered (wingers, then inside forwards, then the striker higher) so shirts and names stay readable */
+    const line=place([...up.map(push),...front],82,8,90);if(line.length>=4)line.forEach((n,i)=>{const edge=Math.min(i,line.length-1-i);n.x=edge===0?74:edge===1?83:91});
+    return[{p:gk,x:7,y:50},...place(back,27,20,80),...place(mid,50,34,66),...line]}
+  /* out of possession: 5-4-1 from a back three or five, otherwise 4-4-2 */
+  const wide=def.length===3&&rest.filter(q=>q.line===1).length>=4?(m=>[m[0],m[m.length-1]])(rest.filter(q=>q.line===1)):[];
+  const back=[...def,...wide.map(push)],others=rest.filter(q=>!back.includes(q));
+  const order=others.slice().sort((a,b)=>b.line-a.line||off(a)-off(b));
+  const front=order.slice(0,1);
+  if(back.length<5&&order.length>1){const pair=others.filter(q=>q.line===order[0].line).length===2;front.push(pair?order[1]:order.find(q=>q.line<order[0].line)||order[1])}
+  const mid=others.filter(q=>!front.includes(q));
+  return[{p:gk,x:6,y:50},...place(back,22,12,88),...place(mid,39,14,86),...place(front,55,38,62)]}
+const tcShapeName=(phase,f)=>phase==='in'?'3-2-5 build-up':/^[35]/.test(String(f||''))?'5-4-1 block':'4-4-2 mid-block';
 function tcGrid(ev,cols=6,rows=4){const g=Array.from({length:cols*rows},()=>0);ev.filter(e=>e.has).forEach(e=>{g[Math.min(rows-1,Math.floor(e.y/100*rows))*cols+Math.min(cols-1,Math.floor(e.x/100*cols))]++});return g}
 const tcPitchLines=`<g class="tc-lines"><rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/><rect x="0" y="24.84" width="5.5" height="18.32"/><rect x="99.5" y="24.84" width="5.5" height="18.32"/></g>`;
+/* shirt labels: add an initial when two starters share a surname */
+function tcLabels(list){const last=p=>{const a=p.athlete||{};return a.lastName||lastNames(a.displayName||'')};
+  const seen={};list.forEach(p=>seen[last(p)]=(seen[last(p)]||0)+1);
+  return p=>{const a=p.athlete||{},n=last(p);return cut(seen[n]>1&&a.displayName?a.displayName[0]+'. '+n:n,13)}}
 function tcPitch(d){
   const T=tcTeams(d),team=TP.side==='h'?T.H:T.A,key=tcKey(d),sx=x=>(x*1.05).toFixed(1),sy=y=>(y*.68).toFixed(1);
   const raw=(d.rosters||[]).find(r=>String((r.team||{}).id)===String(team.id)&&(r.roster||[]).some(x=>x.starter));
   const ev=tcEvents(d).filter(e=>e.team===team.name&&(TP.half===1?e.period===1:e.period>=2));
   const R=raw&&tcEleven(raw,key,team.id,team.name,TP.half);const nodes=R?tcLayout(R,TP.phase):[];
-  let layers='';
-  if(TP.heat){const g=tcGrid(ev),mx=Math.max(1,...g);layers+=g.map((v,i)=>v?`<rect class="tc-heat" x="${(i%6)*17.5}" y="${Math.floor(i/6)*17}" width="17.5" height="17" style="opacity:${(.12+.6*v/mx).toFixed(2)}"><title>${v} located events</title></rect>`:'').join('')}
-  if(TP.trap){const g=tcGrid(ev.filter(e=>/Foul/i.test(e.type)&&e.x>45));g.map((v,i)=>({v,i})).filter(c=>c.v).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>layers+=`<g><rect class="tc-trap" x="${(c.i%6)*17.5}" y="${Math.floor(c.i/6)*17}" width="17.5" height="17"/><text class="tc-trapn" x="${(c.i%6)*17.5+8.7}" y="${Math.floor(c.i/6)*17+10}">${c.v}</text></g>`)}
-  if(TP.pass&&nodes.length){const seen=new Set(),links=[];nodes.forEach((a,i)=>nodes.map((b,j)=>({j,d:Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68)})).filter(o=>o.j!==i).sort((x,y)=>x.d-y.d).slice(0,3).forEach(o=>{const k=Math.min(i,o.j)+'-'+Math.max(i,o.j);if(!seen.has(k)){seen.add(k);links.push({a,b:nodes[o.j],d:o.d})}}));
+  let heat='',layers='';
+  if(TP.heat){const g=tcGrid(ev),mx=Math.max(1,...g);heat=g.map((v,i)=>v?`<ellipse class="tc-heat" cx="${(i%6)*17.5+8.75}" cy="${Math.floor(i/6)*17+8.5}" rx="11" ry="10" style="opacity:${(.15+.7*v/mx).toFixed(2)}"/>`:'').join('')}
+  if(TP.trap){const g=tcGrid(ev.filter(e=>/Foul/i.test(e.type)&&e.x>45));g.map((v,i)=>({v,i})).filter(c=>c.v).sort((a,b)=>b.v-a.v).slice(0,3).forEach(c=>{const x=(c.i%6)*17.5,y=Math.floor(c.i/6)*17;layers+=`<g class="tc-trapg"><title>${c.v} foul${c.v===1?'':'s'} committed here</title><rect class="tc-trap" x="${x+.6}" y="${y+.6}" width="16.3" height="15.8" rx=".8"/><rect class="tc-trapt" x="${x+1.6}" y="${y+1.6}" width="11" height="3.8" rx=".6"/><text class="tc-trapn" x="${x+7.1}" y="${y+4.4}">${c.v} foul${c.v===1?'':'s'}</text></g>`})}
+  if(TP.pass&&nodes.length){const seen=new Set(),links=[];nodes.forEach((a,i)=>nodes.map((b,j)=>({j,d:Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68)})).filter(o=>o.j!==i).sort((x,y)=>x.d-y.d).slice(0,3).forEach(o=>{const k=Math.min(i,o.j)+'-'+Math.max(i,o.j);if(!seen.has(k)){seen.add(k);links.push({i,j:o.j,a,b:nodes[o.j],d:o.d})}}));
     const s=tcStats(d,team.id),vol=clamp((s.totalPasses||350)/450,.5,1.5),mid=n=>/^(CM|DM|CB|AM)$/.test(tcRole((n.p.position||{}).abbreviation))?1.35:1;
-    layers+=links.map(l=>`<line class="tc-pass" x1="${sx(l.a.x)}" y1="${sy(l.a.y)}" x2="${sx(l.b.x)}" y2="${sy(l.b.y)}" style="stroke-width:${clamp(14/l.d*vol*mid(l.a)*mid(l.b),.25,2.2).toFixed(2)}"/>`).join('')}
-  layers+=ev.filter(e=>tcIsShot(e)&&e.has&&!/Penalty/.test(e.type)).map(e=>`<circle class="tc-shot${tcIsGoal(e)?' goal':''}" cx="${sx(e.x)}" cy="${sy(e.y)}" r="${(.7+tcXg(e)*4).toFixed(1)}"><title>${esc(e.min+"' "+e.who+' · '+e.type+' · xG '+tcXg(e))}</title></circle>`).join('');
-  if(TP.pos)layers+=nodes.map(n=>{const a=n.p.athlete||{};return`<g class="tc-node${TP.side==='a'?' away':''}"><title>${esc((a.displayName||'')+' · '+((n.p.position||{}).abbreviation||''))}</title><circle cx="${sx(n.x)}" cy="${sy(n.y)}" r="3"/><text class="n" x="${sx(n.x)}" y="${(+sy(n.y)+1).toFixed(1)}">${esc(n.p.jersey||'')}</text><text x="${sx(n.x)}" y="${(+sy(n.y)+6.2).toFixed(1)}">${esc(cut(a.lastName||lastNames(a.displayName||''),11))}</text></g>`}).join('');
-  const btn=(k,v,l)=>`<button class="${String(TP[k])===String(v)?'on':''}" data-tp="${k}" data-v="${v}">${esc(l)}</button>`;
-  const tog=(k,l,tag)=>`<label class="chip tc-tog"><input type="checkbox" data-tpl="${k}" ${TP[k]?'checked':''}> ${l} <em>${tag}</em></label>`;
-  return `<div class="blk-h">Pitch analysis <span>${esc(team.name)} · attacking left to right · ${esc(tcShapeName(TP.phase,R&&R.formation))}</span></div>
-    <div class="tc-ctl"><div class="seg">${btn('phase','in','In possession')}${btn('phase','out','Out of possession')}</div><div class="seg">${btn('side','h',cut(T.H.name,16))}${btn('side','a',cut(T.A.name,16))}</div><div class="seg">${btn('half',1,'1st half')}${btn('half',2,'2nd half')}</div></div>
-    <div class="chips" style="margin:8px 0">${tog('pos','Average positions','model')}${tog('pass','Passing network','model')}${tog('trap','Pressing traps','real fouls')}${tog('heat','Action heatmap','real events')}</div>
-    <div class="tc-pitchwrap"><svg class="tc-pitch" viewBox="-2 -2 109 72" role="img" aria-label="Tactical pitch for ${esc(team.name)}"><rect class="tc-grass" x="-2" y="-2" width="109" height="72"/>${tcPitchLines}${layers}</svg></div>
+    layers+=links.map(l=>{const w=clamp(14/l.d*vol*mid(l.a)*mid(l.b),.25,1.8);return`<line class="tc-pass" data-a="${l.i}" data-b="${l.j}" x1="${sx(l.a.x)}" y1="${sy(l.a.y)}" x2="${sx(l.b.x)}" y2="${sy(l.b.y)}" style="stroke-width:${w.toFixed(2)};opacity:${clamp(.22+w*.4,.25,.85).toFixed(2)}"/>`}).join('')}
+  layers+=ev.filter(e=>tcIsShot(e)&&e.has&&!/Penalty/.test(e.type)).map(e=>`<circle class="tc-shot${tcIsGoal(e)?' goal':''}" cx="${sx(e.x)}" cy="${sy(e.y)}" r="${(.8+tcXg(e)*4).toFixed(1)}"><title>${esc(e.min+"' "+e.who+' · '+e.type+' · xG '+tcXg(e))}</title></circle>`).join('');
+  const label=tcLabels(nodes.map(n=>n.p));
+  if(TP.pos)layers+=nodes.map((n,i)=>{const a=n.p.athlete||{};return`<g class="tc-node" data-n="${i}" tabindex="0" aria-label="${esc(a.displayName||'')}" transform="translate(${sx(n.x)} ${sy(n.y)})"><title>${esc((a.displayName||'')+' · '+((n.p.position||{}).abbreviation||''))}</title><circle class="tc-halo" r="3.6"/><circle class="tc-dot" r="2.55"/><text class="n" y=".95">${esc(n.p.jersey||'')}</text><text class="nm" y="6">${esc(label(n.p))}</text></g>`}).join('');
+  const btn=(k,v,l)=>`<button class="${String(TP[k])===String(v)?'on':''}" data-tp="${k}" data-v="${v}" aria-pressed="${String(TP[k])===String(v)}">${esc(l)}</button>`;
+  const tog=(k,l,tag)=>`<label class="tc-layer ly-${k}"><input type="checkbox" data-tpl="${k}" ${TP[k]?'checked':''}><i aria-hidden="true"></i><span>${l}<em>${tag}</em></span></label>`;
+  const stripes=[0,2,4,6].map(i=>`<rect class="tc-stripe" x="${i*15}" y="0" width="15" height="68"/>`).join('');
+  return `<div class="blk-h">Pitch analysis <span>${esc(team.name)} · ${esc(tcShapeName(TP.phase,R&&R.formation))}</span></div>
+    <div class="tc-ctl"><div class="seg">${btn('side','h',cut(T.H.name,16))}${btn('side','a',cut(T.A.name,16))}</div><div class="seg">${btn('phase','in','In possession')}${btn('phase','out','Out of possession')}</div><div class="seg">${btn('half',1,'1st half')}${btn('half',2,'2nd half')}</div></div>
+    <div class="tc-layers">${tog('pos','Average positions','model')}${tog('pass','Passing network','model')}${tog('trap','Pressing traps','real fouls')}${tog('heat','Action heatmap','real events')}</div>
+    <div class="tc-pitchwrap"><svg class="tc-pitch ${TP.side==='a'?'away':'home'}" viewBox="-2 -2 109 76" role="group" aria-label="Tactical pitch for ${esc(team.name)}">
+      <defs><filter id="tcblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.6"/></filter><clipPath id="tcclip"><rect width="105" height="68"/></clipPath></defs>
+      <rect class="tc-grass" x="-2" y="-2" width="109" height="76"/>${stripes}<g clip-path="url(#tcclip)"><g filter="url(#tcblur)">${heat}</g></g>${tcPitchLines}${layers}
+      <g class="tc-dir"><text x="40" y="72.4">Attacking</text><line x1="54" y1="71.4" x2="68" y2="71.4"/><path d="M68 70l3 1.4-3 1.4z"/></g></svg></div>
     ${nodes.length?'':'<div class="faint">The line-up has not been published, so positions cannot be drawn.</div>'}
-    <div class="faint" style="font-size:12px;margin-top:6px">Circles sized by xG are real shot locations. Traps ring the three busiest zones where this team committed fouls in the attacking half. Positions and passing links are <b>modelled from the formation</b>: the free feed has no tracking or passing data.</div>`}
+    <div class="tc-legend"><span><i class="shot"></i>Shot, sized by xG</span><span><i class="goal"></i>Goal</span><span><i class="trap"></i>Busiest foul zones</span></div>
+    <div class="faint" style="font-size:12px;margin-top:6px">Shots and fouls are real locations. Positions and passing links are <b>modelled from the formation</b>: the free feed has no tracking or passing data. Point at a player to trace their links.</div>`}
+/* trace one player's links */
+function tcTrace(e){const n=e.target&&e.target.closest&&e.target.closest('.tc-node'),svg=document.querySelector('.tc-pitch');if(!svg)return;
+  const i=n?n.dataset.n:null;svg.classList.toggle('tracing',!!n);
+  svg.querySelectorAll('.tc-pass').forEach(l=>l.classList.toggle('hot',i!=null&&(l.dataset.a===i||l.dataset.b===i)))}
+document.addEventListener('mouseover',tcTrace);document.addEventListener('focusin',tcTrace);
 /* momentum areas + cumulative xG lines, 0-95 minutes */
 function tcFlow(d){
   const T=tcTeams(d),ev=tcEvents(d),key=tcKey(d),end=Math.max(90,...ev.map(e=>e.min),...key.map(e=>e.min));

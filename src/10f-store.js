@@ -20,7 +20,7 @@ const mediaDriver=(function(){const mem=new Map();let db=null;
     get:id=>mem.has(id)?Promise.resolve(mem.get(id)):run('readonly',s=>s.get(id)),
     remove:id=>{mem.delete(id);return run('readwrite',s=>s.delete(id))}}})();
 
-const JM_COLS=['people','accounts','offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses'];
+const JM_COLS=['people','accounts','offers','messages','reviews','mlists','injuries','sessions','checks','highlights','analyses','ratings'];
 const storageAdapter={driver:localDriver,media:mediaDriver,data:null,
   init(){const apply=s=>{this.data=s&&s.v===1?s:jmSeed();JM_COLS.forEach(c=>{if(!Array.isArray(this.data[c]))this.data[c]=[]});this.data.meta=this.data.meta||{}};
     const r=this.driver.load();
@@ -97,7 +97,7 @@ function jmSeed(){
   const reviews=[];fin.forEach((m,i)=>[['a1',4.5],['a4',3.5]].forEach(([by,r],k)=>reviews.push({id:'r'+i+k,demo:true,key:m.id,by,rating:k?r-(i%2)*.5:r,tags:tg[(i+k)%4],motm:'',text:txt[(i+k)%4],spoiler:false,up:[],replies:k?[]:[{id:'rp'+i,by:'a2',text:'Agreed, the midfield battle decided it.',ts:now-5*3600e3}],ts:now-(i+k+1)*7*3600e3})));
   const analyses=people.filter(p=>p.videoScore).map(p=>({id:'v-'+p.id,demo:true,owner:p.id,source:'demo',score:p.videoScore,ts:p.created,metrics:null}));
   const mlists=[{id:'l1',demo:true,by:'a1',title:'Pressing worth studying',items:fin.slice(0,3).map(m=>({key:m.id,title:`${m.h} ${m.hs}–${m.as} ${m.a}`,href:lk('match',m.id)}))}];
-  return{v:1,meta:{role:'player'},people,accounts,offers,messages,reviews,mlists,injuries,sessions,checks:[],highlights:[{id:'h1',demo:true,owner:'p1',title:'Finishing compilation (demo entry, no video)',tag:'#Finishing',url:'',mediaId:'',ts:now-5*DAY}],analyses}}
+  return{v:1,meta:{role:'player'},ratings:[],people,accounts,offers,messages,reviews,mlists,injuries,sessions,checks:[],highlights:[{id:'h1',demo:true,owner:'p1',title:'Finishing compilation (demo entry, no video)',tag:'#Finishing',url:'',mediaId:'',ts:now-5*DAY}],analyses}}
 /* carry over data saved by the previous scouting version */
 function jmMigrate(db){try{const s=JSON.parse(localStorage.getItem('jm.scout.v1')||'null');if(s&&s.me&&s.me.name){const o=s.me,me=db.people.find(p=>p.id==='me');
     Object.assign(me,{demo:false,name:o.name,age:o.age||me.age,sport:o.sport||me.sport,pos:o.pos||me.pos,pos2:o.pos2||'',city:o.city||'',country:o.country||'',height:o.height||'',weight:o.weight||'',foot:o.foot||'right',bio:o.bio||'',stats:{apps:o.apps||0,goals:o.goals||0,assists:o.assists||0,yc:o.yc||0,injDays:o.injDays||0}})}

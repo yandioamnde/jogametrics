@@ -165,7 +165,45 @@ await t('profiles: deleting an account removes its page and follows', async () =
   eq((await view(P)).j.profile.followers, 0, 'follower gone');
   eq((await saveAs(P, { visible: false })).s, 200, 'hide'); eq((await view(Q, 'pat_player')).s, 404, 'hidden again');
 });
-await t('accounts: sign-in attempts are throttled',async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
+/* whole-clip skill rating: a fake model stands in, so tests never spend money */
+const JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400);
+const clip = (over = {}) => ({ sport: 'soccer', player: 'blue shirt, number 10', consent: true, duration: 42, frames: Array.from({ length: 8 }, (_, i) => ({ t: i * 5, image: JPG })), ...over });
+const modelSays = (reply, seen = []) => async (url, init) => { seen.push({ url, init }); return new Response(JSON.stringify(reply), { status: 200 }); };
+const answer = obj => ({ stop_reason: 'end_turn', model: 'claude-opus-5-5', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(obj) }] });
+const GOOD = answer({ subject_found: true, summary: 'Quick on the ball.', skills: [
+  { key: 'dribbling', observed: true, score: 140, confidence: 'high', evidence: 'Beats a defender at 5 s', tip: 'Use the weaker foot' },
+  { key: 'shooting', observed: false, score: 55, confidence: 'low', evidence: '', tip: '' },
+  { key: 'movement', observed: true, score: 60, confidence: 'medium', evidence: 'Late run at 20 s', tip: 'Scan earlier' },
+  { key: 'invented', observed: true, score: 99, confidence: 'high', evidence: 'x', tip: 'y' }] });
+let coach = 0;
+const rate = async (body, ai, who) => { const url = new URL('http://t.test/api/acc-ratevideo'); const r = await handleAccounts(new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://t.test', ...(who ? { cookie: who.cookie } : {}) }, body: JSON.stringify(body) }), url, { route: 'acc-ratevideo', ip: 'clip' + coach++, store: mem, ai }); return { s: r.status, j: await r.json() }; };
+const KEY = { env: { ANTHROPIC_API_KEY: 'test-key' } };
+let V;
+await t('video rating: needs sign-in, an adult, consent and a server key', async () => {
+  V = await join18('vic_player');
+  eq((await rate(clip(), { ...KEY, fetchImpl: modelSays(GOOD) })).s, 401, 'anonymous');
+  eq((await rate(clip(), { ...KEY, fetchImpl: modelSays(GOOD) }, K)).s, 403, 'under 18');
+  eq((await rate(clip(), { env: {} }, V)).s, 501, 'no key');
+  eq((await rate(clip({ consent: false }), { ...KEY, fetchImpl: modelSays(GOOD) }, V)).s, 400, 'consent');
+  eq((await api('videostatus', { cookie: V.cookie })).s, 200, 'status route');
+});
+await t('video rating: rejects bad clips before calling the model', async () => {
+  const seen = []; const ai = { ...KEY, fetchImpl: modelSays(GOOD, seen) };
+  for (const bad of [{ sport: 'chess' }, { player: '' }, { frames: [] }, { frames: Array.from({ length: 40 }, () => ({ t: 1, image: JPG })) }, { frames: clip().frames.map(f => ({ ...f, image: 'https://evil.example/x.jpg' })) }]) eq((await rate(clip(bad), ai, V)).s, 400, JSON.stringify(Object.keys(bad)));
+  eq(seen.length, 0, 'model not called');
+});
+await t('video rating: sends the frames and cleans the answer', async () => {
+  const seen = []; const r = await rate(clip(), { ...KEY, fetchImpl: modelSays(GOOD, seen) }, V); eq(r.s, 200, 'status');
+  const body = JSON.parse(seen[0].init.body); eq(body.model, 'claude-opus-5-5', 'model'); eq(body.output_config.format.type, 'json_schema', 'structured'); eq(body.fallbacks, 'default', 'fallbacks');
+  eq(body.messages[0].content.filter(c => c.type === 'image').length, 8, 'frames'); eq(seen[0].init.headers['x-api-key'], 'test-key', 'key header');
+  const by = Object.fromEntries(r.j.skills.map(s => [s.key, s])); eq(r.j.skills.length, 6, 'one row per skill'); eq(by.dribbling.score, 100, 'clamped'); eq(by.shooting.score, null, 'unseen has no score'); eq(by.passing.score, null, 'missing has no score'); if (by.invented) throw new Error('unknown skill kept'); eq(r.j.overall, 80, 'average of observed');
+});
+await t('video rating: refusals fail cleanly and each account has a daily limit', async () => {
+  eq((await rate(clip(), { ...KEY, fetchImpl: modelSays({ stop_reason: 'refusal', content: [] }) }, V)).s, 502, 'refusal');
+  let last = 0; for (let i = 0; i < 6; i++) last = (await rate(clip(), { ...KEY, fetchImpl: modelSays(GOOD) }, V)).s;
+  eq(last, 429, 'daily limit');
+});
+await t('accounts: sign-in attempts are throttled', async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
 await t('per-IP rate limit kicks in', async () => {
   const rs = await Promise.all(Array.from({ length: 140 }, () => get('/api/scoreboard?sport=soccer&league=eng.1')));
   const n429 = rs.filter(r => r.status === 429).length;

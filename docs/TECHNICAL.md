@@ -96,6 +96,9 @@ scripts/               smoke tests + source health check
 ## Typography
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.
 
+## Console theme
+`src/theme.css` is loaded last and restyles the older components through colour tokens (dark by default, light by toggle), 2px corners and a left navigation rail from 1100px. `src/21-console.js` adds the rail extras, the Ctrl+K search shortcut and the front-page match network, an SVG graph built from the data already embedded in the page.
+
 ## Scouting tools
 `src/11-tactics.js` (rule-based match report), `src/12-scout.js` (player CV, marketplace, offers; localStorage only), `src/13-lab.js` (benchmark radar, injury and workload hub), `src/14-i18n.js` (EN/RU/KZ labels). The only CSP change is `frame-src https://www.youtube-nocookie.com` for click-to-load highlight videos.
 

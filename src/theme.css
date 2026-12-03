@@ -1,0 +1,299 @@
+/* =====================================================================
+   "Command" theme: an operations-console look. Flat slate panels, hairline
+   rules, 2px corners, one blue for actions, colour otherwise only for meaning.
+   Loaded last, so it restyles the existing components without changing them.
+   ===================================================================== */
+:root,:root[data-theme="light"]{--bg:#edeff2;--surface:#ffffff;--surface-2:#f6f7f9;--sunk:#e5e8eb;--ink:#1c2127;--ink-2:#4f5b6b;--ink-3:#697586;--line:#d3d8de;--line-2:#c5cbd3;--accent:#215db0;--accent-ink:#ffffff;--accent-soft:#e4edfa;--btn:#2d72d2;--magenta:#215db0;--pos:#1c6e42;--neg:#ac2f33;--live:#cd4246;--soccer:#1c6e42;--basketball:#935610;--hockey:#0f6894;--tennis:#5a701a;--volleyball:#634dbf;--shadow:none;--hdr:#ffffff;--dot:rgba(28,33,39,.11);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--surface:#1c2127;--surface-2:#252a31;--sunk:#0c0e11;--ink:#f6f7f9;--ink-2:#abb3bf;--ink-3:#8f99a8;--line:#2f343c;--line-2:#404854;--accent:#4c90f0;--accent-ink:#08111f;--accent-soft:rgba(76,144,240,.16);--btn:#2d72d2;--magenta:#4c90f0;--pos:#32a467;--neg:#e76a6e;--live:#e76a6e;--soccer:#43bf84;--basketball:#ec9a3c;--hockey:#3fa6da;--tennis:#b6d94c;--volleyball:#bdadff;--shadow:none;--hdr:#161a1f;--dot:rgba(171,179,191,.13);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--surface:#1c2127;--surface-2:#252a31;--sunk:#0c0e11;--ink:#f6f7f9;--ink-2:#abb3bf;--ink-3:#8f99a8;--line:#2f343c;--line-2:#404854;--accent:#4c90f0;--accent-ink:#08111f;--accent-soft:rgba(76,144,240,.16);--btn:#2d72d2;--magenta:#4c90f0;--pos:#32a467;--neg:#e76a6e;--live:#e76a6e;--soccer:#43bf84;--basketball:#ec9a3c;--hockey:#3fa6da;--tennis:#b6d94c;--volleyball:#bdadff;--shadow:none;--hdr:#161a1f;--dot:rgba(171,179,191,.13);color-scheme:dark}
+:root[data-theme="dark"] body{background:var(--bg)}
+:root[data-theme="dark"] .spdrop,:root[data-theme="dark"] .shm-box{background:var(--surface)}
+:root[data-theme="dark"] .pbar .d{background:var(--line-2);color:var(--ink)}
+:root[data-theme="dark"] .pbar .a{background:#5f6b7c;color:#fff}
+
+/* ---------- surfaces and type ---------- */
+body{font-size:13.5px;background:var(--bg)}
+h1,h2,h3{letter-spacing:0}
+h2{font-size:17px}
+.wrap{max-width:1440px}
+.card{background:var(--surface);border-color:var(--line);box-shadow:none}
+.card:hover,.ed-card:hover,.coach-card:hover,.sq-item:hover,a.card:hover{transform:none;box-shadow:none}
+a.card:hover,.ed-card:hover,.coach-card:hover{border-color:var(--accent)}
+.blk-h{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:8px}
+.blk-h>span{color:var(--ink-3);font-size:12px;font-weight:400}
+.bdg,.tt,.dh-kick,.dh-dayh,.dh-tbl th,.dh-lbl,.dh-grp,.dh-facts dt,.of-dl dt,.msg-k,.role,.sc-load,.sc-st,.sh-sub,.pl-club-line,.donut-l,.ed-mc-top,.ed-card-tag,.ed-cb-tag,.ed-split-club,.ed-top-bar,.cm-st,.tx-k,.tc-k,.real-tag,.demo-tag,.drv-tag,.real-tag2,.settled,.dh-src{text-transform:none;letter-spacing:0}
+.bdg,.role{font-weight:600;font-size:11px}
+.btn{background:var(--surface-2);border-color:var(--line-2);color:var(--ink);font-weight:600}
+.btn:hover{border-color:var(--ink-3)}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.pri:hover{background:#215db0;border-color:#215db0}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-color:var(--line-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.kpi .l{font-size:12px;color:var(--ink-3)}
+.sp{background:var(--surface);border-color:var(--line)}
+.sp.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:none}
+.note{background:var(--surface);border-color:var(--line);border-left:2px solid var(--accent)}
+.grp-h{background:var(--surface-2)}
+.av,.pr-av{color:#fff;background:var(--btn)}
+.halo-disc{display:none}
+.pn-c{color:var(--accent)}
+.hpitch-wrap,.hpitch{background:#1c2127;border-color:#2f343c}
+.hpitch-bar,.hpitch-coaches{background:#252a31;border-color:#2f343c}
+.an-hero{background:var(--surface);border-color:var(--line)}
+
+/* ---------- status feed (trending bar) ---------- */
+.trend{background:var(--sunk)}
+.trend-in{height:34px;gap:8px;max-width:1440px}
+.trend-l{background:transparent;color:var(--ink-2);text-transform:none;letter-spacing:0;font-size:12px;padding:0 4px 0 0}
+.trend-item{background:var(--surface);border-color:var(--line)}
+.trend-item b{letter-spacing:0}
+
+/* ---------- editorial hero: theme-aware instead of a fixed dark slab ---------- */
+.ed-stage{background:var(--surface);border-color:var(--line);color:var(--ink);min-height:0;padding:16px 20px}
+.ed-wave{display:none}
+.ed-top-bar{color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:10px;font-size:12px}
+.ed-date{color:var(--ink)}
+.ed-dash-link,.ed-dash-link:hover{color:var(--accent);background:transparent;font-family:Armata,sans-serif;letter-spacing:0;font-size:12px}
+.ed-body{margin-top:18px}
+.ed-title{color:var(--ink);font-size:clamp(20px,2.4vw,30px);line-height:1.15;letter-spacing:0;text-transform:none}
+.ed-deck{color:var(--ink-2);font-size:13.5px;margin-bottom:16px}
+.ed-cta,.ed-cta.sec{font:600 12.5px Armata,sans-serif;letter-spacing:0;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-2);border-radius:2px;padding:8px 12px}
+.ed-cta:first-child{background:var(--btn);border-color:var(--btn);color:#fff}
+.ed-cta:hover,.ed-cta.sec:hover{color:var(--accent);border-color:var(--accent)}
+.ed-cta:first-child:hover{color:#fff;background:#215db0}
+.ed-bracket{display:none}
+.ed-media-card{background:var(--surface-2);border-color:var(--line)}
+.ed-mc-top,.ed-mc-foot{border-color:var(--line);color:var(--ink-3)}
+.ed-mc-foot a{color:var(--accent)}
+.ed-vs{color:var(--ink-3)}
+.ed-split-name{color:var(--ink)}
+.ed-split-club{color:var(--ink-3)}
+.ed-split-portrait{background:var(--sunk);border-color:var(--line)}
+.ed-nums button{color:var(--ink-3)}
+.ed-nums button:hover,.ed-nums button.on{color:var(--accent)}
+.ed-arrows button{border-color:var(--line-2);background:var(--surface-2);color:var(--ink-2)}
+.ed-arrows button:hover{border-color:var(--accent);color:var(--accent)}
+.ed-rail{border-color:var(--line)!important}
+.ed-cb-thumb{background:var(--sunk)}
+
+/* ---------- navigation ---------- */
+header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:none}
+.main-nav a.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.brand svg rect:first-child{fill:var(--btn)}
+.cx-find,.cx-i{display:none}
+
+@media (min-width:1100px){
+  body{padding-left:236px;padding-right:20px}
+  header{position:fixed;inset:0 auto 0 0;width:216px;margin:0;padding:0;border:0;border-right:1px solid var(--line);overflow-y:auto;z-index:30}
+  header .top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;height:auto;min-height:100%;max-width:none;gap:0;row-gap:0;padding:0;margin:0}
+  header .brand{height:48px;flex:none;padding:0 14px;border-bottom:1px solid var(--line);font-size:15px}
+  header .cx-find{display:flex;order:1;align-items:center;gap:8px;margin:10px 8px 2px;padding:7px 10px;border:1px solid var(--line-2);border-radius:2px;background:var(--sunk);color:var(--ink-3);text-decoration:none;font-size:12.5px}
+  header .cx-find:hover{border-color:var(--accent);color:var(--ink)}
+  header .cx-find kbd{margin-left:auto;font:500 10px "JetBrains Mono",monospace;border:1px solid var(--line-2);border-radius:2px;padding:1px 5px}
+  header .main-nav,header .sub-links{order:2;flex-direction:column;align-items:stretch;gap:1px;width:auto;margin:0;padding:8px;overflow:visible;flex:none}
+  header .sub-links{order:3;border-top:1px solid var(--line)}
+  header .main-nav a,header .sub-links a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:2px;font-size:13px;font-weight:500;color:var(--ink-2);box-shadow:none}
+  header .sub-links a{font-size:12.5px}
+  header .main-nav a svg,header .sub-links a svg{display:block;width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  header .main-nav a:hover,header .sub-links a:hover{background:var(--surface-2);color:var(--ink)}
+  header .main-nav a.on,header .sub-links a.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
+  header .main-nav a.on svg,header .sub-links a.on svg{color:var(--accent)}
+  header .hdr-acts{order:4;margin:auto 0 0;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:10px 8px;border-top:1px solid var(--line);max-width:none}
+  header .hdr-acts #acbtn{order:-1;width:100%;justify-content:center}
+  header .hdr-acts .icon-btn{margin:0;width:32px;height:32px}
+  header .hdr-acts .lang-sel{height:32px;flex:1}
+  header .hdr-acts .icon-btn[aria-label="Search site"]{display:none}
+  .trend{margin:0 -20px 0 -20px;padding:0 20px}
+  .sports{max-width:1440px}
+}
+
+/* ---------- link graph (front page) ---------- */
+.cx{margin:14px 0;border:1px solid var(--line);background:var(--surface);border-radius:2px}
+.cx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.cx-head h2{font-size:14px}
+.cx-head .faint{font-size:12px}
+.cx-body{display:grid;grid-template-columns:minmax(0,1fr) 280px}
+.cx-canvas{position:relative;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px;min-width:0}
+.cx-canvas svg{display:block;width:100%;height:auto;max-height:430px;margin:0 auto}
+.cx-edge{stroke:var(--line-2);stroke-width:1.2;fill:none}
+.cx-edge.hot{stroke:var(--accent);stroke-width:2}
+.cx-rel{font:10.5px Armata,sans-serif;fill:var(--ink-3);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.cx-node{cursor:pointer;text-decoration:none}
+.cx-node .cx-shape{fill:var(--surface-2);stroke:var(--k);stroke-width:1.6}
+.cx-node text{font:12px Armata,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.cx-node .cx-in{font:600 11px "JetBrains Mono",monospace;stroke:none;fill:var(--ink)}
+.cx-node:hover .cx-shape,.cx-node:focus-visible .cx-shape,.cx-node.sel .cx-shape{fill:var(--accent-soft);stroke-width:2.6}
+.cx-node:focus{outline:none}
+.cx-k-match{--k:var(--ink)}.cx-k-team{--k:#4c90f0}.cx-k-player{--k:#00a396}.cx-k-coach{--k:#d1980b}.cx-k-comp{--k:#9881f3}.cx-k-venue{--k:#8f99a8}
+.cx-side{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cx-type{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-3)}
+.cx-type i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.cx-side h3{font-size:16px;overflow-wrap:anywhere}
+.cx-props{margin:0;display:grid;gap:0}
+.cx-props div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.cx-props dt{color:var(--ink-3)}
+.cx-props dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.cx-odds{display:flex;height:6px;gap:2px}
+.cx-odds i{display:block;height:100%}
+.cx-side .btn{align-self:flex-start;margin-top:auto;text-decoration:none}
+.cx-list{display:none}
+@media (max-width:820px){
+  .cx-body{grid-template-columns:minmax(0,1fr)}
+  .cx-canvas,.cx-side .cx-hint{display:none}
+  .cx-side{border-left:0}
+  .cx-list{display:block;border-top:1px solid var(--line)}
+  .cx-list a{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px}
+  .cx-list a span:last-child{color:var(--ink-3)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- square corners: every rounded rectangle in the older styles (circles stay round) ---------- */
+html .chip-demo,
+html nav a,
+html .icon-btn,
+html .sp,
+html .sp .ct,
+html .card,
+html .pbar,
+html .sbar i,
+html .tag,
+html .btn,
+html .seg,
+html .settled,
+html .pill,
+html .mover,
+html .search,
+html .attr .bar,
+html .attr .bar i,
+html .fact,
+html .tt,
+html .form input,
+html .form select,
+html .form textarea,
+html .hist div,
+html .out,
+html .verdict,
+html .heat div,
+html .wdl,
+html .real-tag,
+html #toast,
+html .trend-l,
+html .trend-live,
+html .trend-item,
+html .cbadge-fb,
+html .main-nav a,
+html .sub-links a,
+html .spdrop-list a,
+html .demo-tag,
+html .drv-tag,
+html .real-tag2,
+html .bdg,
+html .note,
+html .dots button,
+html .oddsc div,
+html .pbox,
+html .perf-c,
+html .perf-s,
+html a.rk-row:hover,
+html .rk-row.me,
+html .poty-c,
+html .pitch,
+html .fig-box,
+html .chip,
+html .rum .bar,
+html .rum .bar i,
+html .flash,
+html .flash-l,
+html .fvm,
+html .src,
+html .cform textarea,
+html .cform input,
+html .cform select,
+html .poll,
+html .dslot select,
+html .poster,
+html .pwrap,
+html .idx,
+html .pslot,
+html .lcard,
+html .inl select,
+html .inl input,
+html .crest-img.flag,
+html .an-kpi,
+html .an-sol,
+html .an-impact,
+html .an-phase,
+html .tboard,
+html .price-pill,
+html .price-arrow,
+html .halo-img.portrait,
+html .ed-stage,
+html .ed-dash-link,
+html .ed-arrows button,
+html .ed-media-card,
+html .ed-card-tag,
+html .hp-avg,
+html .pn-rate,
+html .coach-pill,
+html .coach-hero-img,
+html .sq-item,
+html .sq-rt,
+html .ed-cb-thumb,
+html .an-team-strip,
+html .an-sim-out,
+html .dh-src,
+html .dh-live,
+html .dh-hs,
+html .dh-search input,
+html .dh-filter,
+html .dh-sp,
+html .dh-pic.xl,
+html .dh-coach,
+html .dh-jn,
+html .dh-sbar i,
+html .dh-sbar b,
+html .dh-gallery img,
+html .dh-skel i,
+html .dh-err,
+html .fr-bar i,
+html .fr-bar b,
+html .cm-st,
+html .cm-prob,
+html .cm-bar,
+html .cm-bar i,
+html .tx-k,
+html .sd-streak,
+html .tc-up i,
+html .tc-dn i,
+html .sc-filters input,
+html .sc-filters select,
+html .sc-face,
+html .sc-meter,
+html .sc-load,
+html .sc-st,
+html .sc-frame,
+html .in-ratio,
+html .in-bars i,
+html .lang-sel,
+html .tc-pitch,
+html .role,
+html .vchk,
+html .sc-attr,
+html .hl-rec select,
+html .msg-list select,
+html .msg-form select,
+html .msg-b,
+html .msg-card,
+html .msg-send input,
+html .ac-form input:not([type=checkbox]),
+html .ac-form select,
+html .ac-code,
+html .ac-note,
+html .ac-form textarea,
+html .pr-priv{border-radius:2px}
+/* list-and-detail pages: give the table the room the navigation rail took */
+.tblw th,.tblw td{padding-left:7px;padding-right:7px}
+@media (min-width:1100px) and (max-width:1599px){.layout:has(.tblw){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+/* between phone and desktop the graph takes the full width and the inspector sits under it */
+@media (max-width:1099px){.cx-body{grid-template-columns:minmax(0,1fr)}.cx-side{border-left:0;border-top:1px solid var(--line)}}
+/* the Champions League mark is white: darken it on the light theme */
+:root[data-theme="light"] img[alt="Champions League"]{filter:brightness(.15)}

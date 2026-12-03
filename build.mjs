@@ -16,9 +16,9 @@ const JS = [
   '00-csp-shim.js', '01-core.js', '02-components.js', '02b-logos.js', '02c-player-photos.js', '02d-coaches.js', '02g-coaches-live.js',
   '02e-multisport.js', '02f-league-logos.js', '03-data.js', '04-home.js', '04b-frontpage.js', '05-match-team.js',
   '05b-lineups.js', '06-player-news.js', '07-forum.js', '08-ratings-pred-profile.js', '08b-analytics.js',
-  '10-datahub.js', '10b-live-lineups.js', '10c-photos.js', '10d-fresh.js', '10e-sport-dash.js', '10f-store.js', '11-tactics.js', '12-scout.js', '13-lab.js', '15-health.js', '16-videolab.js', '17-skills.js', '18-social.js', '19-accounts.js', '20-profiles.js', '14-i18n.js', '09-router-events.js',
+  '10-datahub.js', '10b-live-lineups.js', '10c-photos.js', '10d-fresh.js', '10e-sport-dash.js', '10f-store.js', '11-tactics.js', '12-scout.js', '13-lab.js', '15-health.js', '16-videolab.js', '17-skills.js', '18-social.js', '19-accounts.js', '20-profiles.js', '21-console.js', '14-i18n.js', '09-router-events.js',
 ];
-const CSS = ['addon.css', 'datahub.css', 'modules.css'];
+const CSS = ['addon.css', 'datahub.css', 'modules.css', 'theme.css'];
 
 /* 1. recover the base template (the original app + its embedded JSON datasets) */
 let html = rd('legacy/Jogametrics.built.html');
@@ -80,13 +80,13 @@ const HEAD_OPEN = '<!doctype html><html><head>';
 if (!html.startsWith(HEAD_OPEN)) throw new Error('unexpected document start');
 html = html.replace('\n<title>Jogametrics · Sports Analytics</title>', '').replace('\n<meta name="claude:viewport-fit-sides" content="cover">', '');
 const DESC = 'Multi-sport analytics: live scores, standings, squads, coaches, line-ups, box scores and player stats for football, basketball, ice hockey, tennis and volleyball.';
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='2' y='2' width='22' height='22' rx='6' fill='%230d0f13' stroke='%23E5C158' stroke-width='2.1'/%3E%3Cpath d='M7 16.5l3.5-4 3 2.5 5-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='9' r='2' fill='%23E5C158'/%3E%3C/svg%3E";
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='2' y='2' width='22' height='22' rx='2' fill='%23111418' stroke='%234c90f0' stroke-width='2.1'/%3E%3Cpath d='M7 16.5l3.5-4 3 2.5 5-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='9' r='2' fill='%234c90f0'/%3E%3C/svg%3E";
 html = '<!doctype html><html lang="en"><head>' + `
 <title>Jogametrics · Sports Analytics</title>
 <meta name="description" content="${DESC}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#111417">
+<meta name="theme-color" content="#111418">
 <link rel="icon" type="image/svg+xml" href="${ICON}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jogametrics · Sports Analytics">

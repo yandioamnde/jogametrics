@@ -46,7 +46,7 @@ potyBlock=function(){
 };
 
 /* ---------------- coach market ---------------- */
-const CM_ST={hot:{l:'Hot seat',c:'var(--neg)'},watch:{l:'Under scrutiny',c:'#e8a33d'},stable:{l:'Stable',c:'var(--ink-3)'},extend:{l:'Extension talks',c:'var(--pos)'}};
+const CM_ST={hot:{l:'Hot seat',c:'var(--neg)'},watch:{l:'Under scrutiny',c:'var(--amber)'},stable:{l:'Stable',c:'var(--ink-3)'},extend:{l:'Extension talks',c:'var(--pos)'}};
 const cmPick=(arr,seed)=>arr[hash(seed)%arr.length];
 function cmStatus(ppg){return ppg<1.0?'hot':ppg<1.5?'watch':ppg<2.2?'stable':'extend'}
 function cmCopy(r){const c=r.coach,t=r.team,rec=r.rec;

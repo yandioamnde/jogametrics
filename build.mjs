@@ -77,19 +77,22 @@ const nDots=(html.match(DOT_RE)||[]).length;
 if(nDots<5)throw new Error('expected sport dots to replace, found '+nDots);
 html=html.replace(DOT_RE,(_,e)=>'${sportIcon('+e+',14)}');
 
+/* 3d. royal blue is too dark for small text on the dark surfaces: text uses the link colour */
+html = html.replace(/(?<![-\w])color:\s*var\(--accent\)/g, 'color:var(--link)');
+
 /* 4. document head: the legacy template put <title> and its <meta> tags inside <body> and had no
    language, favicon or share preview. Move them into <head> and add what was missing. */
 const HEAD_OPEN = '<!doctype html><html><head>';
 if (!html.startsWith(HEAD_OPEN)) throw new Error('unexpected document start');
 html = html.replace('\n<title>Jogametrics · Sports Analytics</title>', '').replace('\n<meta name="claude:viewport-fit-sides" content="cover">', '');
 const DESC = 'Multi-sport analytics: live scores, standings, squads, coaches, line-ups, box scores and player stats for football, basketball, ice hockey, tennis and volleyball.';
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='2' y='2' width='22' height='22' rx='2' fill='%23111418' stroke='%234c90f0' stroke-width='2.1'/%3E%3Cpath d='M7 16.5l3.5-4 3 2.5 5-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='9' r='2' fill='%234c90f0'/%3E%3C/svg%3E";
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='2' y='2' width='22' height='22' rx='2' fill='%23161b26' stroke='%232563eb' stroke-width='2.1'/%3E%3Cpath d='M7 16.5l3.5-4 3 2.5 5-6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='9' r='2' fill='%2338bdf8'/%3E%3C/svg%3E";
 html = '<!doctype html><html lang="en"><head>' + `
 <title>Jogametrics · Sports Analytics</title>
 <meta name="description" content="${DESC}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#0d1017">
 <link rel="icon" type="image/svg+xml" href="${ICON}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jogametrics · Sports Analytics">

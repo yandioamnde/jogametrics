@@ -625,10 +625,10 @@ function tacticBoard(sp){
     <rect width="360" height="220" rx="10" fill="#164e2e"/><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"><rect x="10" y="10" width="340" height="200"/><line x1="180" y1="10" x2="180" y2="210"/><circle cx="180" cy="110" r="28"/><rect x="10" y="55" width="44" height="110"/><rect x="306" y="55" width="44" height="110"/></g>
     <rect x="210" y="34" width="90" height="44" rx="6" fill="#B5F83D" fill-opacity=".14" stroke="#B5F83D" stroke-dasharray="4 3"/>
     <text x="255" y="28" text-anchor="middle" fill="#B5F83D" font-size="9" font-weight="700" font-family="Inter,sans-serif">HALF-SPACE OVERLOAD</text>
-    <rect x="112" y="52" width="60" height="116" rx="6" fill="#4dabf7" fill-opacity=".12" stroke="#4dabf7" stroke-dasharray="4 3"/>
-    <text x="142" y="46" text-anchor="middle" fill="#4dabf7" font-size="9" font-weight="700" font-family="Inter,sans-serif">3-2 REST DEF</text>
+    <rect x="112" y="52" width="60" height="116" rx="6" fill="#38bdf8" fill-opacity=".12" stroke="#38bdf8" stroke-dasharray="4 3"/>
+    <text x="142" y="46" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700" font-family="Inter,sans-serif">3-2 REST DEF</text>
     <path d="M235 60 Q268 52 292 84" fill="none" stroke="#B5F83D" stroke-width="2" marker-end="url(#arw)"/>
-    <path d="M235 60 Q250 110 265 170" fill="none" stroke="#ffd43b" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <path d="M235 60 Q250 110 265 170" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3"/>
     <defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B5F83D"/></marker></defs>
     ${[[124,68,'CB'],[124,110,'CB'],[124,152,'FB'],[158,86,'DM'],[158,134,'DM'],[235,44,'RW'],[235,72,'#8'],[286,110,'ST'],[244,148,'#10'],[235,186,'LW']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="11" fill="#0B0F14" stroke="#B5F83D" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="8" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
   </svg>`;
@@ -636,7 +636,7 @@ function tacticBoard(sp){
     <rect width="360" height="220" rx="10" fill="#2c1f14"/><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"><rect x="12" y="10" width="336" height="200"/><rect x="128" y="10" width="104" height="108"/><circle cx="180" cy="118" r="32"/><path d="M40 10 L40 90 A140 140 0 0 0 320 90 L320 10"/><circle cx="180" cy="30" r="7" stroke="#ff8a3d" stroke-width="2.2"/></g>
     <path d="M180 170 L180 124 L216 94" fill="none" stroke="#B5F83D" stroke-width="2.2" stroke-dasharray="5 3"/>
     <path d="M150 144 L172 62" fill="none" stroke="#ff8a3d" stroke-width="2.2"/>
-    <path d="M180 94 L250 156" fill="none" stroke="#4dabf7" stroke-width="2" stroke-dasharray="3 3"/>
+    <path d="M180 94 L250 156" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
     <text x="180" y="202" text-anchor="middle" fill="#B5F83D" font-size="9.5" font-weight="700" font-family="Inter,sans-serif">SPAIN PnR · BACK-SCREEN ON DROP BIG + CORNER SPACING</text>
     ${[[180,170,'1'],[150,144,'5'],[180,94,'2'],[36,42,'3'],[324,42,'4']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="11" fill="#0B0F14" stroke="#ff8a3d" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="9" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
   </svg>`;
@@ -653,25 +653,25 @@ function tacticBoard(sp){
   </svg>`;
   if(sp==='hockey')return `<svg class="tboard" viewBox="0 0 360 220" role="img" aria-label="Hockey 1-3-1 Power Play royal road seam diagram">
     <rect width="360" height="220" rx="10" fill="#132234"/><rect x="14" y="14" width="332" height="192" rx="38" fill="#1b3048" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
-    <line x1="126" y1="14" x2="126" y2="206" stroke="#4dabf7" stroke-width="3" stroke-opacity=".7"/>
+    <line x1="126" y1="14" x2="126" y2="206" stroke="#38bdf8" stroke-width="3" stroke-opacity=".7"/>
     <line x1="312" y1="22" x2="312" y2="198" stroke="#ff5c5c" stroke-width="2" stroke-opacity=".7"/>
     <line x1="220" y1="14" x2="220" y2="206" stroke="#B5F83D" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity=".6"/>
     <text x="220" y="28" text-anchor="middle" fill="#B5F83D" font-size="8.5" font-weight="700" font-family="Inter,sans-serif">ROYAL ROAD</text>
     <path d="M214 50 L214 170" fill="none" stroke="#B5F83D" stroke-width="2.2" stroke-dasharray="4 3"/>
-    <path d="M214 50 L248 110 L294 110" fill="none" stroke="#ffd43b" stroke-width="2"/>
-    ${[[148,110,'QB'],[214,50,'FL'],[214,170,'FR'],[248,110,'BMP'],[294,110,'NF']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="12" fill="#0B0F14" stroke="#4dabf7" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="7.5" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
-    <text x="180" y="214" text-anchor="middle" fill="#4dabf7" font-size="9" font-weight="700" font-family="Inter,sans-serif">1-3-1 POWER PLAY · BUMPER + ROYAL-ROAD ONE-TIMER SEAM</text>
+    <path d="M214 50 L248 110 L294 110" fill="none" stroke="#f59e0b" stroke-width="2"/>
+    ${[[148,110,'QB'],[214,50,'FL'],[214,170,'FR'],[248,110,'BMP'],[294,110,'NF']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="12" fill="#0B0F14" stroke="#38bdf8" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="7.5" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
+    <text x="180" y="214" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700" font-family="Inter,sans-serif">1-3-1 POWER PLAY · BUMPER + ROYAL-ROAD ONE-TIMER SEAM</text>
   </svg>`;
   return `<svg class="tboard" viewBox="0 0 360 220" role="img" aria-label="Volleyball serve-receive and middle-pipe split block diagram">
     <rect width="360" height="220" rx="10" fill="#2c2415"/><rect x="34" y="20" width="292" height="176" fill="#4b3a1c" stroke="#fff" stroke-opacity=".7" stroke-width="1.8"/>
     <line x1="180" y1="14" x2="180" y2="202" stroke="#fff" stroke-width="2.6"/>
     <line x1="132" y1="20" x2="132" y2="196" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 3"/>
     <line x1="228" y1="20" x2="228" y2="196" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 3"/>
-    <path d="M164 62 L168 110" fill="none" stroke="#ffd43b" stroke-width="2.2"/>
+    <path d="M164 62 L168 110" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
     <path d="M164 62 Q132 108 120 112" fill="none" stroke="#B5F83D" stroke-width="2" stroke-dasharray="4 3"/>
     <path d="M164 62 L166 172" fill="none" stroke="#ff8a3d" stroke-width="2"/>
-    ${[[164,62,'S'],[168,110,'MB'],[120,112,'PIPE'],[166,172,'OH'],[78,108,'LIB'],[86,162,'OH2']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="12" fill="#0B0F14" stroke="#ffd43b" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="7.5" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
-    <text x="180" y="213" text-anchor="middle" fill="#ffd43b" font-size="9" font-weight="700" font-family="Inter,sans-serif">QUICK MIDDLE + BACK-ROW PIPE COMBO TO SPLIT DOUBLE-BLOCK</text>
+    ${[[164,62,'S'],[168,110,'MB'],[120,112,'PIPE'],[166,172,'OH'],[78,108,'LIB'],[86,162,'OH2']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="12" fill="#0B0F14" stroke="#f59e0b" stroke-width="2"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#F4F6F8" font-size="7.5" font-weight="700" font-family="JetBrains Mono,monospace">${l}</text>`).join('')}
+    <text x="180" y="213" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="700" font-family="Inter,sans-serif">QUICK MIDDLE + BACK-ROW PIPE COMBO TO SPLIT DOUBLE-BLOCK</text>
   </svg>`;
 }
 
@@ -711,7 +711,7 @@ const AN_SYS={
 const AN_PHASES=[['attack','Attacking Phase'],['defense','Defensive Structure'],['transition','Transition & Press']];
 
 function interactiveBoard(sp,sys,phase,teamName){
-  const phCol=phase==='attack'?'#22C55E':phase==='defense'?'#3B82F6':'#E5C158';
+  const phCol=phase==='attack'?'#10b981':phase==='defense'?'#2563eb':'#f59e0b';
   const phLbl=AN_PHASES.find(x=>x[0]===phase)[1].toUpperCase();
   if(sp==='soccer'){
     const f=HFORM[sys]||HFORM['4-3-3'];
@@ -726,7 +726,7 @@ function interactiveBoard(sp,sys,phase,teamName){
       if(!p)p=roster.find(z=>!used.has(z.id));
       if(p)used.add(p.id);
       const lbl=p?cut(lastNames(p.n),7):role;
-      return `<g class="tb-node"><circle cx="${(px*3.6).toFixed(1)}" cy="${(py*2.2).toFixed(1)}" r="12" fill="#111417" stroke="${phCol}" stroke-width="2.2"/><text x="${(px*3.6).toFixed(1)}" y="${(py*2.2+3.5).toFixed(1)}" text-anchor="middle" fill="#F1F3F5" font-size="7.2" font-weight="700" font-family="JetBrains Mono,monospace">${esc(lbl)}</text></g>`;
+      return `<g class="tb-node"><circle cx="${(px*3.6).toFixed(1)}" cy="${(py*2.2).toFixed(1)}" r="12" fill="#0d1017" stroke="${phCol}" stroke-width="2.2"/><text x="${(px*3.6).toFixed(1)}" y="${(py*2.2+3.5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="7.2" font-weight="700" font-family="JetBrains Mono,monospace">${esc(lbl)}</text></g>`;
     }).join('');
     const zone=phase==='attack'
       ?`<rect x="216" y="26" width="96" height="52" rx="8" fill="${phCol}" fill-opacity=".16" stroke="${phCol}" stroke-dasharray="4 3"/><text x="264" y="21" text-anchor="middle" fill="${phCol}" font-size="8.5" font-weight="700">OVERLOAD ZONE</text><path d="M180 110 Q240 52 292 78" fill="none" stroke="${phCol}" stroke-width="2.2" stroke-dasharray="5 3"/>`
@@ -739,14 +739,14 @@ function interactiveBoard(sp,sys,phase,teamName){
       <text x="180" y="214" text-anchor="middle" fill="${phCol}" font-size="8.5" font-weight="700" font-family="JetBrains Mono,monospace">${esc(sys)} · ${phLbl}${teamName?' · '+esc(teamName.toUpperCase()):''}</text>
     </svg>`;
   }
-  return tacticBoard(sp).replace(/<\/svg>$/,`<rect x="10" y="10" width="136" height="18" rx="5" fill="rgba(17,20,23,.85)" stroke="${phCol}"/><text x="78" y="22" text-anchor="middle" fill="${phCol}" font-size="8" font-weight="700" font-family="JetBrains Mono,monospace">${esc(cut(sys,18))} · ${phase.toUpperCase()}</text></svg>`);
+  return tacticBoard(sp).replace(/<\/svg>$/,`<rect x="10" y="10" width="136" height="18" rx="5" fill="rgba(13,16,23,.85)" stroke="${phCol}"/><text x="78" y="22" text-anchor="middle" fill="${phCol}" font-size="8" font-weight="700" font-family="JetBrains Mono,monospace">${esc(cut(sys,18))} · ${phase.toUpperCase()}</text></svg>`);
 }
 
 function riskGaugeSvg(score){
   const p=clamp(Math.round(score),0,100),r=46,c=Math.PI*r,off=c*(1-p/100);
-  const col=p>=70?'#E5484D':p>=45?'#E5C158':'#22C55E';
+  const col=p>=70?'#ef4444':p>=45?'#f59e0b':'#10b981';
   const lbl=p>=70?'CRITICAL':p>=45?'ELEVATED':'CONTROLLED';
-  return `<div class="rk-gauge"><svg viewBox="0 0 120 74" width="144" height="88" role="img" aria-label="Risk index ${p}"><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#262C34" stroke-width="10" stroke-linecap="round"/><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/><text x="60" y="50" text-anchor="middle" fill="#F1F3F5" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22">${p}</text><text x="60" y="65" text-anchor="middle" fill="${col}" font-family="Inter,sans-serif" font-weight="700" font-size="8.5" letter-spacing=".8">${lbl}</text></svg></div>`;
+  return `<div class="rk-gauge"><svg viewBox="0 0 120 74" width="144" height="88" role="img" aria-label="Risk index ${p}"><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#2c3546" stroke-width="10" stroke-linecap="round"/><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/><text x="60" y="50" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22">${p}</text><text x="60" y="65" text-anchor="middle" fill="${col}" font-family="Inter,sans-serif" font-weight="700" font-size="8.5" letter-spacing=".8">${lbl}</text></svg></div>`;
 }
 
 function problemCard(item,horizon='both'){

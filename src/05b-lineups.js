@@ -15,9 +15,9 @@ const HFORM={
 function rateColor(v){
   if(v>=9.0)return'#2b7fff';
   if(v>=8.0)return'#12a8b8';
-  if(v>=7.0)return'#22c55e';
+  if(v>=7.0)return'#10b981';
   if(v>=6.0)return'#d98a1e';
-  return'#dc3545';
+  return'#ef4444';
 }
 function kitSvg(team,s=28){
   const[c1,c2]=tcol(team),st=lum(c1)>.82?'#555':c2;
@@ -81,7 +81,7 @@ function pitchNode(s,isMotm,predMode){
   const col=rateColor(s.rating);
   const url=p&&typeof playerPhotoUrl==='function'?playerPhotoUrl(p.id):'';
   const name=p?cut(lastNames(p.n),12):s.role;
-  const badge=predMode?`<span class="pn-rate" style="background:#262c34;color:#e5e9f0">${s.prob}%</span>`:`<span class="pn-rate" style="background:${col}">${s.rating.toFixed(1)}</span>`;
+  const badge=predMode?`<span class="pn-rate" style="background:#2c3546;color:#e5e9f0">${s.prob}%</span>`:`<span class="pn-rate" style="background:${col}">${s.rating.toFixed(1)}</span>`;
   const evs=[];
   if(!predMode){
     if(isMotm)evs.push('<span class="pn-ev motm" title="Player of the Match">★</span>');

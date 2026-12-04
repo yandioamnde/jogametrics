@@ -75,7 +75,7 @@ function llNode(N,side,isMotm,done){
   if(+s.yellowCards)ev.push('<span class="pn-ev yc" title="Yellow card"></span>');
   if(+s.redCards)ev.push('<span class="pn-ev yc" style="background:#e03131" title="Red card"></span>');
   if(done&&P.subOut)ev.push('<span class="pn-ev sub" title="Substituted off">⇄</span>');
-  const pill=N.rating!=null?`<span class="pn-rate" style="background:${rateColor(N.rating)}">${N.rating.toFixed(1)}</span>`:`<span class="pn-rate" style="background:#262c34;color:#e5e9f0" title="Position">${esc(P.pos==='G'?'GK':P.pos)}</span>`;
+  const pill=N.rating!=null?`<span class="pn-rate" style="background:${rateColor(N.rating)}">${N.rating.toFixed(1)}</span>`:`<span class="pn-rate" style="background:#2c3546;color:#e5e9f0" title="Position">${esc(P.pos==='G'?'GK':P.pos)}</span>`;
   return `<a class="pn-node" href="${P.href}" style="left:${X}%;top:${y}%" title="${esc(P.name+(P.pos?' · '+P.pos:''))}">${llAv(P)}${ev.join('')}</span>${pill}<span class="pn-lbl"><span class="faint">${esc(P.num)}</span> ${esc(P.short)}</span></a>`;
 }
 function llCoach(team){const c=typeof coachOf==='function'?coachOf(team):null;

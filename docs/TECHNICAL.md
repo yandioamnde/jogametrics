@@ -39,7 +39,7 @@ The catalog is in `lib/catalog.mjs`. To add a league, add one line there. `npm r
 | Output safety | Every upstream string is HTML-escaped. Image/link URLs must be `https` on an allowlisted host. External links use `noopener noreferrer`. |
 | Static server | Blocks path traversal and dotfiles, serves only known file types, and sets request timeouts. |
 
-Run `npm test` to exercise all of this (51 checks).
+Run `npm test` to exercise all of this (53 checks).
 
 ## Run locally
 
@@ -95,7 +95,7 @@ scripts/               smoke tests + source health check
 - **Photos:** missing player photos are looked up on TheSportsDB, which needs the same name, sport and club, and then on Wikipedia, which needs the same name and the sport in the page description. Results are cached in the browser.
 
 ## API key for the AI features
-`ANTHROPIC_API_KEY` turns on the AI match narrative and clip rating. On Vercel set it under Settings → Environment Variables and redeploy. Locally copy `.env.example` to `.env.local` (read by `lib/env.mjs` from `server.mjs`; ignored by git and by `.vercelignore`). The key stays on the server.
+`GEMINI_API_KEY` (a Google AI Studio key; model `GEMINI_MODEL`, default `gemini-3.8-flash`; `lib/gemini.mjs`) or `ANTHROPIC_API_KEY` turns on the AI match narrative and clip rating; the Google key is used first when both are set. Google's terms matter here: on the unpaid plan it may use and human-review what is sent, only paid use is allowed for users in the EEA, Switzerland or the UK, and apps likely to be used by under-18s are not permitted. On Vercel set it under Settings → Environment Variables and redeploy. Locally copy `.env.example` to `.env.local` (read by `lib/env.mjs` from `server.mjs`; ignored by git and by `.vercelignore`). The key stays on the server.
 
 ## Typography
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.

@@ -11,7 +11,7 @@ import { runInNewContext } from 'node:vm';
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const B = `http://localhost:${PORT}`;
 const DATA = join(tmpdir(), `jm-test-${PORT}.json`);
-const srv = spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url))], { env: { ...process.env, PORT: String(PORT), ANTHROPIC_API_KEY: '', JM_DATA_FILE: DATA, KV_REST_API_URL: '', UPSTASH_REDIS_REST_URL: '', VERCEL: '' } /* tests never call a paid model or a real database */, stdio: 'pipe' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url))], { env: { ...process.env, PORT: String(PORT), ANTHROPIC_API_KEY: '', GEMINI_API_KEY: '', JM_DATA_FILE: DATA, KV_REST_API_URL: '', UPSTASH_REDIS_REST_URL: '', VERCEL: '' } /* tests never call a paid model or a real database */, stdio: 'pipe' });
 await new Promise(r => srv.stdout.once('data', r));
 
 let fails = 0;
@@ -51,6 +51,15 @@ await t('AI request shape, caching and refusal handling (fake model)', async () 
   await aiReport('k1', async () => FINISHED, { env, fetchImpl: fake({}) }); eq(sent.length, 1, 'second call served from cache');
   eq((await aiReport('k2', async () => FINISHED, { env, fetchImpl: fake({ stop_reason: 'refusal', content: [] }) })).status, 502, 'refusal');
   eq((await aiReport('k3', async () => ({ header: {} }), { env, fetchImpl: fake({}) })).status, 409, 'unfinished match');
+});
+const gemini = (text, extra = {}, seen = []) => async (url, init) => { seen.push({ url, init }); return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'plan', thought: true }, { text }] }, ...extra }] }), { status: 200 }); };
+await t('a Google key takes precedence and is sent only to Google (fake model)', async () => {
+  const { aiReport } = await import('../lib/ai.mjs'); const sent = [];
+  const env = { GEMINI_API_KEY: 'google-test', ANTHROPIC_API_KEY: 'test-key' };
+  const ok = await aiReport('g1', async () => FINISHED, { env, fetchImpl: gemini('Report', {}, sent) });
+  eq(ok.status, 200, 'status'); eq(ok.body.text, 'Report', 'thoughts left out'); eq(ok.body.model, 'gemini-3.8-flash', 'model');
+  eq(new URL(sent[0].url).host, 'generativelanguage.googleapis.com', 'host'); eq(sent[0].init.headers['x-goog-api-key'], 'google-test', 'key header'); eq(sent[0].init.headers['x-api-key'], undefined, 'no other key');
+  eq((await aiReport('g2', async () => FINISHED, { env, fetchImpl: gemini('x', { finishReason: 'SAFETY' }) })).status, 502, 'blocked');
 });
 await t('video playback limited to local files', async () => { const csp = (await get('/')).headers.get('content-security-policy'); if (!csp.includes("media-src 'self' blob:;")) throw new Error('unexpected media-src'); });
 await t('rejects unknown league', async () => eq((await get('/api/scoreboard?sport=soccer&league=evil.com')).status, 400, 'status'));
@@ -261,6 +270,12 @@ await t('video rating: refusals fail cleanly and each account has a daily limit'
   eq((await rate(clip(), { ...KEY, fetchImpl: modelSays({ stop_reason: 'refusal', content: [] }) }, V)).s, 502, 'refusal');
   let last = 0; for (let i = 0; i < 6; i++) last = (await rate(clip(), { ...KEY, fetchImpl: modelSays(GOOD) }, V)).s;
   eq(last, 429, 'daily limit');
+});
+await t('video rating: works with a Google key and cleans the answer', async () => {
+  const W = await join18('wes_player'); const seen = [];
+  const ai = { env: { GEMINI_API_KEY: 'google-test' }, fetchImpl: gemini(JSON.stringify({ subject_found: true, summary: 'ok', skills: [{ key: 'dribbling', observed: true, score: 140, confidence: 'high', evidence: 'e', tip: 't' }] }), {}, seen) };
+  const r = await rate(clip(), ai, W); eq(r.s, 200, 'status'); eq(r.j.overall, 100, 'clamped');
+  const body = JSON.parse(seen[0].init.body); eq(body.contents[0].parts.filter(p => p.inlineData).length, 8, 'frames'); eq(body.generationConfig.responseFormat.text.mimeType, 'APPLICATION_JSON', 'structured');
 });
 await t('accounts: sign-in attempts are throttled', async () => { let last = 0; for (let i = 0; i < 10; i++) last = (await acc('login', { username: 'smoke_scout', password: secret() })).s; eq(last, 429, 'status'); });
 await t('per-IP rate limit kicks in', async () => {

@@ -141,7 +141,7 @@ function acPrivacyDoc(){return `<article class="ac-doc">
   <h2>Other services</h2>
   <ul>
     <li><b>Vercel</b> hosts the site and <b>Upstash</b> stores the account database.</li>
-    <li><b>Anthropic</b>, only if the site owner has switched AI rating on and you press "Rate the whole clip with AI" (18 or over): up to 20 still frames from your clip and your description of the athlete are sent through our server to Anthropic, which rates the skills. Jogametrics does not store the frames; Anthropic handles them under its own terms. Only send clips of people who agreed to it. We count your ratings per day to limit cost.</li>
+    <li><b>Google (Gemini) or Anthropic</b>, only if the site owner has switched AI rating on and you press "Rate the whole clip with AI" (18 or over): up to 20 still frames from your clip and your description of the athlete are sent through our server to that company, which rates the skills. The box you tick names the one in use. Jogametrics does not store the frames; the company handles them under its own terms. On Google's free plan, Google may use what is sent to improve its products and human reviewers may see it. Only send clips of people who agreed to it. We count your ratings per day to limit cost.</li>
     <li>Your browser also loads sports data, images and fonts from other sites, including ESPN, TheSportsDB, Wikipedia and Google Fonts, and from YouTube when you choose to load a video. Those sites receive your IP address and apply their own policies.</li>
   </ul>
   <h2>Keeping and deleting</h2>

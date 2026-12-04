@@ -92,10 +92,10 @@ function vlAiPanel(){const u=acUser();
   if(!u)return '<p class="muted">AI rating needs an account aged 18 or over. <a href="#signin">Sign in</a>, or use the scorecard.</p>';
   if(!u.adult)return '<p class="muted">AI rating is for accounts aged 18 or over. You can use the scorecard.</p>';
   vlAskStatus();if(!VL.status)return '<p class="muted" role="status">Checking the AI service…</p>';
-  if(!VL.status.configured)return `<div class="note"><b>AI rating is switched off on this server.</b> The site owner needs to add a paid Anthropic API key. ${VL.status.error?esc(VL.status.error):'The scorecard works without it.'}</div>`;
+  if(!VL.status.configured)return `<div class="note"><b>AI rating is switched off on this server.</b> The site owner needs to add an AI key (Google or Anthropic). ${VL.status.error?esc(VL.status.error):'The scorecard works without it.'}</div>`;
   if(VL.src!=='upload'||!VL.url)return '<p class="muted">Choose "My video" above and pick a clip. The built-in sample clips are only dots, so there is nothing to rate.</p>';
   return `<div class="ac-form flat"><label>Which athlete should be rated?<input data-vlr="player" maxlength="160" value="${esc(VL.player)}" placeholder="blue shirt, number 10"></label>
-    <label class="chk"><input type="checkbox" data-vlr="consent" ${VL.consent?'checked':''}> Send up to ${VL_AI_FRAMES} still frames from this clip and my description to Anthropic's AI to rate it. Everyone clearly visible has agreed to this.</label>
+    <label class="chk"><input type="checkbox" data-vlr="consent" ${VL.consent?'checked':''}> Send up to ${VL_AI_FRAMES} still frames from this clip and my description to ${VL.status.provider==='google'?"Google's Gemini AI to rate it. Google may use what is sent to improve its products, and people there may review it.":"Anthropic's AI to rate it."} Everyone clearly visible has agreed to this.</label>
     ${VL.rerr?`<div class="ac-err" role="alert">${esc(VL.rerr)}</div>`:''}
     <button class="btn pri" data-vl="rate" ${VL.rbusy||VL.busy?'disabled':''}>${VL.rbusy?'Rating…':'Rate the whole clip with AI'}</button>
     <div class="faint" role="status" style="font-size:12px">${esc(VL.rbusy||`Up to ${VL.status.perDay} ratings a day.`)}</div></div>`}

@@ -39,7 +39,7 @@ The catalog is in `lib/catalog.mjs`. To add a league, add one line there. `npm r
 | Output safety | Every upstream string is HTML-escaped. Image/link URLs must be `https` on an allowlisted host. External links use `noopener noreferrer`. |
 | Static server | Blocks path traversal and dotfiles, serves only known file types, and sets request timeouts. |
 
-Run `npm test` to exercise all of this (54 checks).
+Run `npm test` to exercise all of this (57 checks).
 
 ## Run locally
 
@@ -88,7 +88,7 @@ scripts/               smoke tests + source health check
 - For football, ESPN's coach field is outdated, so football coaches come from the embedded coach database. Coaches for other sports come from ESPN.
 
 ## Keeping data fresh
-- **Results:** on page load and every 5 minutes, fixtures from the last 12 days that should be finished are matched to ESPN and given their real scores. Tables, form and the coach market update without a rebuild.
+- **Results:** on page load and every 5 minutes, fixtures from the last 200 days that should be finished are matched to ESPN (one request per league and month) and given their real scores. Tables, form and the coach market update without a rebuild.
 - **Live scores (`src/10g-autorefresh.js`):** while the tab is visible, Live Data Hub blocks built from `scoreboard` or `summary` are re-fetched in place (every 30 s while a game is on or about to start, otherwise every 5 min, never for a finished past day), and built-in football fixtures in play pick up the live score and minute. A block is not redrawn while the visitor is typing in it or playing a video in it.
 - **Coaches:** run `node scripts/update-coaches.mjs`, `node scripts/update-coach-details.mjs` and then `node build.mjs` to pull current head coaches from Wikidata. Coach cards show a "✓ Checked" mark and the appointment date. `scripts/coaches-checked.mjs` lists teams read from their own Wikidata item (national sides and some clubs) and hand-checked appointments Wikidata lacks; each of those carries a source link, shown on `#sources`.
 - **Season stats:** the Best performers and Player of the season blocks read ESPN's live 2026-27 league leaders.
@@ -96,6 +96,9 @@ scripts/               smoke tests + source health check
 
 ## API key for the AI features
 `GEMINI_API_KEY` (a Google AI Studio key; model `GEMINI_MODEL`, default `gemini-3.5-flash-lite`; `lib/gemini.mjs`) or `ANTHROPIC_API_KEY` turns on the AI match narrative and clip rating; the Google key is used first when both are set. Google's terms matter here: on the unpaid plan it may use and human-review what is sent, only paid use is allowed for users in the EEA, Switzerland or the UK, and apps likely to be used by under-18s are not permitted. On Vercel set it under Settings → Environment Variables and redeploy. Locally copy `.env.example` to `.env.local` (read by `lib/env.mjs` from `server.mjs`; ignored by git and by `.vercelignore`). The key stays on the server.
+
+## Share preview
+`public/og.png` (1200x630) is the picture shown when the site's link is shared; `build.mjs` points `og:image` at it. Replace the file to change it.
 
 ## Typography
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.

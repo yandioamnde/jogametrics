@@ -882,7 +882,7 @@ function vAnalytics(){
       </div></div>`+
       `<div class="an-cards">${items.map(x=>problemCard(x,hor)).join('')||'<div class="card empty">No playbooks match these filters. Try "All priorities" or clear search.</div>'}</div>`;
   }
-  return `${secH('Jogametrics · Tactics & Analytics Studio','Interactive tactical whiteboard, live risk simulator, and flexible problem-solution playbooks across all 5 sports (November 2026).','<button class="btn pri sm" data-sh="tab" data-k="an" data-v="solver">+ Risk Simulator &amp; Solver</button>')}
+  return `${secH('Jogametrics · Tactics & Analytics Studio','Interactive tactical whiteboard, live risk simulator, and flexible problem-solution playbooks across all 5 sports.','<button class="btn pri sm" data-sh="tab" data-k="an" data-v="solver">+ Risk Simulator &amp; Solver</button>')}
   <div class="an-sports" role="group" aria-label="Select sport for analytics">${Object.keys(AN_DB).map(s=>`<button class="sp ${sp===s?'on':''}" data-sh="ansp" data-v="${s}">${sportDot(s)}${esc(SPORTS[s])}</button>`).join('')}</div>
   ${tabs('an',AN_CATS.map(([v,l])=>[v,l]),'overview')}
   <div class="tabbody">${body}</div>`;

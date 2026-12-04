@@ -108,7 +108,7 @@ function vAccount(){const u=acUser();if(!u)return vSignin();const me=scById('me'
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Session and data</div><div class="btns"><button class="btn sm" data-ac="signout">Sign out</button><button class="btn sm" data-ac="export">Download my data</button></div><div class="ac-links" style="margin-top:10px"><a href="#privacy">Privacy notice</a></div></div>
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Delete account</div><form class="ac-form flat" data-ac-form="delete">${acField('Password, to confirm','password','type="password" required maxlength="128" autocomplete="current-password"')}<button class="btn sm ac-danger" type="submit">Delete my account permanently</button><div class="faint" style="font-size:12px">Removes your account, saved data, public profile, offers and conversations.</div></form></div></div></div>`)}
 /* ---------- privacy notice: keep in step with what lib/accounts.mjs really stores ---------- */
-const AC_PRIVACY_SUB='What Jogametrics stores, who can see it and how to remove it. Last updated 3 December 2026.';
+const AC_PRIVACY_SUB='What Jogametrics stores, who can see it and how to remove it. Last updated 4 December 2026.';
 const vPrivacy=()=>acShell('Privacy notice',AC_PRIVACY_SUB,`<div class="card pad">${acPrivacyDoc()}</div>`);
 /* opened over the sign-up form, so nothing typed there is lost */
 const acPrivacyModal=()=>modal(`<div class="blk-h">Privacy notice<button type="button" class="icon-btn" data-sh="close" aria-label="Close">✕</button></div><p class="muted" style="margin:0 0 12px">${AC_PRIVACY_SUB}</p>${acPrivacyDoc()}`,'wide');

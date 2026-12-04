@@ -10,7 +10,9 @@
    otherwise initials — never somebody else's picture.
    ===================================================================== */
 const LL_COMP={epl:'eng.1','la-liga':'esp.1','serie-a':'ita.1',bundesliga:'ger.1','ligue-1':'fra.1','champions-league':'uefa.champions','europa-league':'uefa.europa'};
-const llKey=n=>strip(cn(String(n||'')));
+/* fixture names the live source spells too differently to match on words alone */
+const LL_ALIAS={'Havre Athletic Club':'Le Havre AC','RC Strasbourg Alsace':'Strasbourg'};
+const llKey=n=>strip(cn(String(LL_ALIAS[n]||n||'')));
 function llSim(a,b){const x=llKey(a),y=llKey(b);if(!x||!y)return 0;if(x===y)return 1;
   const xs=x.split(' ').filter(w=>w.length>2),ys=new Set(y.split(' ').filter(w=>w.length>2));
   const ov=xs.filter(w=>ys.has(w)).length;return ov?ov/Math.max(xs.length,ys.size):0}
@@ -167,18 +169,21 @@ renderSoccerLineups=function(m){
 };
 
 /* ---------------- results sync ----------------
-   The embedded fixtures are a snapshot. On load, every fixture from the last 12 days that
-   should be over but is still "not started" is looked up on ESPN (same day, both clubs
-   matched by name) and given its real final score, so tables, form and the coach market
-   stay current without a rebuild. */
+   The embedded fixtures are a snapshot. On load, every fixture from the last 200 days that
+   should be over but is still "not started" is looked up on ESPN (one request per league and
+   month, both clubs matched by name) and given its real final score, so tables, form and the
+   coach market stay current without a rebuild. */
+const LL_SYNC_DAYS=200;
+const llMonth=t=>llUtcDay(t).slice(0,6);
 async function llSyncResults(){
   if(typeof MATCHES==='undefined')return;
   const now=Date.now();
-  const pend=MATCHES.filter(m=>m.src==='fx'&&m.st==='ns'&&LL_COMP[m.comp]&&isFinite(m.ko)&&m.ko<now-110*60e3&&m.ko>now-12*864e5);
+  const pend=MATCHES.filter(m=>m.src==='fx'&&m.st==='ns'&&LL_COMP[m.comp]&&isFinite(m.ko)&&m.ko<now-110*60e3&&m.ko>now-LL_SYNC_DAYS*864e5);
   if(!pend.length)return;
-  const keys=new Set();pend.forEach(m=>[llUtcDay(m.ko),llUtcDay(m.ko-864e5)].forEach(d=>keys.add(LL_COMP[m.comp]+'|'+d)));
+  /* the source files games under US dates, so a kick-off early on the 1st can sit in the month before */
+  const keys=new Set();pend.forEach(m=>[llMonth(m.ko),llMonth(m.ko-864e5)].forEach(d=>keys.add(LL_COMP[m.comp]+'|'+d)));
   const ev={};
-  await Promise.all([...keys].map(async k=>{const[league,dates]=k.split('|');try{const d=await dhGet('scoreboard',{sport:'soccer',league,dates});(ev[league]=ev[league]||[]).push(...(d.events||[]))}catch(e){}}));
+  await Promise.all([...keys].map(async k=>{const[league,dates]=k.split('|');try{const d=await dhGet('scoreboard',{sport:'soccer',league,dates,limit:'300'});(ev[league]=ev[league]||[]).push(...(d.events||[]))}catch(e){}}));
   let n=0;
   pend.forEach(m=>{const hit=llFindEvent(m,ev[LL_COMP[m.comp]]||[]);if(!hit||hit.state!=='post')return;
     const type=(((((hit.e.competitions||[])[0]||{}).status||hit.e.status||{}).type)||{});if(type.completed===false)return; /* postponed or abandoned */

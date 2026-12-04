@@ -172,7 +172,7 @@ function tcReport(d,league,id){
     <div class="dh-2col tc-cols">${col(H,sh,sa)}${col(A,sa,sh)}</div>
     <div class="dh-2col tc-cols"><div class="card pad"><div class="blk-h">Key tactical battle</div><b>${esc(battle.title)}</b><p class="muted">${esc(battle.text)}</p></div>
     <div class="card pad"><div class="blk-h">Turning points</div>${tp.length?tp.map(x=>`<div class="tc-tp"><span class="mono">${x.m}'</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.text)}</div></div></div>`).join(''):'<div class="faint">No decisive swings: no goals, red cards or sharp momentum changes.</div>'}</div></div>
-    <div class="card pad"><div class="blk-h">AI narrative <span>optional · needs a key on the server</span></div><div id="tcai">${ai?`<p style="white-space:pre-line">${esc(ai.text)}</p><div class="faint" style="font-size:12px">${esc(ai.note)}</div>`:`<button class="btn sm" data-tcai="${esc(ck)}">Write AI narrative</button>`}</div></div>
+    <div class="card pad"><div class="blk-h">AI narrative <span>optional · written by AI when you ask</span></div><div id="tcai">${ai?`<p style="white-space:pre-line">${esc(ai.text)}</p><div class="faint" style="font-size:12px">${esc(ai.note)}</div>`:`<button class="btn sm" data-tcai="${esc(ck)}">Write AI narrative</button>`}</div></div>
     <div class="btns" style="margin-top:10px"><button class="btn sm" data-msgcard="tactics" data-ref="${esc(ck)}" data-title="${esc(H.name+' '+H.score+'–'+A.score+' '+A.name)}">Share this analysis in chat</button></div>`}
 const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcReport(d,league,id),dhSkel(6));
 /* basketball, hockey, volleyball: statistical edges from the box score */

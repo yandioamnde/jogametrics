@@ -97,7 +97,12 @@ html = '<!doctype html><html lang="en"><head>' + `
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jogametrics · Sports Analytics">
 <meta property="og:description" content="${DESC}">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://jogametrics.vercel.app/">
+<meta property="og:image" content="https://jogametrics.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jogametrics: multi-sport analytics">
+<meta name="twitter:card" content="summary_large_image">
 ` + html.slice(HEAD_OPEN.length);
 
 /* consistent naming: the sport is "Football" everywhere (hub, filters, labels) */

@@ -33,8 +33,10 @@ function dayList(){const off={yest:-1,today:0,tom:1}[UI.hd]||0,a=dayStart(off),b
   let ms=MATCHES.filter(m=>m.ko&&m.ko>=a&&m.ko<b&&inSport(m.sport));let note='';
   if(!ms.length){ms=MATCHES.filter(m=>m.ko&&m.ko>=b&&m.st==='ns'&&inSport(m.sport)).sort((a,b)=>a.ko-b.ko).slice(0,12);note=ms.length?'Nothing on this day. Next games:':''}
   return (note?`<div class="note">${note}</div>`:'')+(ms.length?groupedMatches(ms.slice(0,120),{day:!!note}):'<div class="card empty">No games for this sport on this day.</div>')}
+/* labels that follow the calendar */
+const monthTag=(t=Date.now(),month='short')=>new Date(t).toLocaleDateString('en-GB',{month,year:'numeric'});
 function vHome(){
-  return `<div class="home"><aside class="hm-left"><div class="sec-h" style="margin-top:0"><h3>Games · Nov 2026</h3><div class="seg" role="group">${[['yest','Yesterday'],['today','Today'],['tom','Tomorrow']].map(([v,l])=>`<button class="${UI.hd===v?'on':''}" data-sh="hd" data-v="${v}">${l}</button>`).join('')}</div></div><div id="daylist">${dayList()}</div><a class="btn" href="#matches" style="display:block;text-align:center;text-decoration:none;margin-top:6px">All matches &amp; filters</a></aside>
+  return `<div class="home"><aside class="hm-left"><div class="sec-h" style="margin-top:0"><h3>Games · ${monthTag()}</h3><div class="seg" role="group">${[['yest','Yesterday'],['today','Today'],['tom','Tomorrow']].map(([v,l])=>`<button class="${UI.hd===v?'on':''}" data-sh="hd" data-v="${v}">${l}</button>`).join('')}</div></div><div id="daylist">${dayList()}</div><a class="btn" href="#matches" style="display:block;text-align:center;text-decoration:none;margin-top:6px">All matches &amp; filters</a></aside>
    <div class="hm-main">${carouselHtml()}${transfersBlock()}${perfBlock()}${rankBlock()}${potyBlock()}</div></div>
    <section class="card pad about"><h3>About Jogametrics</h3><p class="muted" style="margin:6px 0 10px">Multi-sport analytics platform covering Football, Basketball, Tennis, Ice Hockey, and Volleyball for the 2026–27 season: live schedules, active horizontal line-ups, player &amp; coach databases, transfer intelligence, tactical problem-solvers, community forum, and match diary. Real embedded datasets are separated cleanly from <span class="demo-tag">Demo</span> and <span class="drv-tag">Derived</span> estimates.</p><div class="credits-bar"><span class="faint" style="text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700">Created by</span><b>Iskander Burkutov</b><span>·</span><b>Adilet Muratbekov</b><span>·</span><b>Asanali Ktanov</b><span>·</span><b>Sarsenbayev Tair</b></div></section>`}
 /* ---- rich top trending wire with league badges, crests, live count & Nov 2026 telemetry ---- */
@@ -46,12 +48,12 @@ function trendItems(){const now=Date.now(),out=[];
   if(rs)out.push({tag:'THRILLER',comp:matchComp(rs),h:rs.h,a:rs.a,text:`${rs.h} ${rs.hs}–${rs.as} ${rs.a}`,meta:`Index ${drama(rs)}`,href:lk('match',rs.id)});
   const nba=byId('ms_b1');if(nba)out.push({tag:'NBA',comp:'nba',h:nba.h,a:nba.a,text:`${cut(nba.h,12)} v ${cut(nba.a,12)}`,meta:rel(nba.ko),href:lk('match',nba.id)});
   const nhl=byId('ms_h1');if(nhl)out.push({tag:'NHL',comp:'nhl',h:nhl.h,a:nhl.a,text:`${cut(nhl.h,12)} v ${cut(nhl.a,12)}`,meta:rel(nhl.ko),href:lk('match',nhl.id)});
-  const inj=NEWS.find(n=>n.kind==='injury'&&n.inj&&n.inj.cur);if(inj)out.push({tag:'INJURY',comp:'epl',h:inj.tm[0]||'',text:cut(inj.title,34),meta:'Nov 2026',href:lk('news',inj.id)});
+  const inj=NEWS.find(n=>n.kind==='injury'&&n.inj&&n.inj.cur);if(inj)out.push({tag:'INJURY',comp:'epl',h:inj.tm[0]||'',text:cut(inj.title,34),meta:monthTag(inj.ts),href:lk('news',inj.id)});
   return{liveN,items:out}}
 const trendHtml=()=>{const t=trendItems();
   return `<div class="trend-in">
     <span class="trend-l">TRENDING</span>
-    <span class="trend-dt mono">NOV 2026 · 26/27</span>
+    <span class="trend-dt mono">${monthTag().toUpperCase()} · 26/27</span>
     ${t.liveN?`<a class="trend-live" href="#live">● ${t.liveN} LIVE</a>`:''}
     ${t.items.map(x=>`<a class="trend-item" href="${x.href}">${typeof compBadge==='function'?compBadge(x.comp,15):''}${x.h?crest(x.h,14):''}<b>${esc(x.tag)}</b><span>${esc(x.text)}</span><em class="mono">${esc(x.meta)}</em></a>`).join('')}
   </div>`};

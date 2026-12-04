@@ -241,6 +241,27 @@ await t('coach list: recent national team and Real Madrid basketball changes are
     eq(box.of(team).name, name, team); if (!box.of(team).verified) throw new Error('not marked as checked: ' + team);
   }
 });
+await t('gateway: a whole month of results can be asked for', async () => {
+  eq((await get('/api/scoreboard?sport=soccer&league=eng.1&dates=202611&limit=300')).status, 200, 'month');
+  eq((await get('/api/scoreboard?sport=soccer&league=eng.1&dates=2026')).status, 400, 'year only');
+});
+await t('results keep arriving for old fixtures, one request per league and month', async () => {
+  const ko = Date.now() - 40 * 864e5, m = { src: 'fx', st: 'ns', comp: 'ligue-1', h: 'Havre Athletic Club', a: 'RC Strasbourg Alsace', ko, hs: 0, as: 0 }, asked = [];
+  const side = (homeAway, id, name, score) => ({ homeAway, score, team: { id, displayName: name } });
+  const event = { date: new Date(ko).toISOString(), competitions: [{ status: { type: { state: 'post', completed: true } }, competitors: [side('home', '1', 'Le Havre AC', '2'), side('away', '2', 'Strasbourg', '1')] }] };
+  const box = { setTimeout() {}, render() {}, renderSoccerLineups() {}, MATCHES: [m], cn: s => s, strip: s => String(s).toLowerCase().trim(),
+    dhEv: e => { const c = e.competitions[0]; return { date: e.date, state: c.status.type.state, h: c.competitors[0], a: c.competitors[1] }; },
+    dhGet: async (route, p) => { asked.push(p.dates); return { events: [event] }; } };
+  runInNewContext(src('10b-live-lineups.js') + ';this.run=llSyncResults', box);
+  await box.run();
+  eq(m.st, 'ft', 'finished'); eq(m.hs, 2, 'home'); eq(m.as, 1, 'away, clubs matched despite different spelling');
+  if (!asked.length || asked.length > 2 || !asked.every(d => /^\d{6}$/.test(d))) throw new Error('expected month requests, got ' + asked.join(','));
+});
+await t('shared links show a preview picture', async () => {
+  const html = await (await get('/')).text();
+  if (!/property="og:image" content="https:\/\/jogametrics\.vercel\.app\/og\.png"/.test(html)) throw new Error('no og:image');
+  const r = await get('/og.png'); eq(r.status, 200, 'status'); eq(r.headers.get('content-type'), 'image/png', 'type');
+});
 /* whole-clip skill rating: a fake model stands in, so tests never spend money */
 const JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400);
 const clip = (over = {}) => ({ sport: 'soccer', player: 'blue shirt, number 10', consent: true, duration: 42, frames: Array.from({ length: 8 }, (_, i) => ({ t: i * 5, image: JPG })), ...over });

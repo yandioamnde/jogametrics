@@ -45,6 +45,19 @@ potyBlock=function(){
   },`<section class="card pad">${dhSkel(3)}</section>`);
 };
 
+/* ---------------- Live page status card ----------------
+   Replaces the older card, whose "Sportmonks" box needed a proxy on the visitor's own computer;
+   the Content-Security-Policy blocks that connection, so its Connect button could never work. */
+proxyCard=function(){
+  const ts=TS.on?esc(TS.err||TS.status||'Checking for live updates…'):`Off. Other sports show the games saved ${esc(fmtBuilt())}.`;
+  return`<div class="card" style="padding:12px 14px;margin-bottom:12px">
+    <div style="font-size:12px;margin-bottom:10px" class="muted"><strong style="font-size:13px;color:var(--ink)">Football schedule</strong> · ${FX?`${FX.fx.length.toLocaleString()} games across ${FX.comps.length||Object.keys(FX.comps).length} competitions, saved ${esc(fmtBuilt())}. Live scores and results are filled in as games are played. <a href="#fixtures">See all fixtures</a>`:'missing from this page'}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px">
+    <strong style="font-size:13px">Other sports · TheSportsDB</strong><span class="faint" style="font-size:12px">free, up to 3 games per sport per day</span>
+    <button class="btn sm${TS.on?'':' pri'}" data-act="tsdb" style="margin-left:auto">${TS.on?'Stop live refresh':'Live refresh'}</button></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">${ts}</div></div>`};
+if(PX.on){PX.on=false;proxyStop()}
+
 /* ---------------- coach market ---------------- */
 const CM_ST={hot:{l:'Hot seat',c:'var(--neg)'},watch:{l:'Under scrutiny',c:'var(--amber)'},stable:{l:'Stable',c:'var(--ink-3)'},extend:{l:'Extension talks',c:'var(--pos)'}};
 const cmPick=(arr,seed)=>arr[hash(seed)%arr.length];

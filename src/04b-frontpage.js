@@ -4,6 +4,7 @@
    league badges, crisp split-framed player portraits (zero face clipping),
    animated topographic dot-wave canvas, and keyboard-driven story rail.
    ===================================================================== */
+const edDate=t=>new Date(t).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}).split('/').join(' / ');
 function editorialSlides(){
   const now=Date.now();
   const topM=MATCHES.filter(m=>m.src==='fx'&&m.ko&&m.st==='ns'&&m.ko>now-3e6&&m.ko<now+14*DAY).sort((a,b)=>hype(b)-hype(a))[0]||MATCHES[0];
@@ -15,15 +16,15 @@ function editorialSlides(){
   const dStr='11 / 28 / 26';
 
   return [
-    {num:'01',sport:'soccer',comp:topM?matchComp(topM):'champions-league',kicker:(topM?topM.lg:'EUROPE')+' · MARQUEE CLASH',date:dStr,
-     title:topM?`${topM.h.toUpperCase()} VS ${topM.a.toUpperCase()} — NOVEMBER SHOWDOWN`:'CHAMPIONS LEAGUE KNOCKOUT WATCH',
+    {num:'01',sport:'soccer',comp:topM?matchComp(topM):'champions-league',kicker:(topM?topM.lg:'EUROPE')+' · MARQUEE CLASH',date:edDate(Date.now()),
+     title:topM?`${topM.h.toUpperCase()} VS ${topM.a.toUpperCase()} — ${new Date(topM.ko).toLocaleDateString('en-GB',{month:'long'}).toUpperCase()} SHOWDOWN`:'CHAMPIONS LEAGUE KNOCKOUT WATCH',
      deck:topM?`${fmtDT(topM.ko)}${topM.venue?' · '+topM.venue:''}. Jogametrics Elo model rates ${topM.h} (${eloOf(topM.h)}) against ${topM.a} (${eloOf(topM.a)}) with full active line-up predictions.`:'Full tactical analysis and active starting XIs.',
      cta:'MATCH & LINE-UPS',href:topM?lk('match',topM.id):'#matches',
      altCta:'TACTICS BOARD',altHref:'#analytics',
      media:{kind:'match',m:topM}},
-    {num:'02',sport:'soccer',comp:thriller?matchComp(thriller):'serie-a',kicker:'NOVEMBER 2026 · RESULT BRIEF',date:dStr,
+    {num:'02',sport:'soccer',comp:thriller?matchComp(thriller):'serie-a',kicker:monthTag(thriller?thriller.ko:Date.now(),'long').toUpperCase()+' · RESULT BRIEF',date:edDate(thriller?thriller.ko:Date.now()),
      title:thriller?`${thriller.h.toUpperCase()} ${thriller.hs}–${thriller.as} ${thriller.a.toUpperCase()} — MATCH OF THE FORTNIGHT`:'EUROPEAN TITLE RACE ANALYSIS',
-     deck:thriller?`${thriller.lg} · ${fmtDate(thriller.ko)}. Entertainment index ${drama(thriller)}. Inspect full SofaScore-style horizontal line-ups, MOTM ratings and head-to-head breakdown.`:'Review the biggest November 2026 results.',
+     deck:thriller?`${thriller.lg} · ${fmtDate(thriller.ko)}. Entertainment index ${drama(thriller)}. Inspect full SofaScore-style horizontal line-ups, MOTM ratings and head-to-head breakdown.`:'Review the biggest recent results.',
      cta:'INSPECT LINE-UPS',href:thriller?lk('match',thriller.id):'#matches',
      altCta:'RATINGS HALL',altHref:'#ratings',
      media:{kind:'match',m:thriller}},
@@ -92,7 +93,7 @@ function vFrontpage(){
     const pl=n.pl[0]&&PLI[n.pl[0]];
     const m=n.mid&&byId(n.mid);
     const msP=!pl&&n.sport!=='soccer'&&typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.find(x=>x.sport===n.sport&&(n.tm.includes(x.team)||n.tm.includes(x.n))):null;
-    return{title:n.title,deck:n.body,sport:n.sport,comp:n.comp||(m?matchComp(m):''),kicker:(NKIND[n.kind]||n.kind)+' · Nov 2026',href:lk('news',n.id),
+    return{title:n.title,deck:n.body,sport:n.sport,comp:n.comp||(m?matchComp(m):''),kicker:(NKIND[n.kind]||n.kind)+' · '+monthTag(n.ts),href:lk('news',n.id),
       img:pl&&typeof playerPhotoUrl==='function'?playerPhotoUrl(pl.id):(msP?msP.img:''),team:n.tm[0]||'',team2:n.tm[1]||''};
   });
   const allStories=[
@@ -140,7 +141,7 @@ function vFrontpage(){
 
   <section class="ed-desk">
     <div class="sec-h" style="margin-bottom:14px">
-      <div><h2>Jogametrics Newsroom · November 2026</h2><div class="sub" style="margin:2px 0 0">Verified match reports, league briefings and multi-sport intelligence</div></div>
+      <div><h2>Jogametrics Newsroom · ${monthTag(Date.now(),'long')}</h2><div class="sub" style="margin:2px 0 0">Results, league briefings and demo stories across five sports</div></div>
       <div class="seg" role="group">${[['all','All'],['soccer','Football'],['basketball','Basketball'],['tennis','Tennis'],['hockey','Hockey'],['volleyball','Volleyball']].map(([v,l])=>`<button class="${spFilter===v?'on':''}" data-sh="edsp" data-v="${v}">${l}</button>`).join('')}</div>
     </div>
     <div class="ed-grid">${shown.slice(0,9).map(st=>`<a class="card ed-card" href="${st.href}">

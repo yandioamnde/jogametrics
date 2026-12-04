@@ -1432,7 +1432,14 @@ body>header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:n
 .gd-cap{font-size:11.5px;margin-top:4px}
 .gd-bg{fill:#14301f}.gd-l{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.4}.gd-dot{fill:rgba(255,255,255,.5)}
 .gd-net{fill:rgba(255,255,255,.12);stroke:#f8fafc;stroke-width:1.6}
-.gd-path{stroke:var(--link);stroke-width:2.2;stroke-dasharray:5 4;stroke-linecap:round}
+.gd-path{stroke:var(--link);stroke-width:2.6;stroke-linecap:round}
+/* sketched build-up: dashed amber pass, dotted white wiggle for a dribble */
+.gd-pass{fill:none;stroke:var(--amber);stroke-width:2;stroke-dasharray:6 5;stroke-linecap:round;opacity:.9}.gd-pass-h{fill:var(--amber);opacity:.9}
+.gd-mate{fill:none;stroke:var(--amber);stroke-width:1.8}
+.gd-drib{fill:none;stroke:#f8fafc;stroke-width:1.8;stroke-dasharray:2 3;stroke-linejoin:round;opacity:.85}
+.gd-txt{fill:#f8fafc;font:600 11px Armata,sans-serif;paint-order:stroke;stroke:#14301f;stroke-width:3}
+.gd-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-2)}.gd-key span{display:inline-flex;align-items:center;gap:5px}
+.gd-key i{display:inline-block;width:18px;height:0;border-top:2.6px solid var(--link)}.gd-key i.k-pass{border-top:2px dashed var(--amber)}.gd-key i.k-drib{border-top:2px dotted #f8fafc}
 .gd-from{fill:var(--accent);stroke:#f8fafc;stroke-width:1.6}.gd-ball{fill:#f8fafc;stroke:#0d1017;stroke-width:1.4}
 .gd-netface{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.18);stroke-dasharray:3 3}.gd-post{fill:none;stroke:#f8fafc;stroke-width:3.5}
 .vl-skill{padding:10px 0;border-bottom:1px solid var(--line)}.vl-skill.off{opacity:.55}
@@ -5531,7 +5538,10 @@ function llGoals(sm){const by={};const add=(id,k,g)=>{if(!id)return;(by[id]=by[i
     const g={min:(e.clock||{}).displayValue||'',kind:(e.type||{}).text||'Goal',own,scorer:ath(0).displayName||'',assist:own?'':ath(1).displayName||'',
       score:((t.match(/([^.!?]+? \d+, [^.!?]+? \d+)\./)||[])[1]||'').trim(),how:own?'':((t.match(/\)\s([^.]+)\./)||[])[1]||'').trim(),
       x:num(e.fieldPositionX),y:num(e.fieldPositionY),gy:num(e.goalPositionY!=null?e.goalPositionY:e.fieldPosition2Y),
-      spot:((t.match(/\bto the ((?:bottom|top|high|centre|middle)[^.]*)/i)||[])[1]||'').trim()};
+      spot:((t.match(/\bto the ((?:bottom|top|high|centre|middle)[^.]*)/i)||[])[1]||'').trim(),
+      /* how the chance was made, in the report's own words: "with a through ball", "following a corner" … */
+      akind:own?'':((t.match(/Assisted by [^.]+?\s+((?:with an?|following an?) [^.]+)\./)||[])[1]||''),
+      pen:/penalty/i.test(t+((e.type||{}).text||'')),fk:/free.?kick/i.test(t+((e.type||{}).text||''))};
     add(String(ath(0).id||''),'goals',g);if(!own)add(String(ath(1).id||''),'assists',g)});
   return by}
 /* how a goal was scored, seen from behind the scorer: the last 31 m of the pitch (longer shots sit on its edge) with the shot spot,
@@ -5540,6 +5550,22 @@ function llGoals(sm){const by={};const add=(id,k,g)=>{if(!id)return;(by[id]=by[i
    the scorer's left). The source gives no height, so the front view takes it from the report's words
    ("bottom left corner", "top right") and is left out when they say nothing. */
 const LLP={k:4,top:12,from:70};
+/* ILLUSTRATION ONLY. The source records the shot spot but no pass or dribble positions, so the build-up
+   is sketched from the report's words around the real shot spot: where a cross, corner, through ball or
+   fast break would typically come from. Every sketch is labelled as such on the page.
+   Points are [length %, width %] like the source (100 = goal attacked, higher width = scorer's left). */
+function llSketch(g){
+  if(g.own||g.pen||g.x==null||g.y==null)return null;
+  const S=[g.x,g.y],side=g.y>=50?1:-1,a=g.akind.toLowerCase(),who=g.assist?lastNames(g.assist):'';
+  const P=(x,y)=>[Math.min(99.5,Math.max(LLP.from+.5,x)),Math.min(99.5,Math.max(.5,y))];
+  if(/corner/.test(a))return{kind:'corner',pass:{from:P(99.5,side>0?99.5:.5),to:S,curve:true},who};
+  if(/cross/.test(a))return{kind:'cross',pass:{from:P(91,side>0?93:7),to:S,curve:true},who};
+  if(/through/.test(a)){const R=P(g.x-6,g.y-side*3);return{kind:'through ball',pass:{from:P(g.x-22,g.y-side*12),to:R},drib:{from:R,to:S},who}}
+  if(/fast break/.test(a)){const R=P(g.x-13,g.y-side*9);return{kind:'fast break',pass:{from:P(LLP.from+.5,g.y-side*22),to:R},drib:{from:R,to:S},who}}
+  if(g.assist)return{kind:'pass',pass:{from:P(g.x-11,g.y-side*15),to:S},who};
+  if(g.fk)return null;
+  return{kind:'solo run',drib:{from:P(g.x-14,g.y-side*10),to:S}};
+}
 function llShotSvg(g){
   if(g.x==null||g.y==null||g.gy==null)return'';
   const {k,top}=LLP,W=68*k,H=top+(100-LLP.from)*1.05*k;
@@ -5549,8 +5575,20 @@ function llShotSvg(g){
   const lines=`<rect class="gd-l" x="${f(c-m(20.16))}" y="${top}" width="${f(m(40.32))}" height="${f(m(16.5))}"/><rect class="gd-l" x="${f(c-m(9.16))}" y="${top}" width="${f(m(18.32))}" height="${f(m(5.5))}"/>
     <path class="gd-l" d="M${f(c-ax)} ${f(top+m(16.5))} A${f(m(9.15))} ${f(m(9.15))} 0 0 0 ${f(c+ax)} ${f(top+m(16.5))}"/><circle class="gd-dot" cx="${c}" cy="${f(top+m(11))}" r="1.6"/>
     <line class="gd-l" x1="0" y1="${top}" x2="${W}" y2="${top}"/><rect class="gd-net" x="${f(c-m(3.66))}" y="${top-8}" width="${f(m(7.32))}" height="8"/>`;
-  const pitch=`<svg class="gd-pitch" viewBox="0 0 ${W} ${f(H)}" role="img" aria-label="${esc(`${g.own?'Own goal':'Shot'} from ${dist} metres${g.spot?', into the '+g.spot:''}`)}">
-    <rect class="gd-bg" width="${W}" height="${f(H)}"/>${lines}
+  /* sketched build-up (see llSketch) */
+  const sk=llSketch(g),pt=p=>[sx(p[1]),sy(p[0])];let skSvg='';
+  if(sk){
+    if(sk.pass){const[a,b]=[pt(sk.pass.from),pt(sk.pass.to)];
+      const q=sk.pass.curve?[(a[0]+b[0])/2+(c-(a[0]+b[0])/2)*.35,Math.min(a[1],b[1])-m(3)]:null;
+      const end=q||a,ang=Math.atan2(b[1]-end[1],b[0]-end[0]),h=7,hx=v=>f(b[0]-h*Math.cos(ang+v)),hy=v=>f(b[1]-h*Math.sin(ang+v));
+      skSvg+=`<path class="gd-pass" d="M${f(a[0])} ${f(a[1])} ${q?`Q${f(q[0])} ${f(q[1])} `:'L'}${f(b[0])} ${f(b[1])}"/><path class="gd-pass-h" d="M${f(b[0])} ${f(b[1])}L${hx(.45)} ${hy(.45)}L${hx(-.45)} ${hy(-.45)}Z"/><circle class="gd-mate" cx="${f(a[0])}" cy="${f(a[1])}" r="4"/>${sk.who?(()=>{const anc=a[0]>W*.65?'end':a[0]<W*.35?'start':'middle',tx=anc==='end'?a[0]-7:anc==='start'?a[0]+7:a[0];
+        return`<text class="gd-txt" x="${f(tx)}" y="${f(a[1]>H-14?a[1]-8:a[1]+14)}" text-anchor="${anc}">${esc(cut(sk.who,18))}</text>`})():''}`}
+    if(sk.drib){const[a,b]=[pt(sk.drib.from),pt(sk.drib.to)],n=7,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+      skSvg+=`<polyline class="gd-drib" points="${Array.from({length:n+1},(_,i)=>{const t=i/n,w=i%n?(i%2?4:-4):0;return f(a[0]+(b[0]-a[0])*t+nx*w)+','+f(a[1]+(b[1]-a[1])*t+ny*w)}).join(' ')}"/>`}
+  }
+  const label=`${g.own?'Own goal':'Shot'} from ${dist} metres${g.spot?', into the '+g.spot:''}${sk?`. Build-up sketched as a ${sk.kind}${sk.who?' from '+sk.who:''}: an illustration, not the real path`:''}`;
+  const pitch=`<svg class="gd-pitch" viewBox="0 0 ${W} ${f(H)}" role="img" aria-label="${esc(label)}">
+    <rect class="gd-bg" width="${W}" height="${f(H)}"/>${lines}${skSvg}
     <line class="gd-path" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/><circle class="gd-from" cx="${f(x0)}" cy="${f(y0)}" r="5"/><circle class="gd-ball" cx="${f(x1)}" cy="${f(y1-3)}" r="3.6"/></svg>`;
   let face='';
   if(g.spot){const s=24,gw=7.32*s,gh=2.44*s,pad=8,hgt=/bottom|low/i.test(g.spot)?.2:/top|high/i.test(g.spot)?.8:.5;
@@ -5558,8 +5596,8 @@ function llShotSvg(g){
     face=`<svg class="gd-face" viewBox="0 0 ${f(gw+pad*2)} ${f(gh+pad+4)}" role="img" aria-label="${esc('Into the '+g.spot)}">
       <rect class="gd-netface" x="${pad}" y="${pad}" width="${f(gw)}" height="${f(gh)}"/><path class="gd-post" d="M${pad} ${f(gh+pad+4)}V${pad}H${f(gw+pad)}V${f(gh+pad+4)}"/>
       <line class="gd-l" x1="0" y1="${f(gh+pad+3)}" x2="${f(gw+pad*2)}" y2="${f(gh+pad+3)}"/><circle class="gd-ball" cx="${f(bx)}" cy="${f(by)}" r="6"/></svg>`}
-  return `<div class="gd">${pitch}${face?`<div class="gd-side">${face}<div class="faint">${esc(g.spot)}</div></div>`:''}</div>
-    <div class="faint gd-cap">${g.own?'Own goal, position as recorded':`${dist} m out`} · seen from behind the ${g.own?'player':'scorer'}</div>`}
+  return `<div class="gd">${pitch}${sk?`<div class="gd-key"><span><i class="k-shot"></i>Shot (recorded)</span>${sk.pass?'<span><i class="k-pass"></i>Pass (sketch)</span>':''}${sk.drib?'<span><i class="k-drib"></i>Dribble (sketch)</span>':''}</div>`:''}${face?`<div class="gd-side">${face}<div class="faint">${esc(g.spot)}</div></div>`:''}</div>
+    <div class="faint gd-cap">${g.own?'Own goal, position as recorded':`${dist} m out`} · seen from behind the ${g.own?'player':'scorer'}${sk?`<br><b>Illustration:</b> the ${esc(sk.kind)}${g.akind?` (“${esc(g.akind)}”)`:''} is drawn from the match report's words, not the real path. Only the shot is recorded.`:''}</div>`}
 function llGoalCard(P,G){const og=G.goals.filter(g=>g.own).length,n=G.goals.length-og,a=G.assists.length;
   const head=[n?`${n} ${n>1?'goals':'goal'}`:'',og?`${og} ${og>1?'own goals':'own goal'}`:'',a?`${a} ${a>1?'assists':'assist'}`:''].filter(Boolean).join(' · ');
   const row=(g,asst)=>`<li><span class="ll-gmin mono">${esc(g.min)}</span><div>${asst?`<b>Assist</b> for ${esc(g.scorer)}`:`<b>${esc(g.own?'Own goal':g.kind)}</b>${g.how?` · ${esc(g.how)}`:''}${g.assist?`<div class="faint">Assist: ${esc(g.assist)}</div>`:''}`}${g.score?`<div class="faint mono">${esc(g.score)}</div>`:''}${llShotSvg(g)}</div></li>`;

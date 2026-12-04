@@ -1234,7 +1234,7 @@ a.dh-mrow:hover{background:var(--surface-2)}
 :root[data-theme="dark"] .pbar .a{background:#64748b;color:#fff}
 
 /* ---------- surfaces and type ---------- */
-body{font-size:13.5px;background:var(--bg)}
+body{font-size:13.5px;background:var(--bg);overflow-x:clip}
 h1,h2,h3{letter-spacing:0}
 h2{font-size:17px}
 .wrap{max-width:1440px}
@@ -1299,32 +1299,35 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{b
 .ed-cb-thumb{background:var(--sunk)}
 
 /* ---------- navigation ---------- */
-header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:none}
+body>header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:none}
 .main-nav a.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
 .brand svg rect:first-child{fill:var(--btn)}
 .cx-find,.cx-i{display:none}
+/* prevent scroll chaining so scrolling a sidebar, chat pane, dropdown or modal never scrolls the page simultaneously */
+.msg-list,.msg-body,.msg-form,.spdrop-list,.shm-box,#glist,#favlist{overscroll-behavior:contain}
+.trend-in,.tabs,.sports,.dh-sports,.dh-comps,.tblw,.tc-pitchwrap,.main-nav,.sub-links{overscroll-behavior-x:contain}
 
 @media (min-width:1100px){
   body{padding-left:236px;padding-right:20px}
-  header{position:fixed;inset:0 auto 0 0;width:216px;margin:0;padding:0;border:0;border-right:1px solid var(--line);overflow-y:auto;z-index:30}
-  header .top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;height:auto;min-height:100%;max-width:none;gap:0;row-gap:0;padding:0;margin:0}
-  header .brand{height:48px;flex:none;padding:0 14px;border-bottom:1px solid var(--line);font-size:15px}
-  header .cx-find{display:flex;order:1;align-items:center;gap:8px;margin:10px 8px 2px;padding:7px 10px;border:1px solid var(--line-2);border-radius:2px;background:var(--sunk);color:var(--ink-3);text-decoration:none;font-size:12.5px}
-  header .cx-find:hover{border-color:var(--accent);color:var(--ink)}
-  header .cx-find kbd{margin-left:auto;font:500 10px "JetBrains Mono",monospace;border:1px solid var(--line-2);border-radius:2px;padding:1px 5px}
-  header .main-nav,header .sub-links{order:2;flex-direction:column;align-items:stretch;gap:1px;width:auto;margin:0;padding:8px;overflow:visible;flex:none}
-  header .sub-links{order:3;border-top:1px solid var(--line)}
-  header .main-nav a,header .sub-links a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:2px;font-size:13px;font-weight:500;color:var(--ink-2);box-shadow:none}
-  header .sub-links a{font-size:12.5px}
-  header .main-nav a svg,header .sub-links a svg{display:block;width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  header .main-nav a:hover,header .sub-links a:hover{background:var(--surface-2);color:var(--ink)}
-  header .main-nav a.on,header .sub-links a.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
-  header .main-nav a.on svg,header .sub-links a.on svg{color:var(--link)}
-  header .hdr-acts{order:4;margin:auto 0 0;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:10px 8px;border-top:1px solid var(--line);max-width:none}
-  header .hdr-acts #acbtn{order:-1;width:100%;justify-content:center}
-  header .hdr-acts .icon-btn{margin:0;width:32px;height:32px}
-  header .hdr-acts .lang-sel{height:32px;flex:1}
-  header .hdr-acts .icon-btn[aria-label="Search site"]{display:none}
+  body>header{position:fixed;inset:0 auto 0 0;width:216px;margin:0;padding:0;border:0;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;z-index:30}
+  body>header .top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;height:auto;min-height:100%;max-width:none;gap:0;row-gap:0;padding:0;margin:0}
+  body>header .brand{height:44px;flex:none;padding:0 14px;border-bottom:1px solid var(--line);font-size:15px}
+  body>header .cx-find{display:flex;order:1;align-items:center;gap:8px;margin:6px 8px 2px;padding:5px 10px;border:1px solid var(--line-2);border-radius:2px;background:var(--sunk);color:var(--ink-3);text-decoration:none;font-size:12.5px}
+  body>header .cx-find:hover{border-color:var(--accent);color:var(--ink)}
+  body>header .cx-find kbd{margin-left:auto;font:500 10px "JetBrains Mono",monospace;border:1px solid var(--line-2);border-radius:2px;padding:1px 5px}
+  body>header .main-nav,body>header .sub-links{order:2;flex-direction:column;align-items:stretch;gap:1px;width:auto;margin:0;padding:5px 8px;overflow:visible;flex:none}
+  body>header .sub-links{order:3;border-top:1px solid var(--line)}
+  body>header .main-nav a,body>header .sub-links a{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:2px;font-size:13px;font-weight:500;color:var(--ink-2);box-shadow:none}
+  body>header .sub-links a{font-size:12.5px}
+  body>header .main-nav a svg,body>header .sub-links a svg{display:block;width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  body>header .main-nav a:hover,body>header .sub-links a:hover{background:var(--surface-2);color:var(--ink)}
+  body>header .main-nav a.on,body>header .sub-links a.on{background:var(--accent-soft);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent)}
+  body>header .main-nav a.on svg,body>header .sub-links a.on svg{color:var(--link)}
+  body>header .hdr-acts{order:4;margin:auto 0 0;flex-wrap:wrap;justify-content:flex-start;gap:5px;padding:8px;border-top:1px solid var(--line);max-width:none}
+  body>header .hdr-acts #acbtn{order:-1;width:100%;justify-content:center}
+  body>header .hdr-acts .icon-btn{margin:0;width:30px;height:30px}
+  body>header .hdr-acts .lang-sel{height:30px;flex:1}
+  body>header .hdr-acts .icon-btn[aria-label="Search site"]{display:none}
   .trend{margin:0 -20px 0 -20px;padding:0 20px}
   .sports{max-width:1440px}
 }

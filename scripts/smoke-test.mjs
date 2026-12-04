@@ -288,8 +288,10 @@ const answer = obj => ({ stop_reason: 'end_turn', model: 'claude-opus-5-5', cont
 const GOOD = answer({ subject_found: true, summary: 'Quick on the ball.', skills: [
   { key: 'dribbling', observed: true, score: 140, confidence: 'high', evidence: 'Beats a defender at 5 s', tip: 'Use the weaker foot' },
   { key: 'shooting', observed: false, score: 55, confidence: 'low', evidence: '', tip: '' },
-  { key: 'movement', observed: true, score: 60, confidence: 'medium', evidence: 'Late run at 20 s', tip: 'Scan earlier' },
-  { key: 'invented', observed: true, score: 99, confidence: 'high', evidence: 'x', tip: 'y' }] });
+  { key: 'positioning', observed: true, score: 60, confidence: 'medium', evidence: 'Finds space at 20 s', tip: 'Scan earlier' },
+  { key: 'invented', observed: true, score: 99, confidence: 'high', evidence: 'x', tip: 'y' }],
+  actions: [{ key: 'dribbles', seen: 3, successful: 9 }, { key: 'passes', seen: 999, successful: 2 }, { key: 'invented', seen: 4, successful: 4 }],
+  role: 'Left winger', strengths: ['Beats players 1v1', 'Quick feet', 'Uses both feet', 'one too many'], improve: ['Final ball'] });
 let coach = 0;
 const rate = async (body, ai, who) => { const url = new URL('http://t.test/api/acc-ratevideo'); const r = await handleAccounts(new Request(url, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://t.test', ...(who ? { cookie: who.cookie } : {}) }, body: JSON.stringify(body) }), url, { route: 'acc-ratevideo', ip: 'clip' + coach++, store: mem, ai }); return { s: r.status, j: await r.json() }; };
 const KEY = { env: { ANTHROPIC_API_KEY: 'test-key' } };
@@ -312,6 +314,8 @@ await t('video rating: sends the frames and cleans the answer', async () => {
   const body = JSON.parse(seen[0].init.body); eq(body.model, 'claude-opus-5-5', 'model'); eq(body.output_config.format.type, 'json_schema', 'structured'); eq(body.fallbacks, 'default', 'fallbacks');
   eq(body.messages[0].content.filter(c => c.type === 'image').length, 8, 'frames'); eq(seen[0].init.headers['x-api-key'], 'test-key', 'key header');
   const by = Object.fromEntries(r.j.skills.map(s => [s.key, s])); eq(r.j.skills.length, 6, 'one row per skill'); eq(by.dribbling.score, 100, 'clamped'); eq(by.shooting.score, null, 'unseen has no score'); eq(by.passing.score, null, 'missing has no score'); if (by.invented) throw new Error('unknown skill kept'); eq(r.j.overall, 80, 'average of observed');
+  const act = Object.fromEntries(r.j.actions.map(a => [a.key, a])); eq(r.j.actions.length, 5, 'one row per action'); eq(act.dribbles.successful, 3, 'successful never above seen'); eq(act.passes.seen, 24, 'count capped by frames'); eq(act.shots.seen, 0, 'missing action is zero'); if (act.invented) throw new Error('unknown action kept');
+  eq(r.j.role, 'Left winger', 'role'); eq(r.j.strengths.length, 3, 'at most three strengths'); if (!/scout/i.test(body.system) || !/Actions to count/.test(body.messages[0].content[0].text)) throw new Error('scout prompt missing');
 });
 await t('video rating: refusals fail cleanly and each account has a daily limit', async () => {
   eq((await rate(clip(), { ...KEY, fetchImpl: modelSays({ stop_reason: 'refusal', content: [] }) }, V)).s, 502, 'refusal');

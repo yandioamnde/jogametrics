@@ -183,9 +183,11 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
   const axes=spec.axes;
   const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
+  /* data-hn/data-hc: when the saved photo is missing or fails, the photo finder looks one up (10c-photos.js) */
+  const hAt=` data-hn="${esc(p.n)}" data-hs="${esc(p.sport||'soccer')}" data-hc="${esc(p.team||'')}"`;
   const photoHtml=pUrl
-    ?`<div class="halo-stage"><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="halo-fb" style="display:none">${fig}</div></div>`
-    :`<div class="halo-stage"><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
+    ?`<div class="halo-stage"${hAt}><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="halo-fb" style="display:none">${fig}</div></div>`
+    :`<div class="halo-stage"${hAt}><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
   const valColHtml=hasVal
     ?`<div class="price-row">
         <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>

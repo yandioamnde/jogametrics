@@ -104,7 +104,7 @@ scripts/               smoke tests + source health check
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.
 
 ## Clip skill rating
-`lib/rubrics.mjs` holds the skills per sport (injected into the page at build time). `POST /api/acc-ratevideo` (`lib/video.mjs`) needs a signed-in adult, explicit consent and `ANTHROPIC_API_KEY`; it accepts 4–24 JPEG frames, asks the model for a JSON-schema answer, clamps and filters it, and enforces 5 ratings per account and `AI_VIDEO_DAILY_LIMIT` (30) per site per day. Without a key the page offers a manual scorecard.
+`lib/rubrics.mjs` holds the skills per sport, each tied to one axis of the player-page radar (ATT, CRE, DEF, TAC, TEC), and the actions counted for scouts (injected into the page at build time). The Video Lab's main output is a scouting report: the radar (average of the observed skills on each axis), skill bars, the likely role, up to three strengths and things to work on, and the actions seen in the frames. The on-device motion numbers and timed sprint are an optional folded section. `POST /api/acc-ratevideo` (`lib/video.mjs`) needs a signed-in adult, explicit consent and `GEMINI_API_KEY` or `ANTHROPIC_API_KEY`; it accepts 4–24 JPEG frames, asks the model for a JSON-schema answer, clamps and filters it (action counts never exceed three per frame, successes never exceed attempts), and enforces 5 ratings per account and `AI_VIDEO_DAILY_LIMIT` (30) per site per day. Without a key the page offers a manual scorecard.
 
 ## Coach profiles
 `scripts/update-coach-details.mjs` writes `public/coach-details.json` (facts from Wikidata, CC0; biography leads from English Wikipedia, CC BY-SA 4.0, linked on the page). Matches by name only are accepted when exactly one human item fits the sport. `src/22-coach.js` loads the file on demand and computes the record since appointment from the embedded football results.
@@ -123,7 +123,7 @@ The site uses Armata for text and headings, and JetBrains Mono for scores and st
 | `src/12-scout.js` | CVs, highlights, marketplace, offers |
 | `src/13-lab.js` | Benchmark lab |
 | `src/15-health.js` | Body map, workload, risk level, prevention checklist |
-| `src/16-videolab.js` | In-browser video frame analysis |
+| `src/16-videolab.js` | Video Lab: AI or self-scored scouting report with skill radar; optional in-browser motion analysis |
 | `src/17-skills.js` | Skills insight, pro dossier, comparison |
 | `src/18-social.js` | Match reviews and lists, direct messages |
 | `lib/ai.mjs` | Optional AI narrative: `GET /api/aireport`, off unless `ANTHROPIC_API_KEY` is set |

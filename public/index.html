@@ -1418,6 +1418,11 @@ body>header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:n
 .vl-over{display:flex;gap:16px;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--line)}
 .vl-over b{font-size:44px;line-height:1;color:var(--link)}.vl-over strong{display:block;font-size:15px}.vl-over span{font-size:12px;display:block;overflow-wrap:anywhere}
 .vl-skill{padding:10px 0;border-bottom:1px solid var(--line)}.vl-skill.off{opacity:.55}
+.vl-radar{display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border-bottom:1px solid var(--line)}.vl-radar .radar{width:min(280px,100%);height:auto}
+.vl-scout{padding:12px 0;border-bottom:1px solid var(--line)}.vl-scout p{margin:4px 0 8px}
+.vl-scout-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.vl-scout ul{margin:4px 0 8px;padding-left:18px}.vl-scout li{margin:2px 0;overflow-wrap:anywhere}
+.vl-acts{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.vl-acts th,.vl-acts td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.vl-acts th:first-child,.vl-acts td:first-child{text-align:left}.vl-acts th{color:var(--ink-3);font-weight:400}
+.vl-more>summary{cursor:pointer;list-style-position:inside}.vl-more[open]>summary{margin-bottom:10px}
 .vl-skill-top{display:flex;justify-content:space-between;gap:10px}
 .vl-bar{height:6px;background:var(--sunk);margin-top:6px}.vl-bar i{display:block;height:100%;background:var(--btn)}
 .vl-why{font-size:12.5px;color:var(--ink-2);margin-top:7px;overflow-wrap:anywhere}.vl-tip{font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
@@ -2389,9 +2394,11 @@ function radar(axes,color='var(--accent)',size=250){const n=axes.length,cx=size/
 function donutRing(pctVal,label,sub=''){const p=clamp(Math.round(pctVal),0,100),r=34,c=2*Math.PI*r,off=c*(1-p/100);
   return `<div class="donut"><svg viewBox="0 0 88 88" width="84" height="84" role="img" aria-label="${esc(label)}: ${p}%"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(0,0,0,0.38)" stroke-width="8"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="48" text-anchor="middle" fill="var(--ink)" font-family="Armata,sans-serif" font-weight="700" font-size="16">${p}%</text></svg><div class="donut-l">${esc(label)}</div>${sub?`<div class="faint" style="font-size:10px">${esc(sub)}</div>`:''}</div>`}
 /* small circular real player avatar with fallback initials */
+/* data-pn lets the photo finder (10c-photos.js) fill it when there is no photo or the saved one fails to load */
 function playerAvatar(p,s=32){const url=typeof playerPhotoUrl==='function'?playerPhotoUrl(p.id):'';const ini=initials(p.n).slice(0,2);
-  if(!url)return `<span class="pav" style="width:${s}px;height:${s}px">${esc(ini)}</span>`;
-  return `<span class="pav" style="width:${s}px;height:${s}px"><span>${esc(ini)}</span><img src="${esc(url)}" alt="${esc(p.n)}" width="${s}" height="${s}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-onload="ok" data-onerror="rm"></span>`}
+  const pa=typeof phAttrs==='function'?phAttrs(p.n,p.sport||'soccer',p.team):'';
+  if(!url)return `<span class="pav"${pa} style="width:${s}px;height:${s}px">${esc(ini)}</span>`;
+  return `<span class="pav"${pa} style="width:${s}px;height:${s}px"><span>${esc(ini)}</span><img src="${esc(url)}" alt="${esc(p.n)}" width="${s}" height="${s}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-onload="ok" data-onerror="rm"></span>`}
 /* preferred foot footprints SVG + red/yellow cards badge (reference UI style) */
 function footIcon(foot){const L=/left|both/i.test(foot||''),R=/right|both/i.test(foot||'')||!L;
   const f1=`<path d="M16 4c4 0 7 4 7 10 0 5-2 9-2 14 0 3 1 5 1 8 0 4-2.5 7-6 7s-5.5-3-5.5-7c0-4 1-7 .5-11-.5-4-1.5-8-1.5-12C9.5 7 12.5 4 16 4z"`;
@@ -3648,9 +3655,11 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
   const axes=spec.axes;
   const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
+  /* data-hn/data-hc: when the saved photo is missing or fails, the photo finder looks one up (10c-photos.js) */
+  const hAt=` data-hn="${esc(p.n)}" data-hs="${esc(p.sport||'soccer')}" data-hc="${esc(p.team||'')}"`;
   const photoHtml=pUrl
-    ?`<div class="halo-stage"><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" data-onerror="swap"><div class="halo-fb" style="display:none">${fig}</div></div>`
-    :`<div class="halo-stage"><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
+    ?`<div class="halo-stage"${hAt}><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" data-onerror="swap"><div class="halo-fb" style="display:none">${fig}</div></div>`
+    :`<div class="halo-stage"${hAt}><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
   const valColHtml=hasVal
     ?`<div class="price-row">
         <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>
@@ -5728,7 +5737,17 @@ function phPump(){
     phLookup(it.n,it.s,it.c).then(u=>{if(u)phApply(u,it.n,it.s);else phKit(it.n,it.s)}).finally(()=>{PH.busy--;PH.queued.delete(phKey(it.n,it.s));phPump()});
   }
 }
+/* the large photo on a player's page: looked up once when it is missing or its saved picture failed */
+function phHalo(){
+  document.querySelectorAll('.halo-stage[data-hn]').forEach(st=>{
+    const img=st.querySelector('img.halo-img');
+    if(st.dataset.phq||(img&&!(img.complete&&!img.naturalWidth)&&img.style.display!=='none'))return;
+    const n=st.dataset.hn,s=st.dataset.hs||'soccer';if(!n||!PH_SPORT[s])return;st.dataset.phq='1';
+    phLookup(n,s,st.dataset.hc||'').then(u=>{if(!u||!st.isConnected)return;
+      let im=img;if(!im){im=document.createElement('img');im.className='halo-img portrait';im.alt=n;im.referrerPolicy='no-referrer';im.dataset.onerror='swap';st.insertBefore(im,st.querySelector('.halo-fb'))}
+      im.className='halo-img '+(/\/cutout\//.test(u)?'cutout':'portrait');im.src=u;im.style.display='';const fb=st.querySelector('.halo-fb');if(fb)fb.style.display='none'}).catch(()=>{})})}
 function phScan(){
+  phHalo();
   document.querySelectorAll('[data-pn]').forEach(el=>{
     if(el.querySelector('img'))return;
     const n=el.dataset.pn,s=el.dataset.ps,c=el.dataset.pc||'';if(!n||!PH_SPORT[s])return;
@@ -5741,7 +5760,8 @@ function phScan(){
 let _phT=null;const phSoon=()=>{clearTimeout(_phT);_phT=setTimeout(phScan,250)};
 new MutationObserver(phSoon).observe(document.body,{childList:true,subtree:true});
 /* an image that fails to load is removed by the CSP shim; look for a better one */
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('[data-pn]')){if(t.closest('[data-pfound]'))PH.bad.add(t.src);phSoon()}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('halo-img')){phSoon();return}
+  if(t&&t.tagName==='IMG'&&t.closest&&t.closest('[data-pn]')){if(t.closest('[data-pfound]'))PH.bad.add(t.src);phSoon()}},true);
 phSoon();
 const phAttrs=(name,sport,club)=>name&&sport?` data-pn="${esc(name)}" data-ps="${esc(sport)}"${club?` data-pc="${esc(club)}"`:''}`:'';
 
@@ -6852,19 +6872,20 @@ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closes
 
 /* === 16-videolab.js === */
 /* =====================================================================
-   AI Video Lab (#videolab) — two layers over a whole clip.
-   1. In the browser (<video> + <canvas>): how much of the picture moves, bursts, rhythm
-      and coverage, plus an optional timed sprint. The video file never leaves the device.
-   2. Skill rating per sport (dribbling, movement, shooting …): either an AI rating, which
-      sends sampled still frames to the server's model when the user asks for it, or a
-      scorecard the user fills in while watching. Motion numbers alone never rate a skill.
+   AI Video Lab (#videolab) — a scouting report from a whole clip.
+   1. Main: skills per sport (lib/rubrics.mjs), shown as the five-axis radar used on player
+      pages, plus scout notes (role, strengths, actions seen). Either an AI rating, which sends
+      sampled still frames to the server's model when the user asks, or a scorecard the user
+      fills in while watching.
+   2. Optional, folded away: in-browser motion numbers (work rate, bursts, a timed sprint).
+      They also pick the busiest moments for the AI frames. The video file never leaves the device.
    ===================================================================== */
 const VL={src:'sample',sample:'sprint',file:null,url:'',busy:false,progress:0,result:null,t0:null,t1:null,dist:20,
   sport:'',tab:'ai',player:'',consent:false,card:{},rating:null,status:null,asking:false,rbusy:'',rerr:''};
 const VL_MAX_S=180,VL_AI_FRAMES=20;
 const VL_SAMPLES={sprint:'Sample: sprint drill',rondo:'Sample: rondo',jog:'Sample: recovery jog'};
 const VL_W=160,VL_H=90;
-const VL_RUBRICS={"soccer":[["dribbling","Dribbling","close control while carrying the ball, changes of direction, beating a defender"],["movement","Movement","runs off the ball, acceleration, agility, finding space"],["shooting","Shooting","technique, body shape and outcome of shots"],["passing","Passing","choice, weight and accuracy of passes"],["firsttouch","First touch","control when receiving, setting up the next action"],["defending","Defending","pressing, positioning, tackling and recovery"]],"basketball":[["dribbling","Ball handling","dribble control, changes of pace and hand, protecting the ball"],["movement","Movement","cuts, spacing, quickness and balance"],["shooting","Shooting","form, balance, release and outcome of shots"],["passing","Passing","vision, timing and accuracy"],["finishing","Finishing at the rim","layups and finishes through contact"],["defending","Defense","stance, footwork, contesting and rebounding"]],"hockey":[["skating","Skating","stride, edge work, speed and agility"],["puckhandling","Puck handling","stickhandling, protection and dekes"],["shooting","Shooting","release, technique and outcome of shots"],["passing","Passing","accuracy, timing and receiving"],["movement","Positioning","movement without the puck and reading play"],["defending","Defensive play","gap control, stick checks and battles"]],"tennis":[["movement","Footwork","split step, court coverage, recovery and balance"],["serve","Serve","toss, motion and placement"],["forehand","Forehand","preparation, contact point and follow-through"],["backhand","Backhand","preparation, contact point and follow-through"],["net","Net play","volleys, overheads and approach"],["selection","Shot selection","choosing and building points"]],"volleyball":[["movement","Movement","ready position, quickness and transitions"],["serving","Serving","toss, contact and placement"],["reception","Passing and reception","platform, control and accuracy"],["setting","Setting","hand position, location and decisions"],["attacking","Attacking","approach, jump timing, contact and shot choice"],["blocking","Blocking and defence","reading, timing at the net and digging"]]};
+const VL_RUBRICS={"soccer":[["shooting","Shooting and finishing","technique, body shape, placement and outcome of shots","ATT"],["dribbling","Dribbling and 1v1","close control while carrying the ball, beating a defender","ATT"],["passing","Passing and chance creation","choice, weight and accuracy of passes, passes that break lines or create chances","CRE"],["firsttouch","First touch and ball control","control when receiving, setting up the next action, use of both feet","TEC"],["defending","Defending and duels","tackling, interceptions, pressing the ball, winning duels","DEF"],["positioning","Positioning and decisions","scanning, finding space, body orientation, choosing the right option","TAC"]],"basketball":[["shooting","Shooting","form, balance, release and outcome of shots","ATT"],["finishing","Finishing at the rim","layups and finishes through contact","ATT"],["passing","Passing and playmaking","vision, timing and accuracy of passes, creating shots for others","CRE"],["dribbling","Ball handling","dribble control, changes of hand, protecting the ball","TEC"],["defending","Defense and rebounding","stance, contesting shots, steals, blocks and boxing out","DEF"],["iq","Basketball IQ","spacing, reads in the pick and roll, help defence, shot selection","TAC"]],"hockey":[["shooting","Shooting","release, technique and outcome of shots","ATT"],["passing","Passing and playmaking","accuracy, timing and creativity of passes","CRE"],["puckhandling","Puck handling","stickhandling, protection and dekes","TEC"],["skating","Skating technique","edge work, balance and posture with the puck","TEC"],["defending","Defensive play","gap control, stick checks, battles and blocked shots","DEF"],["movement","Positioning and reads","position without the puck, support and reading play","TAC"]],"tennis":[["serve","Serve","toss, motion and placement","ATT"],["net","Net play","volleys, overheads and approach","ATT"],["variety","Variety and touch","slice, drop shots, angles and changes of pace","CRE"],["forehand","Forehand","preparation, contact point and follow-through","TEC"],["backhand","Backhand","preparation, contact point and follow-through","TEC"],["movement","Defence and court position","split step, recovery position and balance when defending","DEF"],["selection","Shot selection","choosing and building points","TAC"]],"volleyball":[["attacking","Attacking","approach, jump timing, contact and shot choice","ATT"],["serving","Serving","toss, contact and placement","ATT"],["setting","Setting","hand position, location and decisions","CRE"],["reception","Passing and reception","platform, control and accuracy","TEC"],["blocking","Blocking and defence","timing at the net and digging","DEF"],["reading","Reading the game","ready position, anticipation and positioning between plays","TAC"]]};
 /* synthetic clips drawn on canvas, so the flow can be tried without a file */
 function vlDrawSample(ctx,kind,t){ctx.fillStyle='#1d3b28';ctx.fillRect(0,0,VL_W,VL_H);const dot=(x,y,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()};
   if(kind==='sprint'){const c=t%4,p=c<2?(c/2)**1.6:1-(c-2)/2*.35;dot(12+p*136,45+Math.sin(t*14)*2,'#fff')}
@@ -6900,7 +6921,7 @@ function vlReport(r){const sp=vlSpeed();const kpi=(v,l)=>`<div class="card dh-kp
     ${r.camera?'<div class="note">A large part of the picture changed at once. A moving camera inflates these numbers: film from a fixed position.</div>':''}
     <div class="dh-kpis">${kpi(r.score,'Overall video score (0–100)')}${kpi(sp&&sp.kmh?sp.kmh+' km/h':'not timed','Sprint speed (timed)')}${kpi(r.accel,'Agility / acceleration index')}${kpi(r.workRate+'%','Work rate (time moving)')}${kpi(r.tempo+'/min','Action tempo (bursts)')}${kpi(r.intensity,'Motion intensity')}${kpi(r.coverage+'%','Frame coverage')}${kpi(r.cadence+'/s','Movement rhythm')}</div>
     ${vlChart(r)}
-    <p class="faint" style="font-size:12px">The indices compare movement within the picture and depend on camera distance and angle, so compare clips filmed the same way. These numbers do not detect passes, dribbles or shots: use the skill rating below for those. "Video-checked" means a clip was analysed on your device; it does not verify identity, age or ability.</p>
+    <p class="faint" style="font-size:12px">The indices compare movement within the picture and depend on camera distance and angle, so compare clips filmed the same way. These numbers do not detect passes, dribbles or shots: use the skill radar above for those. "Video-checked" means a clip was analysed on your device; it does not verify identity, age or ability.</p>
     <div class="btns"><button class="btn pri" data-vl="apply">${r.source==='sample'?'Apply to Profile (sample: no badge, no boost)':'Apply to Profile & Boost Scout Visibility'}</button></div></div>`}
 /* ---------- skill rating for the whole clip ---------- */
 const vlSport=()=>{if(!VL_RUBRICS[VL.sport]){const me=scById('me');VL.sport=VL_RUBRICS[me&&me.sport]?me.sport:'soccer'}return VL.sport};
@@ -6923,7 +6944,7 @@ function vlAskStatus(){if(VL.asking||VL.status)return;VL.asking=true;acApi('vide
 async function vlRateAI(){if(VL.rbusy||VL.busy)return;
   if(VL.player.trim().length<3){VL.rerr='Describe which athlete to rate, for example "blue shirt, number 10".';render();return}
   if(!VL.consent){VL.rerr='Tick the box to allow frames to be sent to the AI service.';render();return}
-  VL.rerr='';const url=VL.url,sport=vlSport();
+  VL.rerr='';const url=VL.url,sport=vlSport();VL.src='upload';
   try{if(!VL.result||VL.result.source!=='upload')await vlAnalyze();if(!VL.result||VL.url!==url)return;
     VL.rbusy='Picking frames from across the clip…';render();const frames=await vlFrames(url,vlTimes(VL.result));if(frames.length<4)throw new Error('Not enough usable frames in this clip.');
     VL.rbusy='The AI is watching '+frames.length+' frames. This can take a minute…';render();
@@ -6933,10 +6954,27 @@ async function vlRateAI(){if(VL.rbusy||VL.busy)return;
   VL.rbusy='';render()}
 function vlCardRating(){const sport=vlSport(),skills=VL_RUBRICS[sport].map(([key,label])=>{const c=VL.card[sport+'.'+key]||{};return{key,label,observed:!!c.seen,score:c.seen?c.score:null}});
   const seen=skills.filter(s=>s.observed);return{sport,method:'self',skills,overall:seen.length?Math.round(seen.reduce((a,s)=>a+s.score,0)/seen.length):null}}
+/* the five axes on every player page; each skill in lib/rubrics.mjs belongs to one */
+const VL_AXES=[['ATT','Attacking'],['CRE','Creativity'],['DEF','Defending'],['TAC','Tactical'],['TEC','Technical']];
+function vlAxes(r){const axisOf=Object.fromEntries((VL_RUBRICS[r.sport]||[]).map(s=>[s[0],s[3]]));
+  return VL_AXES.map(([c,l])=>{const v=(r.skills||[]).filter(s=>s.observed&&axisOf[s.key]===c).map(s=>+s.score);return[c,l,v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null]})}
+function vlRadar(r){const ax=vlAxes(r),miss=ax.filter(a=>a[2]==null);
+  if(miss.length===ax.length)return'';
+  return `<div class="vl-radar">${radar(ax.map(([c,l,v])=>[c,l,v==null?0:v]))}${miss.length?`<div class="faint" style="font-size:12px;text-align:center">Not seen in this clip: ${miss.map(a=>esc(a[1])).join(', ')}</div>`:''}</div>`}
+function vlScout(r){const acts=(r.actions||[]).filter(a=>a.seen>0);
+  if(!r.role&&!(r.strengths||[]).length&&!(r.improve||[]).length&&!acts.length)return'';
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  return `<div class="vl-scout"><div class="blk-h">Scout notes <span>from the frames only</span></div>
+    ${r.role?`<p><b>Likely role:</b> ${esc(r.role)}</p>`:''}
+    <div class="vl-scout-cols">${(r.strengths||[]).length?`<div><b>Strengths</b><ul>${li(r.strengths)}</ul></div>`:''}${(r.improve||[]).length?`<div><b>To work on</b><ul>${li(r.improve)}</ul></div>`:''}</div>
+    ${acts.length?`<table class="vl-acts"><thead><tr><th>Action</th><th>Seen</th><th>Succeeded</th></tr></thead><tbody>${acts.map(a=>`<tr><td>${esc(a.label)}</td><td class="mono">${+a.seen}</td><td class="mono">${+a.successful}</td></tr>`).join('')}</tbody></table>
+      <div class="faint" style="font-size:12px">Counted in ${+r.frames||0} still frames, not a full match record. "Succeeded" counts only outcomes the frames show.</div>`:''}</div>`}
 function vlRatingCard(r){const ai=r.method==='ai';
-  return `<div class="card pad vl-rating"><div class="blk-h">${esc(SPORTS[r.sport])} skill rating <span>${ai?`AI estimate from ${+r.frames||0} frames`:'your own scorecard, not AI'}</span></div>
+  return `<div class="card pad vl-rating"><div class="blk-h">${esc(SPORTS[r.sport])} scouting report <span>${ai?`AI estimate from ${+r.frames||0} frames`:'your own scorecard, not AI'}</span></div>
     ${ai&&r.subjectFound===false?'<div class="note">The AI could not find the athlete you described. Try a clearer description or a clip where they are easier to see.</div>':''}
     <div class="vl-over"><b class="mono">${r.overall==null?'–':+r.overall}</b><div><strong>${r.overall==null?'Nothing rated':vlBand(r.overall)}</strong><span class="faint">${esc(ai?'Average of the skills the frames showed':'Average of the skills you marked as seen')}${r.player?' · '+esc(r.player):''}</span></div></div>
+    ${vlRadar(r)}
+    ${ai?vlScout(r):''}
     ${r.skills.map(s=>`<div class="vl-skill${s.observed?'':' off'}"><div class="vl-skill-top"><span>${esc(s.label)}</span><b class="mono">${s.observed?+s.score:'not seen'}</b></div><div class="vl-bar" aria-hidden="true"><i style="width:${s.observed?+s.score:0}%"></i></div>
       ${ai&&s.observed?`<div class="vl-why">${esc(s.evidence)} <span class="chip">${esc(s.confidence)} confidence</span></div>${s.tip?`<div class="vl-tip">To improve: ${esc(s.tip)}</div>`:''}`:''}</div>`).join('')}
     ${r.summary?`<p class="muted">${esc(r.summary)}</p>`:''}
@@ -6946,11 +6984,11 @@ function vlAiPanel(){const u=acUser();
   if(!u.adult)return '<p class="muted">AI rating is for accounts aged 18 or over. You can use the scorecard.</p>';
   vlAskStatus();if(!VL.status)return '<p class="muted" role="status">Checking the AI service…</p>';
   if(!VL.status.configured)return `<div class="note"><b>AI rating is switched off on this server.</b> The site owner needs to add an AI key (Google or Anthropic). ${VL.status.error?esc(VL.status.error):'The scorecard works without it.'}</div>`;
-  if(VL.src!=='upload'||!VL.url)return '<p class="muted">Choose "My video" above and pick a clip. The built-in sample clips are only dots, so there is nothing to rate.</p>';
+  if(!VL.url)return '<p class="muted">Pick a video file above. A match or training clip where the athlete is clearly visible works best.</p>';
   return `<div class="ac-form flat"><label>Which athlete should be rated?<input data-vlr="player" maxlength="160" value="${esc(VL.player)}" placeholder="blue shirt, number 10"></label>
     <label class="chk"><input type="checkbox" data-vlr="consent" ${VL.consent?'checked':''}> Send up to ${VL_AI_FRAMES} still frames from this clip and my description to ${VL.status.provider==='google'?"Google's Gemini AI to rate it. Google may use what is sent to improve its products, and people there may review it.":"Anthropic's AI to rate it."} Everyone clearly visible has agreed to this.</label>
     ${VL.rerr?`<div class="ac-err" role="alert">${esc(VL.rerr)}</div>`:''}
-    <button class="btn pri" data-vl="rate" ${VL.rbusy||VL.busy?'disabled':''}>${VL.rbusy?'Rating…':'Rate the whole clip with AI'}</button>
+    <button class="btn pri" data-vl="rate" ${VL.rbusy||VL.busy?'disabled':''}>${VL.rbusy?'Rating…':'Write a scouting report with AI'}</button>
     <div class="faint" role="status" style="font-size:12px">${esc(VL.rbusy||`Up to ${VL.status.perDay} ratings a day.`)}</div></div>`}
 function vlScorecard(){const sport=vlSport();
   return `<p class="muted">Watch the clip, mark each skill you saw and score it. This is your judgement, not an AI's.</p>
@@ -6958,7 +6996,7 @@ function vlScorecard(){const sport=vlSport();
     <div class="btns"><button class="btn pri" data-vl="savecard">Save scorecard</button></div>`}
 function vlRatingSection(){const sport=vlSport();
   const saved=storageAdapter.list('ratings').filter(a=>a.owner==='me').sort((a,b)=>b.ts-a.ts);
-  return `<div class="card pad" style="margin-top:12px" id="vlrate"><div class="blk-h">Rate the whole clip <span>${VL_RUBRICS[sport].map(s=>s[1].toLowerCase()).join(', ')}</span></div>
+  return `<div class="card pad" style="margin-top:12px" id="vlrate"><div class="blk-h">Skill radar and scout notes <span>${VL_RUBRICS[sport].map(s=>s[1].toLowerCase()).join(', ')}</span></div>
     <div class="seg" role="group"><button class="${VL.tab==='ai'?'on':''}" data-vl="tab" data-v="ai">AI rating</button><button class="${VL.tab==='card'?'on':''}" data-vl="tab" data-v="card">Scorecard</button></div>
     <div class="vl-panel">${VL.tab==='ai'?vlAiPanel():vlScorecard()}</div></div>
     ${VL.rating?vlRatingCard(VL.rating):''}
@@ -6966,17 +7004,22 @@ function vlRatingSection(){const sport=vlSport();
 function vVideoLab(){
   if(jmRole()!=='player')return scPage('videolab','AI Video Lab','Switch to the Player role to analyse your own clips.','<div class="card empty"><button class="btn pri" data-role="player">Switch to Player</button></div>');
   const saved=storageAdapter.list('analyses').filter(a=>a.owner==='me').sort((a,b)=>b.ts-a.ts);const sp=vlSpeed();
-  return scPage('videolab','AI Video Lab','Analyse a training or match clip and rate its skills. Motion analysis runs in your browser; the video file is never uploaded. AI rating sends still frames, only when you ask.',
-  `<div class="card pad"><div class="sc-filters"><label>Sport <select data-vls="sport">${Object.keys(VL_RUBRICS).map(s=>`<option value="${s}" ${vlSport()===s?'selected':''}>${esc(SPORTS[s])}</option>`).join('')}</select></label><div class="seg"><button class="${VL.src==='sample'?'on':''}" data-vl="src" data-v="sample">Sample clips</button><button class="${VL.src==='upload'?'on':''}" data-vl="src" data-v="upload">My video</button></div>
-    ${VL.src==='sample'?`<label>Clip <select data-vls="sample">${Object.entries(VL_SAMPLES).map(([k,l])=>`<option value="${k}" ${VL.sample===k?'selected':''}>${l}</option>`).join('')}</select></label>`:`<label>Video file (the whole clip, up to 3 minutes) <input type="file" accept="video/*" data-vls="file"></label>`}
-    <button class="btn pri" data-vl="run" ${VL.busy||(VL.src==='upload'&&!VL.url)?'disabled':''}>${VL.busy?'Analysing…':'Analyse movement'}</button></div>
-    ${VL.src==='upload'&&VL.url?`<video id="vlvid" class="sc-frame" controls muted src="${esc(VL.url)}"></video>
-      <div class="sc-filters" style="padding:0"><label>Measured distance (m) <input type="number" min="5" max="100" data-vls="dist" value="${VL.dist}"></label><button class="btn sm" data-vl="mark0">Mark sprint start${VL.t0!=null?` (${VL.t0.toFixed(2)}s)`:''}</button><button class="btn sm" data-vl="mark1">Mark sprint finish${VL.t1!=null?` (${VL.t1.toFixed(2)}s)`:''}</button><span id="vlsp" class="mono">${sp?sp.err?esc(sp.err):sp.kmh+' km/h average':''}</span></div>
-      <div class="faint" style="font-size:12px">Optional timing gate: measure a distance on the pitch, then pause on the frames where you cross each line.</div>`:''}
-    ${VL.busy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}</div>
-    ${VL.result?vlReport(VL.result):''}
+  return scPage('videolab','AI Video Lab','Turn a match or training clip into a scouting report: a skill radar like the one on every player page, the actions seen and scout notes. AI rating sends still frames, only when you ask; the video file itself is never uploaded.',
+  `<div class="card pad"><div class="sc-filters"><label>Sport <select data-vls="sport">${Object.keys(VL_RUBRICS).map(s=>`<option value="${s}" ${vlSport()===s?'selected':''}>${esc(SPORTS[s])}</option>`).join('')}</select></label>
+    <label>Video file (the whole clip, up to 3 minutes) <input type="file" accept="video/*" data-vls="file"></label></div>
+    ${VL.url?`<video id="vlvid" class="sc-frame" controls muted src="${esc(VL.url)}"></video>`:''}
+    ${VL.busy&&VL.rbusy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}</div>
     ${vlRatingSection()}
-    <h2 class="dh-h2">Saved movement analyses</h2><div class="card dh-list">${saved.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto auto"><span>${esc(fmtDate(a.ts))} · ${a.source==='sample'?'sample clip':'uploaded clip'}</span><b class="mono">${a.score}</b><button class="btn sm" data-vl="del" data-id="${esc(a.id)}">Remove</button></div>`).join('')||'<div class="empty">None yet.</div>'}</div>`)}
+    <details class="card pad vl-more" id="vlmore" style="margin-top:12px"${VL.more?' open':''}><summary><b>Movement data</b> <span class="faint">optional · on-device motion, work rate and a timed sprint</span></summary>
+      <div class="sc-filters"><div class="seg"><button class="${VL.src==='sample'?'on':''}" data-vl="src" data-v="sample">Sample clips</button><button class="${VL.src==='upload'?'on':''}" data-vl="src" data-v="upload">My video</button></div>
+      ${VL.src==='sample'?`<label>Clip <select data-vls="sample">${Object.entries(VL_SAMPLES).map(([k,l])=>`<option value="${k}" ${VL.sample===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+      <button class="btn" data-vl="run" ${VL.busy||(VL.src==='upload'&&!VL.url)?'disabled':''}>${VL.busy?'Analysing…':'Analyse movement'}</button></div>
+      ${VL.src==='upload'&&VL.url?`<div class="sc-filters" style="padding:0"><label>Measured distance (m) <input type="number" min="5" max="100" data-vls="dist" value="${VL.dist}"></label><button class="btn sm" data-vl="mark0">Mark sprint start${VL.t0!=null?` (${VL.t0.toFixed(2)}s)`:''}</button><button class="btn sm" data-vl="mark1">Mark sprint finish${VL.t1!=null?` (${VL.t1.toFixed(2)}s)`:''}</button><span id="vlsp" class="mono">${sp?sp.err?esc(sp.err):sp.kmh+' km/h average':''}</span></div>
+      <div class="faint" style="font-size:12px">Optional timing gate: measure a distance on the pitch, then pause the video above on the frames where you cross each line.</div>`:''}
+      ${VL.busy&&!VL.rbusy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}
+      ${VL.result?vlReport(VL.result):''}
+      <h2 class="dh-h2">Saved movement analyses</h2><div class="card dh-list">${saved.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto auto"><span>${esc(fmtDate(a.ts))} · ${a.source==='sample'?'sample clip':'uploaded clip'}</span><b class="mono">${a.score}</b><button class="btn sm" data-vl="del" data-id="${esc(a.id)}">Remove</button></div>`).join('')||'<div class="empty">None yet.</div>'}</div></details>`)}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='vlmore')VL.more=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vl]');if(!b)return;const a=b.dataset.vl;
   if(a==='src'){VL.src=b.dataset.v;VL.result=null;VL.rating=null;render()}
   else if(a==='tab'){VL.tab=b.dataset.v;render()}
@@ -6994,7 +7037,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
   if(k==='sample'){VL.sample=t.value;VL.result=null;render()}
   else if(k==='sport'){VL.sport=t.value;VL.rating=null;VL.rerr='';render()}
   else if(k==='dist'){VL.dist=+t.value;const sp=vlSpeed(),s=document.getElementById('vlsp');if(s)s.textContent=sp?sp.err||sp.kmh+' km/h average':''}
-  else if(k==='file'&&t.files[0]){const f=t.files[0];if(!/^video\//.test(f.type)||f.size>200e6){toast('Choose a video file under 200 MB');return}if(VL.url)URL.revokeObjectURL(VL.url);VL.url=URL.createObjectURL(f);VL.t0=VL.t1=null;VL.result=null;VL.rating=null;VL.consent=false;VL.rerr='';render()}});
+  else if(k==='file'&&t.files[0]){const f=t.files[0];if(!/^video\//.test(f.type)||f.size>200e6){toast('Choose a video file under 200 MB');return}if(VL.url)URL.revokeObjectURL(VL.url);VL.url=URL.createObjectURL(f);VL.src='upload';VL.t0=VL.t1=null;VL.result=null;VL.rating=null;VL.consent=false;VL.rerr='';render()}});
 /* rating inputs keep their values in VL without redrawing the page under the user */
 const vlInput=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vlr)return;const k=t.dataset.vlr;
   if(k==='player')VL.player=t.value;else if(k==='consent')VL.consent=t.checked;

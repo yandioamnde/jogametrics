@@ -1,10 +1,11 @@
 /* =====================================================================
-   AI Video Lab (#videolab) — two layers over a whole clip.
-   1. In the browser (<video> + <canvas>): how much of the picture moves, bursts, rhythm
-      and coverage, plus an optional timed sprint. The video file never leaves the device.
-   2. Skill rating per sport (dribbling, movement, shooting …): either an AI rating, which
-      sends sampled still frames to the server's model when the user asks for it, or a
-      scorecard the user fills in while watching. Motion numbers alone never rate a skill.
+   AI Video Lab (#videolab) — a scouting report from a whole clip.
+   1. Main: skills per sport (lib/rubrics.mjs), shown as the five-axis radar used on player
+      pages, plus scout notes (role, strengths, actions seen). Either an AI rating, which sends
+      sampled still frames to the server's model when the user asks, or a scorecard the user
+      fills in while watching.
+   2. Optional, folded away: in-browser motion numbers (work rate, bursts, a timed sprint).
+      They also pick the busiest moments for the AI frames. The video file never leaves the device.
    ===================================================================== */
 const VL={src:'sample',sample:'sprint',file:null,url:'',busy:false,progress:0,result:null,t0:null,t1:null,dist:20,
   sport:'',tab:'ai',player:'',consent:false,card:{},rating:null,status:null,asking:false,rbusy:'',rerr:''};
@@ -47,7 +48,7 @@ function vlReport(r){const sp=vlSpeed();const kpi=(v,l)=>`<div class="card dh-kp
     ${r.camera?'<div class="note">A large part of the picture changed at once. A moving camera inflates these numbers: film from a fixed position.</div>':''}
     <div class="dh-kpis">${kpi(r.score,'Overall video score (0–100)')}${kpi(sp&&sp.kmh?sp.kmh+' km/h':'not timed','Sprint speed (timed)')}${kpi(r.accel,'Agility / acceleration index')}${kpi(r.workRate+'%','Work rate (time moving)')}${kpi(r.tempo+'/min','Action tempo (bursts)')}${kpi(r.intensity,'Motion intensity')}${kpi(r.coverage+'%','Frame coverage')}${kpi(r.cadence+'/s','Movement rhythm')}</div>
     ${vlChart(r)}
-    <p class="faint" style="font-size:12px">The indices compare movement within the picture and depend on camera distance and angle, so compare clips filmed the same way. These numbers do not detect passes, dribbles or shots: use the skill rating below for those. "Video-checked" means a clip was analysed on your device; it does not verify identity, age or ability.</p>
+    <p class="faint" style="font-size:12px">The indices compare movement within the picture and depend on camera distance and angle, so compare clips filmed the same way. These numbers do not detect passes, dribbles or shots: use the skill radar above for those. "Video-checked" means a clip was analysed on your device; it does not verify identity, age or ability.</p>
     <div class="btns"><button class="btn pri" data-vl="apply">${r.source==='sample'?'Apply to Profile (sample: no badge, no boost)':'Apply to Profile & Boost Scout Visibility'}</button></div></div>`}
 /* ---------- skill rating for the whole clip ---------- */
 const vlSport=()=>{if(!VL_RUBRICS[VL.sport]){const me=scById('me');VL.sport=VL_RUBRICS[me&&me.sport]?me.sport:'soccer'}return VL.sport};
@@ -70,7 +71,7 @@ function vlAskStatus(){if(VL.asking||VL.status)return;VL.asking=true;acApi('vide
 async function vlRateAI(){if(VL.rbusy||VL.busy)return;
   if(VL.player.trim().length<3){VL.rerr='Describe which athlete to rate, for example "blue shirt, number 10".';render();return}
   if(!VL.consent){VL.rerr='Tick the box to allow frames to be sent to the AI service.';render();return}
-  VL.rerr='';const url=VL.url,sport=vlSport();
+  VL.rerr='';const url=VL.url,sport=vlSport();VL.src='upload';
   try{if(!VL.result||VL.result.source!=='upload')await vlAnalyze();if(!VL.result||VL.url!==url)return;
     VL.rbusy='Picking frames from across the clip…';render();const frames=await vlFrames(url,vlTimes(VL.result));if(frames.length<4)throw new Error('Not enough usable frames in this clip.');
     VL.rbusy='The AI is watching '+frames.length+' frames. This can take a minute…';render();
@@ -80,10 +81,27 @@ async function vlRateAI(){if(VL.rbusy||VL.busy)return;
   VL.rbusy='';render()}
 function vlCardRating(){const sport=vlSport(),skills=VL_RUBRICS[sport].map(([key,label])=>{const c=VL.card[sport+'.'+key]||{};return{key,label,observed:!!c.seen,score:c.seen?c.score:null}});
   const seen=skills.filter(s=>s.observed);return{sport,method:'self',skills,overall:seen.length?Math.round(seen.reduce((a,s)=>a+s.score,0)/seen.length):null}}
+/* the five axes on every player page; each skill in lib/rubrics.mjs belongs to one */
+const VL_AXES=[['ATT','Attacking'],['CRE','Creativity'],['DEF','Defending'],['TAC','Tactical'],['TEC','Technical']];
+function vlAxes(r){const axisOf=Object.fromEntries((VL_RUBRICS[r.sport]||[]).map(s=>[s[0],s[3]]));
+  return VL_AXES.map(([c,l])=>{const v=(r.skills||[]).filter(s=>s.observed&&axisOf[s.key]===c).map(s=>+s.score);return[c,l,v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null]})}
+function vlRadar(r){const ax=vlAxes(r),miss=ax.filter(a=>a[2]==null);
+  if(miss.length===ax.length)return'';
+  return `<div class="vl-radar">${radar(ax.map(([c,l,v])=>[c,l,v==null?0:v]))}${miss.length?`<div class="faint" style="font-size:12px;text-align:center">Not seen in this clip: ${miss.map(a=>esc(a[1])).join(', ')}</div>`:''}</div>`}
+function vlScout(r){const acts=(r.actions||[]).filter(a=>a.seen>0);
+  if(!r.role&&!(r.strengths||[]).length&&!(r.improve||[]).length&&!acts.length)return'';
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  return `<div class="vl-scout"><div class="blk-h">Scout notes <span>from the frames only</span></div>
+    ${r.role?`<p><b>Likely role:</b> ${esc(r.role)}</p>`:''}
+    <div class="vl-scout-cols">${(r.strengths||[]).length?`<div><b>Strengths</b><ul>${li(r.strengths)}</ul></div>`:''}${(r.improve||[]).length?`<div><b>To work on</b><ul>${li(r.improve)}</ul></div>`:''}</div>
+    ${acts.length?`<table class="vl-acts"><thead><tr><th>Action</th><th>Seen</th><th>Succeeded</th></tr></thead><tbody>${acts.map(a=>`<tr><td>${esc(a.label)}</td><td class="mono">${+a.seen}</td><td class="mono">${+a.successful}</td></tr>`).join('')}</tbody></table>
+      <div class="faint" style="font-size:12px">Counted in ${+r.frames||0} still frames, not a full match record. "Succeeded" counts only outcomes the frames show.</div>`:''}</div>`}
 function vlRatingCard(r){const ai=r.method==='ai';
-  return `<div class="card pad vl-rating"><div class="blk-h">${esc(SPORTS[r.sport])} skill rating <span>${ai?`AI estimate from ${+r.frames||0} frames`:'your own scorecard, not AI'}</span></div>
+  return `<div class="card pad vl-rating"><div class="blk-h">${esc(SPORTS[r.sport])} scouting report <span>${ai?`AI estimate from ${+r.frames||0} frames`:'your own scorecard, not AI'}</span></div>
     ${ai&&r.subjectFound===false?'<div class="note">The AI could not find the athlete you described. Try a clearer description or a clip where they are easier to see.</div>':''}
     <div class="vl-over"><b class="mono">${r.overall==null?'–':+r.overall}</b><div><strong>${r.overall==null?'Nothing rated':vlBand(r.overall)}</strong><span class="faint">${esc(ai?'Average of the skills the frames showed':'Average of the skills you marked as seen')}${r.player?' · '+esc(r.player):''}</span></div></div>
+    ${vlRadar(r)}
+    ${ai?vlScout(r):''}
     ${r.skills.map(s=>`<div class="vl-skill${s.observed?'':' off'}"><div class="vl-skill-top"><span>${esc(s.label)}</span><b class="mono">${s.observed?+s.score:'not seen'}</b></div><div class="vl-bar" aria-hidden="true"><i style="width:${s.observed?+s.score:0}%"></i></div>
       ${ai&&s.observed?`<div class="vl-why">${esc(s.evidence)} <span class="chip">${esc(s.confidence)} confidence</span></div>${s.tip?`<div class="vl-tip">To improve: ${esc(s.tip)}</div>`:''}`:''}</div>`).join('')}
     ${r.summary?`<p class="muted">${esc(r.summary)}</p>`:''}
@@ -93,11 +111,11 @@ function vlAiPanel(){const u=acUser();
   if(!u.adult)return '<p class="muted">AI rating is for accounts aged 18 or over. You can use the scorecard.</p>';
   vlAskStatus();if(!VL.status)return '<p class="muted" role="status">Checking the AI service…</p>';
   if(!VL.status.configured)return `<div class="note"><b>AI rating is switched off on this server.</b> The site owner needs to add an AI key (Google or Anthropic). ${VL.status.error?esc(VL.status.error):'The scorecard works without it.'}</div>`;
-  if(VL.src!=='upload'||!VL.url)return '<p class="muted">Choose "My video" above and pick a clip. The built-in sample clips are only dots, so there is nothing to rate.</p>';
+  if(!VL.url)return '<p class="muted">Pick a video file above. A match or training clip where the athlete is clearly visible works best.</p>';
   return `<div class="ac-form flat"><label>Which athlete should be rated?<input data-vlr="player" maxlength="160" value="${esc(VL.player)}" placeholder="blue shirt, number 10"></label>
     <label class="chk"><input type="checkbox" data-vlr="consent" ${VL.consent?'checked':''}> Send up to ${VL_AI_FRAMES} still frames from this clip and my description to ${VL.status.provider==='google'?"Google's Gemini AI to rate it. Google may use what is sent to improve its products, and people there may review it.":"Anthropic's AI to rate it."} Everyone clearly visible has agreed to this.</label>
     ${VL.rerr?`<div class="ac-err" role="alert">${esc(VL.rerr)}</div>`:''}
-    <button class="btn pri" data-vl="rate" ${VL.rbusy||VL.busy?'disabled':''}>${VL.rbusy?'Rating…':'Rate the whole clip with AI'}</button>
+    <button class="btn pri" data-vl="rate" ${VL.rbusy||VL.busy?'disabled':''}>${VL.rbusy?'Rating…':'Write a scouting report with AI'}</button>
     <div class="faint" role="status" style="font-size:12px">${esc(VL.rbusy||`Up to ${VL.status.perDay} ratings a day.`)}</div></div>`}
 function vlScorecard(){const sport=vlSport();
   return `<p class="muted">Watch the clip, mark each skill you saw and score it. This is your judgement, not an AI's.</p>
@@ -105,7 +123,7 @@ function vlScorecard(){const sport=vlSport();
     <div class="btns"><button class="btn pri" data-vl="savecard">Save scorecard</button></div>`}
 function vlRatingSection(){const sport=vlSport();
   const saved=storageAdapter.list('ratings').filter(a=>a.owner==='me').sort((a,b)=>b.ts-a.ts);
-  return `<div class="card pad" style="margin-top:12px" id="vlrate"><div class="blk-h">Rate the whole clip <span>${VL_RUBRICS[sport].map(s=>s[1].toLowerCase()).join(', ')}</span></div>
+  return `<div class="card pad" style="margin-top:12px" id="vlrate"><div class="blk-h">Skill radar and scout notes <span>${VL_RUBRICS[sport].map(s=>s[1].toLowerCase()).join(', ')}</span></div>
     <div class="seg" role="group"><button class="${VL.tab==='ai'?'on':''}" data-vl="tab" data-v="ai">AI rating</button><button class="${VL.tab==='card'?'on':''}" data-vl="tab" data-v="card">Scorecard</button></div>
     <div class="vl-panel">${VL.tab==='ai'?vlAiPanel():vlScorecard()}</div></div>
     ${VL.rating?vlRatingCard(VL.rating):''}
@@ -113,17 +131,22 @@ function vlRatingSection(){const sport=vlSport();
 function vVideoLab(){
   if(jmRole()!=='player')return scPage('videolab','AI Video Lab','Switch to the Player role to analyse your own clips.','<div class="card empty"><button class="btn pri" data-role="player">Switch to Player</button></div>');
   const saved=storageAdapter.list('analyses').filter(a=>a.owner==='me').sort((a,b)=>b.ts-a.ts);const sp=vlSpeed();
-  return scPage('videolab','AI Video Lab','Analyse a training or match clip and rate its skills. Motion analysis runs in your browser; the video file is never uploaded. AI rating sends still frames, only when you ask.',
-  `<div class="card pad"><div class="sc-filters"><label>Sport <select data-vls="sport">${Object.keys(VL_RUBRICS).map(s=>`<option value="${s}" ${vlSport()===s?'selected':''}>${esc(SPORTS[s])}</option>`).join('')}</select></label><div class="seg"><button class="${VL.src==='sample'?'on':''}" data-vl="src" data-v="sample">Sample clips</button><button class="${VL.src==='upload'?'on':''}" data-vl="src" data-v="upload">My video</button></div>
-    ${VL.src==='sample'?`<label>Clip <select data-vls="sample">${Object.entries(VL_SAMPLES).map(([k,l])=>`<option value="${k}" ${VL.sample===k?'selected':''}>${l}</option>`).join('')}</select></label>`:`<label>Video file (the whole clip, up to 3 minutes) <input type="file" accept="video/*" data-vls="file"></label>`}
-    <button class="btn pri" data-vl="run" ${VL.busy||(VL.src==='upload'&&!VL.url)?'disabled':''}>${VL.busy?'Analysing…':'Analyse movement'}</button></div>
-    ${VL.src==='upload'&&VL.url?`<video id="vlvid" class="sc-frame" controls muted src="${esc(VL.url)}"></video>
-      <div class="sc-filters" style="padding:0"><label>Measured distance (m) <input type="number" min="5" max="100" data-vls="dist" value="${VL.dist}"></label><button class="btn sm" data-vl="mark0">Mark sprint start${VL.t0!=null?` (${VL.t0.toFixed(2)}s)`:''}</button><button class="btn sm" data-vl="mark1">Mark sprint finish${VL.t1!=null?` (${VL.t1.toFixed(2)}s)`:''}</button><span id="vlsp" class="mono">${sp?sp.err?esc(sp.err):sp.kmh+' km/h average':''}</span></div>
-      <div class="faint" style="font-size:12px">Optional timing gate: measure a distance on the pitch, then pause on the frames where you cross each line.</div>`:''}
-    ${VL.busy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}</div>
-    ${VL.result?vlReport(VL.result):''}
+  return scPage('videolab','AI Video Lab','Turn a match or training clip into a scouting report: a skill radar like the one on every player page, the actions seen and scout notes. AI rating sends still frames, only when you ask; the video file itself is never uploaded.',
+  `<div class="card pad"><div class="sc-filters"><label>Sport <select data-vls="sport">${Object.keys(VL_RUBRICS).map(s=>`<option value="${s}" ${vlSport()===s?'selected':''}>${esc(SPORTS[s])}</option>`).join('')}</select></label>
+    <label>Video file (the whole clip, up to 3 minutes) <input type="file" accept="video/*" data-vls="file"></label></div>
+    ${VL.url?`<video id="vlvid" class="sc-frame" controls muted src="${esc(VL.url)}"></video>`:''}
+    ${VL.busy&&VL.rbusy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}</div>
     ${vlRatingSection()}
-    <h2 class="dh-h2">Saved movement analyses</h2><div class="card dh-list">${saved.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto auto"><span>${esc(fmtDate(a.ts))} · ${a.source==='sample'?'sample clip':'uploaded clip'}</span><b class="mono">${a.score}</b><button class="btn sm" data-vl="del" data-id="${esc(a.id)}">Remove</button></div>`).join('')||'<div class="empty">None yet.</div>'}</div>`)}
+    <details class="card pad vl-more" id="vlmore" style="margin-top:12px"${VL.more?' open':''}><summary><b>Movement data</b> <span class="faint">optional · on-device motion, work rate and a timed sprint</span></summary>
+      <div class="sc-filters"><div class="seg"><button class="${VL.src==='sample'?'on':''}" data-vl="src" data-v="sample">Sample clips</button><button class="${VL.src==='upload'?'on':''}" data-vl="src" data-v="upload">My video</button></div>
+      ${VL.src==='sample'?`<label>Clip <select data-vls="sample">${Object.entries(VL_SAMPLES).map(([k,l])=>`<option value="${k}" ${VL.sample===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+      <button class="btn" data-vl="run" ${VL.busy||(VL.src==='upload'&&!VL.url)?'disabled':''}>${VL.busy?'Analysing…':'Analyse movement'}</button></div>
+      ${VL.src==='upload'&&VL.url?`<div class="sc-filters" style="padding:0"><label>Measured distance (m) <input type="number" min="5" max="100" data-vls="dist" value="${VL.dist}"></label><button class="btn sm" data-vl="mark0">Mark sprint start${VL.t0!=null?` (${VL.t0.toFixed(2)}s)`:''}</button><button class="btn sm" data-vl="mark1">Mark sprint finish${VL.t1!=null?` (${VL.t1.toFixed(2)}s)`:''}</button><span id="vlsp" class="mono">${sp?sp.err?esc(sp.err):sp.kmh+' km/h average':''}</span></div>
+      <div class="faint" style="font-size:12px">Optional timing gate: measure a distance on the pitch, then pause the video above on the frames where you cross each line.</div>`:''}
+      ${VL.busy&&!VL.rbusy?`<div class="vl-prog"><div id="vlbar" class="sc-meter"><i style="width:${VL.progress}%"></i></div><span id="vlpct" class="mono">${VL.progress}%</span></div>`:''}
+      ${VL.result?vlReport(VL.result):''}
+      <h2 class="dh-h2">Saved movement analyses</h2><div class="card dh-list">${saved.map(a=>`<div class="dh-kev" style="grid-template-columns:1fr auto auto"><span>${esc(fmtDate(a.ts))} · ${a.source==='sample'?'sample clip':'uploaded clip'}</span><b class="mono">${a.score}</b><button class="btn sm" data-vl="del" data-id="${esc(a.id)}">Remove</button></div>`).join('')||'<div class="empty">None yet.</div>'}</div></details>`)}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='vlmore')VL.more=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vl]');if(!b)return;const a=b.dataset.vl;
   if(a==='src'){VL.src=b.dataset.v;VL.result=null;VL.rating=null;render()}
   else if(a==='tab'){VL.tab=b.dataset.v;render()}
@@ -141,7 +164,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.da
   if(k==='sample'){VL.sample=t.value;VL.result=null;render()}
   else if(k==='sport'){VL.sport=t.value;VL.rating=null;VL.rerr='';render()}
   else if(k==='dist'){VL.dist=+t.value;const sp=vlSpeed(),s=document.getElementById('vlsp');if(s)s.textContent=sp?sp.err||sp.kmh+' km/h average':''}
-  else if(k==='file'&&t.files[0]){const f=t.files[0];if(!/^video\//.test(f.type)||f.size>200e6){toast('Choose a video file under 200 MB');return}if(VL.url)URL.revokeObjectURL(VL.url);VL.url=URL.createObjectURL(f);VL.t0=VL.t1=null;VL.result=null;VL.rating=null;VL.consent=false;VL.rerr='';render()}});
+  else if(k==='file'&&t.files[0]){const f=t.files[0];if(!/^video\//.test(f.type)||f.size>200e6){toast('Choose a video file under 200 MB');return}if(VL.url)URL.revokeObjectURL(VL.url);VL.url=URL.createObjectURL(f);VL.src='upload';VL.t0=VL.t1=null;VL.result=null;VL.rating=null;VL.consent=false;VL.rerr='';render()}});
 /* rating inputs keep their values in VL without redrawing the page under the user */
 const vlInput=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.vlr)return;const k=t.dataset.vlr;
   if(k==='player')VL.player=t.value;else if(k==='consent')VL.consent=t.checked;

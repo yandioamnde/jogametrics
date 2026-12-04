@@ -120,9 +120,11 @@ function radar(axes,color='var(--accent)',size=250){const n=axes.length,cx=size/
 function donutRing(pctVal,label,sub=''){const p=clamp(Math.round(pctVal),0,100),r=34,c=2*Math.PI*r,off=c*(1-p/100);
   return `<div class="donut"><svg viewBox="0 0 88 88" width="84" height="84" role="img" aria-label="${esc(label)}: ${p}%"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(0,0,0,0.38)" stroke-width="8"/><circle cx="44" cy="44" r="${r}" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="48" text-anchor="middle" fill="var(--ink)" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="16">${p}%</text></svg><div class="donut-l">${esc(label)}</div>${sub?`<div class="faint" style="font-size:10px">${esc(sub)}</div>`:''}</div>`}
 /* small circular real player avatar with fallback initials */
+/* data-pn lets the photo finder (10c-photos.js) fill it when there is no photo or the saved one fails to load */
 function playerAvatar(p,s=32){const url=typeof playerPhotoUrl==='function'?playerPhotoUrl(p.id):'';const ini=initials(p.n).slice(0,2);
-  if(!url)return `<span class="pav" style="width:${s}px;height:${s}px">${esc(ini)}</span>`;
-  return `<span class="pav" style="width:${s}px;height:${s}px"><span>${esc(ini)}</span><img src="${esc(url)}" alt="${esc(p.n)}" width="${s}" height="${s}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()"></span>`}
+  const pa=typeof phAttrs==='function'?phAttrs(p.n,p.sport||'soccer',p.team):'';
+  if(!url)return `<span class="pav"${pa} style="width:${s}px;height:${s}px">${esc(ini)}</span>`;
+  return `<span class="pav"${pa} style="width:${s}px;height:${s}px"><span>${esc(ini)}</span><img src="${esc(url)}" alt="${esc(p.n)}" width="${s}" height="${s}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()"></span>`}
 /* preferred foot footprints SVG + red/yellow cards badge (reference UI style) */
 function footIcon(foot){const L=/left|both/i.test(foot||''),R=/right|both/i.test(foot||'')||!L;
   const f1=`<path d="M16 4c4 0 7 4 7 10 0 5-2 9-2 14 0 3 1 5 1 8 0 4-2.5 7-6 7s-5.5-3-5.5-7c0-4 1-7 .5-11-.5-4-1.5-8-1.5-12C9.5 7 12.5 4 16 4z"`;

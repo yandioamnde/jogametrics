@@ -86,7 +86,17 @@ function phPump(){
     phLookup(it.n,it.s,it.c).then(u=>{if(u)phApply(u,it.n,it.s);else phKit(it.n,it.s)}).finally(()=>{PH.busy--;PH.queued.delete(phKey(it.n,it.s));phPump()});
   }
 }
+/* the large photo on a player's page: looked up once when it is missing or its saved picture failed */
+function phHalo(){
+  document.querySelectorAll('.halo-stage[data-hn]').forEach(st=>{
+    const img=st.querySelector('img.halo-img');
+    if(st.dataset.phq||(img&&!(img.complete&&!img.naturalWidth)&&img.style.display!=='none'))return;
+    const n=st.dataset.hn,s=st.dataset.hs||'soccer';if(!n||!PH_SPORT[s])return;st.dataset.phq='1';
+    phLookup(n,s,st.dataset.hc||'').then(u=>{if(!u||!st.isConnected)return;
+      let im=img;if(!im){im=document.createElement('img');im.className='halo-img portrait';im.alt=n;im.referrerPolicy='no-referrer';im.dataset.onerror='swap';st.insertBefore(im,st.querySelector('.halo-fb'))}
+      im.className='halo-img '+(/\/cutout\//.test(u)?'cutout':'portrait');im.src=u;im.style.display='';const fb=st.querySelector('.halo-fb');if(fb)fb.style.display='none'}).catch(()=>{})})}
 function phScan(){
+  phHalo();
   document.querySelectorAll('[data-pn]').forEach(el=>{
     if(el.querySelector('img'))return;
     const n=el.dataset.pn,s=el.dataset.ps,c=el.dataset.pc||'';if(!n||!PH_SPORT[s])return;
@@ -99,6 +109,7 @@ function phScan(){
 let _phT=null;const phSoon=()=>{clearTimeout(_phT);_phT=setTimeout(phScan,250)};
 new MutationObserver(phSoon).observe(document.body,{childList:true,subtree:true});
 /* an image that fails to load is removed by the CSP shim; look for a better one */
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('[data-pn]')){if(t.closest('[data-pfound]'))PH.bad.add(t.src);phSoon()}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('halo-img')){phSoon();return}
+  if(t&&t.tagName==='IMG'&&t.closest&&t.closest('[data-pn]')){if(t.closest('[data-pfound]'))PH.bad.add(t.src);phSoon()}},true);
 phSoon();
 const phAttrs=(name,sport,club)=>name&&sport?` data-pn="${esc(name)}" data-ps="${esc(sport)}"${club?` data-pc="${esc(club)}"`:''}`:'';

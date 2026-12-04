@@ -6,6 +6,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const B = `http://localhost:${PORT}`;
@@ -184,8 +185,44 @@ await t('coach background file is served and holds only sourced fields', async (
 await t('biographies drop pronunciation guides and stay short', async () => {
   const { lead } = await import('../lib/wikilead.mjs');
   eq(lead('Ann Lee (Basque: [an li]; born 1 May 1980) is a coach.'), 'Ann Lee (born 1 May 1980) is a coach.', 'guide removed');
+  eq(lead('Ann Lee (pronounced [an li]; born 1 May 1980) is a coach.'), 'Ann Lee (born 1 May 1980) is a coach.', 'leftover word removed');
   const long = lead(Array.from({ length: 40 }, () => 'This is one more sentence about the coach.').join(' ') + '\n' + 'Second paragraph. '.repeat(200));
   if (long.length > 1700 || !long.endsWith('.')) throw new Error('not cut cleanly: ' + long.length);
+});
+/* automatic refreshing: the module is run on its own with the page functions it calls stubbed */
+const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
+function loadRefresh() {
+  const box = { setInterval() {}, setTimeout() {}, document: { addEventListener() {} }, clock: () => 'base', seedWP() {}, dhYmd: d => { const x = new Date(d); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'); } };
+  runInNewContext(src('10g-autorefresh.js') + '\n;this.fn={arEvery,arApply,clock}', box);
+  return box.fn;
+}
+const NOW = Date.parse('2026-12-04T15:00:00Z');
+const board = (state, date) => ({ events: [{ competitions: [{ date, status: { type: { state } } }] }] });
+await t('scores refresh: often while a game is on, never for a finished past day', async () => {
+  const { arEvery } = loadRefresh(); const every = (d, p = {}) => arEvery([['scoreboard', p]], [d], NOW);
+  eq(every(board('in', '2026-12-04T14:30Z')), 30000, 'live');
+  eq(every(board('pre', '2026-12-04T15:05Z')), 30000, 'about to start');
+  eq(every(board('pre', '2026-12-06T15:00Z')), 300000, 'later');
+  eq(every(board('post', '2026-12-04T12:00Z')), 300000, 'current slate stays watched');
+  eq(every(board('post', '2026-11-20T12:00Z'), { dates: '20261120' }), 0, 'finished past day');
+  eq(every({ __err: 'x' }), 30000, 'failed load retries');
+  eq(arEvery([['summary', {}]], [{ header: { competitions: [{ date: '2026-12-01T20:00Z', status: { type: { state: 'post' } } }] } }], NOW), 0, 'old match page');
+});
+await t('scores refresh: a built-in fixture goes live, then final; postponed games get no score', async () => {
+  const { arApply, clock } = loadRefresh(); const m = { st: 'ns', hs: 0, as: 0, time: 'In play' };
+  const hit = (type, h, a, minute) => ({ hId: '1', aId: '2', e: { competitions: [{ status: { type, displayClock: minute }, competitors: [{ team: { id: '1' }, score: h }, { team: { id: '2' }, score: a }] }] } });
+  eq(arApply(m, hit({ state: 'in', shortDetail: "37'" }, '1', '0', "37'")), true, 'changed'); eq(m.st, 'live', 'state'); eq(m.hs, 1, 'home'); eq(m.el, 37, 'minute'); eq(clock(m), "37'", 'clock');
+  eq(arApply(m, hit({ state: 'in', shortDetail: "37'" }, '1', '0', "37'")), false, 'nothing new');
+  arApply(m, hit({ state: 'post', completed: true }, '2', '1')); eq(m.st, 'ft', 'full time'); eq(m.as, 1, 'away');
+  const p = { st: 'ns', hs: 0, as: 0, time: 'In play' };
+  arApply(p, hit({ state: 'post', completed: false, shortDetail: 'Postponed' }, '0', '0')); eq(p.st, 'ns', 'not finished'); eq(p.time, 'Postponed', 'label');
+});
+await t('coach list: recent national team and Real Madrid basketball changes are applied', async () => {
+  const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); const box = { fold, cn: s => s };
+  runInNewContext(src('02d-coaches.js') + '\n' + src('02g-coaches-live.js') + '\n;this.of=coachOf', box);
+  for (const [team, name] of [['Germany', 'Jürgen Klopp'], ['Netherlands', 'Xavi Hernández'], ['Real Madrid Baloncesto', 'Pedro Martínez']]) {
+    eq(box.of(team).name, name, team); if (!box.of(team).verified) throw new Error('not marked as checked: ' + team);
+  }
 });
 /* whole-clip skill rating: a fake model stands in, so tests never spend money */
 const JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400);

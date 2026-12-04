@@ -10,7 +10,8 @@
    Every string from an upstream is escaped; every image/link URL is checked against an allowlist.
    ===================================================================== */
 const DH_CAT=/*@DH_CATALOG@*/{SPORTS:{},LEAGUES:{},SOURCES:[],ROUTES:{},IMG_HOSTS:[]};
-const DH={mode:null,mem:new Map(),inflight:new Map(),date:{},seq:0};
+const DH={mode:null,mem:new Map(),inflight:new Map(),date:{},seq:0,live:new Map(),stale:false};
+const DH_LIVE_ROUTES=['scoreboard','summary']; /* blocks built from these refresh themselves (10g-autorefresh.js) */
 const DH_ID=/^\d{1,12}$/;
 const DH_SPORT_ORDER=['soccer','basketball','hockey','tennis','volleyball'];
 const DH_FLAGSHIP={soccer:'eng.1',basketball:'nba',hockey:'nhl',tennis:'atp',volleyball:'womens-college-volleyball'};
@@ -48,9 +49,9 @@ async function dhFetchJson(url,direct){
     return j;
   }finally{clearTimeout(t)}
 }
-function dhPeek(route,p){const R=DH_CAT.ROUTES[route];const h=DH.mem.get(dhKey(route,p));return h&&Date.now()-h.at<Math.max(30,(R&&R.ttl)||60)*1000?h.data:undefined}
-function dhGet(route,p={}){
-  const k=dhKey(route,p);const hit=dhPeek(route,p);if(hit!==undefined)return Promise.resolve(hit);
+function dhPeek(route,p){const R=DH_CAT.ROUTES[route];const h=DH.mem.get(dhKey(route,p));return h&&(DH.stale||Date.now()-h.at<Math.max(30,(R&&R.ttl)||60)*1000)?h.data:undefined}
+function dhGet(route,p={},fresh){
+  const k=dhKey(route,p);const hit=fresh?undefined:dhPeek(route,p);if(hit!==undefined)return Promise.resolve(hit);
   if(DH.inflight.has(k))return DH.inflight.get(k);
   const run=(async()=>{
     if(DH.mode!=='direct'&&/^https?:$/.test(location.protocol)){
@@ -65,14 +66,24 @@ function dhGet(route,p={}){
 }
 function dhSafe(fn){try{return fn()}catch(e){console.error('[datahub]',e);return dhErr({__err:e.message})}}
 /* render now from cache, or render a skeleton and fill it in when every loader settles */
+const dhPlain=h=>String(h).replace(/dhx\d+/g,'dhx');
+/* `at` is when the data shown was fetched, not when it was drawn: a redraw must not postpone the next fetch */
+function dhWatch(id,loaders,renderFn,vals,html){
+  const at=Math.min(...loaders.map(([r,p])=>{const h=DH.mem.get(dhKey(r,p));return h?h.at:Date.now()}));
+  DH.live.set(id,{loaders,renderFn,vals,html:dhPlain(html),at})}
 function dhAsync(loaders,renderFn,skel){
+  const watch=loaders.some(([r])=>DH_LIVE_ROUTES.includes(r));
   const peek=loaders.map(([r,p])=>dhPeek(r,p));
-  if(peek.every(x=>x!==undefined))return dhSafe(()=>renderFn(...peek));
+  if(peek.every(x=>x!==undefined)){
+    const html=dhSafe(()=>renderFn(...peek));if(!watch)return html;
+    const id='dhx'+(++DH.seq);dhWatch(id,loaders,renderFn,peek,html);return `<div id="${id}">${html}</div>`;
+  }
   const id='dhx'+(++DH.seq);
   Promise.allSettled(loaders.map(([r,p])=>dhGet(r,p))).then(res=>{
     const el=document.getElementById(id);if(!el)return;
     const vals=res.map(x=>x.status==='fulfilled'?x.value:{__err:(x.reason&&x.reason.message)||'error',__status:x.reason&&x.reason.status});
-    el.innerHTML=dhSafe(()=>renderFn(...vals));el.removeAttribute('aria-busy');
+    const html=dhSafe(()=>renderFn(...vals));el.innerHTML=html;el.removeAttribute('aria-busy');
+    if(watch)dhWatch(id,loaders,renderFn,vals,html);
   });
   return `<div id="${id}" aria-busy="true">${skel||dhSkel()}</div>`;
 }
@@ -218,7 +229,7 @@ function dhSourcesCard(){
 function dhMatchesTab(sport,lg){
   const k=sport+'/'+lg.id;const day=DH.date[k]||'';
   const label=day?dhDay(dhYmdDate(day)):'Current slate';
-  const nav=`<div class="dh-datenav"><button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="-1" aria-label="Previous day">‹</button><span class="dh-date">${esc(label)}</span><button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="1" aria-label="Next day">›</button>${day?`<button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="0">Current</button>`:''}</div>`;
+  const nav=`<div class="dh-datenav"><button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="-1" aria-label="Previous day">‹</button><span class="dh-date">${esc(label)}</span><button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="1" aria-label="Next day">›</button>${day?`<button class="btn sm" data-dh="day" data-k="${esc(k)}" data-d="0">Current</button>`:''}<span class="faint dh-auto">Scores refresh by themselves</span></div>`;
   const params={sport,league:lg.id};if(day)params.dates=day;
   if(/college/.test(lg.id))params.limit='300';
   return nav+dhAsync([['scoreboard',params]],d=>{

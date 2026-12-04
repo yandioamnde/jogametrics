@@ -110,10 +110,12 @@ function coReviews(t){const tags=['Bus parker','Gegenpressing','Flexible tactici
 function vSources(){coLoad();
   const link=(href,label)=>`<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   const bios=CD.map?Object.entries(CD.map).filter(([,d])=>d.wiki&&d.bio).map(([,d])=>d.wiki).sort((a,b)=>a.localeCompare(b)):[];
+  const checked=(typeof COACH_LIVE!=='undefined'?COACH_LIVE.items:[]).filter(x=>/^https:\/\//.test(x.source||''));
   return `<div class="dh"><div class="dh-head"><div><h1>Sources and licences</h1><div class="muted">Where the data on this site comes from.</div></div></div>
     <div class="card pad ac-doc"><h2>Data</h2><ul><li>${link('https://www.espn.com','ESPN')}: live scores, tables, squads, statistics, news and logos.</li><li>${link('https://www.thesportsdb.com','TheSportsDB')}: volleyball, some hockey and player photos.</li>
     <li>Transfermarkt data through the open ${link('https://github.com/salimt/football-datasets','salimt/football-datasets')} dump: player values, transfers and injuries.</li><li>${link('https://fixturedownload.com','fixturedownload.com')}: football fixtures and results.</li>
     <li>${link('https://www.wikidata.org','Wikidata')} (CC0): coaches and their careers. Wikimedia Commons and FlagCDN: photos and flags.</li></ul>
+    ${checked.length?`<h2>Appointments checked by hand</h2><p>Where Wikidata states no current head coach, or an old one, the appointment was checked against these reports.</p><ul>${checked.map(x=>`<li>${link(esc(x.source),esc(x.name+', '+x.team))} <span class="faint">checked ${esc(coDate(x.checked))}</span></li>`).join('')}</ul>`:''}
     <h2>Coach biographies</h2><p>Biographies are shortened from the English Wikipedia articles below, written by their contributors and licensed under ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. Pronunciation guides were removed. Collected ${esc(coDate(CD.updated))}.</p>
     <p class="co-credits">${bios.map(t=>link('https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_')),esc(t))).join(', ')||(CD.state==='fail'?'The list could not be loaded.':'Loading…')}</p></div></div>`}
 

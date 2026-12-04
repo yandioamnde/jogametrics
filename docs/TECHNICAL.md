@@ -39,7 +39,7 @@ The catalog is in `lib/catalog.mjs`. To add a league, add one line there. `npm r
 | Output safety | Every upstream string is HTML-escaped. Image/link URLs must be `https` on an allowlisted host. External links use `noopener noreferrer`. |
 | Static server | Blocks path traversal and dotfiles, serves only known file types, and sets request timeouts. |
 
-Run `npm test` to exercise all of this (17 checks).
+Run `npm test` to exercise all of this (51 checks).
 
 ## Run locally
 
@@ -88,10 +88,14 @@ scripts/               smoke tests + source health check
 - For football, ESPN's coach field is outdated, so football coaches come from the embedded coach database. Coaches for other sports come from ESPN.
 
 ## Keeping data fresh
-- **Results:** on every page load, fixtures from the last 12 days that should be finished are matched to ESPN and given their real scores. Tables, form and the coach market update without a rebuild.
-- **Coaches:** run `node scripts/update-coaches.mjs` and then `node build.mjs` to pull current head coaches from Wikidata. Coach cards show a "✓ Wikidata" mark and the appointment date.
+- **Results:** on page load and every 5 minutes, fixtures from the last 12 days that should be finished are matched to ESPN and given their real scores. Tables, form and the coach market update without a rebuild.
+- **Live scores (`src/10g-autorefresh.js`):** while the tab is visible, Live Data Hub blocks built from `scoreboard` or `summary` are re-fetched in place (every 30 s while a game is on or about to start, otherwise every 5 min, never for a finished past day), and built-in football fixtures in play pick up the live score and minute. A block is not redrawn while the visitor is typing in it or playing a video in it.
+- **Coaches:** run `node scripts/update-coaches.mjs`, `node scripts/update-coach-details.mjs` and then `node build.mjs` to pull current head coaches from Wikidata. Coach cards show a "✓ Checked" mark and the appointment date. `scripts/coaches-checked.mjs` lists teams read from their own Wikidata item (national sides and some clubs) and hand-checked appointments Wikidata lacks; each of those carries a source link, shown on `#sources`.
 - **Season stats:** the Best performers and Player of the season blocks read ESPN's live 2026-27 league leaders.
 - **Photos:** missing player photos are looked up on TheSportsDB, which needs the same name, sport and club, and then on Wikipedia, which needs the same name and the sport in the page description. Results are cached in the browser.
+
+## API key for the AI features
+`ANTHROPIC_API_KEY` turns on the AI match narrative and clip rating. On Vercel set it under Settings → Environment Variables and redeploy. Locally copy `.env.example` to `.env.local` (read by `lib/env.mjs` from `server.mjs`; ignored by git and by `.vercelignore`). The key stays on the server.
 
 ## Typography
 The site uses Armata for text and headings, and JetBrains Mono for scores and stat tables.

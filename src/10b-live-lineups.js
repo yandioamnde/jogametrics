@@ -181,11 +181,12 @@ async function llSyncResults(){
   await Promise.all([...keys].map(async k=>{const[league,dates]=k.split('|');try{const d=await dhGet('scoreboard',{sport:'soccer',league,dates});(ev[league]=ev[league]||[]).push(...(d.events||[]))}catch(e){}}));
   let n=0;
   pend.forEach(m=>{const hit=llFindEvent(m,ev[LL_COMP[m.comp]]||[]);if(!hit||hit.state!=='post')return;
+    const type=(((((hit.e.competitions||[])[0]||{}).status||hit.e.status||{}).type)||{});if(type.completed===false)return; /* postponed or abandoned */
     const cs=((hit.e.competitions||[])[0]||{}).competitors||[];const sc=id=>{const c=cs.find(x=>String((x.team||{}).id)===String(id));if(!c)return NaN;return +(c.score&&typeof c.score==='object'?c.score.displayValue:c.score)};
     const hs=sc(hit.hId),as=sc(hit.aId);if(!isFinite(hs)||!isFinite(as))return;
-    m.st='ft';m.hs=hs;m.as=as;m.synced=true;n++});
+    m.st='ft';m.hs=hs;m.as=as;m.time='';m.synced=true;n++});
   LL_SYNC.n=n;LL_SYNC.at=Date.now();
-  if(n)render();
+  if(n){if(typeof arCanRedraw!=='function')render();else if(arCanRedraw())arRedraw();else AR.dirty=true}
 }
 const LL_SYNC={n:0,at:0};
 setTimeout(()=>{llSyncResults().catch(e=>console.warn('[results sync]',e))},400);

@@ -81,3 +81,9 @@ UX-дизайн: **Iskander Burkutov**. Ниже описана дизайн-с�
 | Новости | [09-news.png](screenshots/09-news.png) |
 | Мобильная версия | [10-mobile-dashboard.png](screenshots/10-mobile-dashboard.png), [11-mobile-live-data.png](screenshots/11-mobile-live-data.png) |
 | Светлая тема | [12-front-page-light.png](screenshots/12-front-page-light.png) |
+| Скаутинг | [13-scouting.png](screenshots/13-scouting.png) |
+| Тактический анализ | [14-tactics.png](screenshots/14-tactics.png) |
+| Видеолаборатория | [15-video-lab.png](screenshots/15-video-lab.png) |
+| Травмы и здоровье | [16-health.png](screenshots/16-health.png) |
+| Профиль тренера | [17-coach.png](screenshots/17-coach.png) |
+| Профиль участника (тестовый) | [18-member-profile.png](screenshots/18-member-profile.png) |

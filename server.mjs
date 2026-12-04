@@ -2,6 +2,7 @@
 //   node server.mjs            -> http://localhost:8080
 //   PORT=3000 node server.mjs
 // Behind a reverse proxy set TRUST_PROXY=1 so the real client IP is used for rate limiting.
+import './lib/env.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, sep } from 'node:path';

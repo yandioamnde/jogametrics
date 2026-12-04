@@ -193,6 +193,7 @@ a.dh-mrow:hover{background:var(--surface-2)}
 .dh-err b{color:var(--ink)}
 .dh-datenav{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
 .dh-date{font-weight:700;min-width:130px;text-align:center}
+.dh-auto{margin-left:auto;font-size:11px}
 .btn.sm{padding:5px 10px;font-size:12px}
 
 @media (max-width:860px){

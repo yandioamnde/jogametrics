@@ -17,14 +17,20 @@ centre=function(m){let h=_origCentre(m);if(!m)return h;
   return h.replace('<div class="blk btns">',`<div class="blk btns"><a class="btn" href="${lk('match',m.id)}" style="text-decoration:none">Full match page →</a>`)};
 const _origPdetailReal=pdetailReal;
 pdetailReal=function(p){let h=_origPdetailReal(p);if(!p)return h;
-  const club=cn(p.team);
-  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<h2 style="margin:0">${esc(p.n)}</h2></div>`);
-  return h.replace('<div class="btns" style="margin-top:12px">',`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="${lk('player',p.id)}" style="text-decoration:none">Full player profile →</a>${TI[club]?`<a class="btn sm" href="${lk('team',club)}" style="text-decoration:none">${esc(club)} page</a>`:''}`)};
+  const club=cn(p.team);const L=plLatest(p);
+  if(p.val==null)h=h.replace('€nullm',L?(isGK(p)?L.cs+' CS':L.g+'G '+L.a+'A'):'—');
+  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<div><h2 style="margin:0">${esc(p.n)}</h2>${L?`<div class="faint mono" style="font-size:12px;margin-top:2px">2026–27: ${L.apps} apps · ${isGK(p)?L.cs+' CS':L.g+' G · '+L.a+' A ('+(L.g+L.a)+' G+A)'}</div>`:''}</div></div>`);
+  return h.replace('<div class="btns" style="margin-top:12px">',`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="${lk('player',p.id)}" style="text-decoration:none">Full player profile →</a>${p.espnId?`<a class="btn sm" href="${lk('dplayer','soccer',p.lg||'eng.1',p.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}${TI[club]?`<a class="btn sm" href="${lk('team',club)}" style="text-decoration:none">${esc(club)} page</a>`:''}`)};
 const _origPtable=ptable;
-ptable=function(){const q=state.q.trim().toLowerCase();const ps=curPL().filter(p=>inSport(p.sport)&&(!q||(p.n+' '+p.team).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
+ptable=function(){const q=state.q.trim().toLowerCase();const sortBy=UI.plSort||'ga';const lim=UI.plLim||80;
+  const gaOf=p=>{const L=plLatest(p);return L?L.g+L.a:0};
+  const gOf=p=>{const L=plLatest(p);return L?L.g:0};
+  const ps=curPL().filter(p=>inSport(p.sport)&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')).includes(fold(q)))).sort((a,b)=>sortBy==='val'?((b.val||0)-(a.val||0))||(gaOf(b)-gaOf(a)):sortBy==='g'?(gOf(b)-gOf(a))||(gaOf(b)-gaOf(a)):(gaOf(b)-gaOf(a))||((b.val||0)-(a.val||0)));
   if(!ps.length)return'<div class="empty">No players match</div>';
-  return `<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">Value</th><th class="r">12m</th><th class="hide-s">Trend</th></tr></thead><tbody>
-   ${ps.map(p=>`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600">€${p.val}m</td><td class="r mono ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td><td class="hide-s">${spark(p.hist,70,22,p.ch>=0?'var(--pos)':'var(--neg)')}</td></tr>`).join('')}</tbody></table>`};
+  const show=ps.slice(0,lim);
+  const sortBar=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)"><span class="faint" style="font-size:12px">${ps.length.toLocaleString()} top-flight footballers · 2026–27 stats</span><div class="seg"><button class="${sortBy==='ga'?'on':''}" data-sh="plsort" data-v="ga">26/27 G+A</button><button class="${sortBy==='g'?'on':''}" data-sh="plsort" data-v="g">Goals</button><button class="${sortBy==='val'?'on':''}" data-sh="plsort" data-v="val">Value</button></div></div>`;
+  return sortBar+`<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">26/27 G+A</th><th class="r">Value</th><th class="hide-s">12m</th></tr></thead><tbody>
+   ${show.map(p=>{const L=plLatest(p);const g=L?L.g:0,a=L?L.a:0,apps=L?L.apps:0;return`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600" title="${apps} apps · ${g}G ${a}A">${L?(isGK(p)?L.cs+' CS':(g+a)+' <span class="faint" style="font-weight:400">('+g+'G '+a+'A)</span>'):'–'}</td><td class="r mono">${p.val!=null?'€'+p.val+'m':'–'}</td><td class="r mono hide-s ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td></tr>`}).join('')}</tbody></table>${ps.length>lim?`<div style="padding:10px;text-align:center"><button class="btn sm" data-sh="plmore">Show more (${ps.length-lim} remaining)</button></div>`:''}`};
 
 /* ---------- header, trending bar & floating sport competitions menu ---------- */
 const ICONS={
@@ -189,25 +195,35 @@ function shRender(){
 function vPlayersHub(){
   const tab=curTab('plhub','players');
   const sp=state.sport;
+  const q=fold(UI.plq||'');
+  const totalPlayers=(typeof RP!=='undefined'?RP.length:0)+(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.length:0);
+  const totalCoaches=typeof COACH_LIST!=='undefined'?COACH_LIST.length:0;
   let body='';
   if(tab==='coaches'){
-    const list=(typeof COACH_LIST!=='undefined'?COACH_LIST:[]).filter(c=>sp==='all'||c.sport===sp);
-    body=`<div class="ed-grid">${list.map(c=>`<a class="card coach-card" href="${lk('coach',c.team)}">
-      <div class="coach-card-top">${c.img?`<img class="coach-av lg" src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="coach-av lg fb">${esc(initials(c.name).slice(0,2))}</span>`}
+    const lim=UI.cLim||60;
+    const all=(typeof COACH_LIST!=='undefined'?COACH_LIST:[]).filter(c=>(sp==='all'||c.sport===sp)&&(!q||fold(c.name+' '+c.team+' '+(c.nat||'')).includes(q)));
+    const list=all.slice(0,lim);
+    body=`<div class="card pad" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><input class="search" id="plq" type="search" value="${esc(UI.plq||'')}" placeholder="Filter ${all.length} coaches by name, team or nationality…" style="max-width:360px;flex:1" aria-label="Filter coaches"><span class="faint mono" style="font-size:12px">${all.length} coaches shown (of ${totalCoaches})</span></div>
+    <div class="ed-grid">${list.map(c=>`<a class="card coach-card" href="${lk('coach',c.team)}">
+      <div class="coach-card-top">${c.img?`<img class="coach-av lg" src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(c.name).slice(0,2))}</span>`}
         <div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:6px">${sportDot(c.sport)}<span class="faint" style="font-size:11px">${esc(SPORTS[c.sport])}</span></div><h3 style="margin:2px 0">${esc(c.name)}</h3><div class="faint" style="font-size:12px">${crest(c.team,16)} ${esc(c.team)}</div></div></div>
-      <div class="coach-card-meta"><span>${crest(c.nat,14)} ${esc(c.nat)} · ${c.age}y</span><span class="mono">${esc(c.form)}</span></div>
-    </a>`).join('')||'<div class="card empty">No coaches for this sport.</div>'}</div>`;
+      <div class="coach-card-meta"><span>${c.nat?crest(c.nat,14)+' '+esc(c.nat):''}${c.age?' · '+c.age+'y':''}</span><span class="mono">${esc(c.form||'')}</span></div>
+    </a>`).join('')||'<div class="card empty">No coaches match.</div>'}</div>${all.length>lim?`<div style="margin-top:12px;text-align:center"><button class="btn sm" data-sh="cmore">Show more coaches (${all.length-lim} remaining)</button></div>`:''}`;
   }else if(sp!=='all'&&sp!=='soccer'){
-    const pls=(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS:[]).filter(p=>p.sport===sp);
-    body=`<div class="ed-grid">${pls.map(p=>`<a class="card coach-card" href="${lk('player',p.id)}">
-      <div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="coach-av lg fb">${esc(initials(p.n).slice(0,2))}</span>`}
+    const lim=UI.msLim||60;
+    const all=(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS:[]).filter(p=>p.sport===sp&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')+' '+(p.pos||'')).includes(q)));
+    const pls=all.slice(0,lim);
+    body=`<div class="card pad" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><input class="search" id="plq" type="search" value="${esc(UI.plq||'')}" placeholder="Filter ${all.length} ${esc(SPORTS[sp])} players by name, team or country…" style="max-width:380px;flex:1" aria-label="Filter players"><span class="faint mono" style="font-size:12px">${all.length} ${esc(SPORTS[sp])} players · 2026–27</span></div>
+    <div class="ed-grid">${pls.map(p=>`<a class="card coach-card" href="${lk('player',p.id)}">
+      <div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(p.n).slice(0,2))}</span>`}
         <div style="min-width:0;flex:1"><div class="bdg ok" style="margin-bottom:3px">${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,16)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div>
-      <div class="coach-card-meta"><span>${crest(p.nat,14)} ${esc(p.nat)} · ${p.age}y · ${esc(p.h)}</span><span class="mono">${p.s1} / ${p.s2} / ${p.s3}</span></div>
-    </a>`).join('')}</div>`;
+      <div class="coach-card-meta"><span>${p.nat?crest(p.nat,14)+' '+esc(p.nat):''}${p.age?' · '+p.age+'y':''}${p.h?' · '+esc(p.h):''}</span><span class="mono">${esc(String(p.s1))} / ${esc(String(p.s2))} / ${esc(String(p.s3))}</span></div>
+    </a>`).join('')||'<div class="card empty">No players match.</div>'}</div>${all.length>lim?`<div style="margin-top:12px;text-align:center"><button class="btn sm" data-sh="msmore">Show more (${all.length-lim} remaining)</button></div>`:''}`;
   }else{
-    body=vPlayers()+(sp==='all'&&typeof MS_PLAYERS!=='undefined'?`<div style="margin-top:20px">${secH('Stars across Basketball, Tennis, Hockey & Volleyball','Click any star for full ATT/CRE/DEF/TAC/TEC radar and profile')}<div class="ed-grid">${MS_PLAYERS.slice(0,12).map(p=>`<a class="card coach-card" href="${lk('player',p.id)}"><div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div style="min-width:0;flex:1"><div class="faint" style="font-size:11px">${sportDot(p.sport)}${esc(SPORTS[p.sport])} · ${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,15)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div></a>`).join('')}</div></div>`:'');
+    const msCount=s=>(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.filter(p=>p.sport===s).length:0);
+    body=vPlayers()+(sp==='all'&&typeof MS_PLAYERS!=='undefined'?`<div style="margin-top:20px">${secH('Top stars across Basketball ('+msCount('basketball')+'), Hockey ('+msCount('hockey')+'), Tennis ('+msCount('tennis')+') & Volleyball ('+msCount('volleyball')+')','Pick any sport pill above to browse all 200+ players per sport')}<div class="ed-grid">${['basketball','hockey','tennis','volleyball'].flatMap(s=>MS_PLAYERS.filter(p=>p.sport===s).slice(0,3)).map(p=>`<a class="card coach-card" href="${lk('player',p.id)}"><div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(p.n).slice(0,2))}</span>`}<div style="min-width:0;flex:1"><div class="faint" style="font-size:11px">${sportDot(p.sport)}${esc(SPORTS[p.sport])} · ${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,15)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div><div class="coach-card-meta"><span>${esc(p.nat||'')}</span><span class="mono">${esc(String(p.s1))} / ${esc(String(p.s2))} / ${esc(String(p.s3))}</span></div></a>`).join('')}</div></div>`:'');
   }
-  return `${tabs('plhub',[['players','Players (All 5 Sports)'],['coaches','Coaches Database ('+(typeof COACH_LIST!=='undefined'?COACH_LIST.length:0)+')']],'players')}<div class="tabbody">${body}</div>`;
+  return `${tabs('plhub',[['players','Players Database ('+totalPlayers.toLocaleString()+')'],['coaches','Coaches Database ('+totalCoaches.toLocaleString()+')']],'players')}<div class="tabbody">${body}</div>`;
 }
 render=shRender;
 
@@ -325,6 +341,10 @@ document.addEventListener('click',e=>{
     case'cdel':{const k=el.dataset.key,id=el.dataset.id;SD.comments[k]=(SD.comments[k]||[]).filter(x=>x.id!==id);persist();toast('Comment deleted');render();break}
     case'rvdel':{const id=el.dataset.id;SD.reviews=SD.reviews.filter(x=>x.id!==id);persist();toast('Review deleted');render();break}
     case'nmore':UI.nn=(UI.nn||30)+30;render();break;
+    case'plsort':UI.plSort=el.dataset.v;UI.plLim=80;render();break;
+    case'plmore':UI.plLim=(UI.plLim||80)+80;render();break;
+    case'msmore':UI.msLim=(UI.msLim||60)+60;render();break;
+    case'cmore':UI.cLim=(UI.cLim||60)+60;render();break;
     case'mvvote':SD.mvVotes['v'+el.dataset.id]=el.dataset.v;persist();toast('Vote saved');render();break;
     case'dreampost':{const D=SD.dream;const xi=FORM[D.formation].map(([role],i)=>role+': '+(PLI[D.slots[i]]?PLI[D.slots[i]].n+' ('+fm(PLI[D.slots[i]].val)+')':'—'));
       const picked=Object.values(D.slots).map(id=>PLI[id]).filter(Boolean);
@@ -376,6 +396,7 @@ document.addEventListener('input',e=>{
   if(t.id==='uname'){SD.name=t.value.trim()||'You';persist();return}
   if(t.id==='dbud'){SD.dream.budget=clamp(+t.value||1500,100,5000);persist();render();return}
   if(t.id==='anq'){UI.anQ=t.value;render();return}
+  if(t.id==='plq'){const pos=t.selectionStart;UI.plq=t.value;UI.msLim=60;UI.cLim=60;render();const el=document.getElementById('plq');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch{}}return}
   if(/^rk[1-4]$/.test(t.id)){const k={rk1:'inj',rk2:'tac',rk3:'fin',rk4:'leg'}[t.id];UI.anRisk[k]=+t.value;render();return}
   if(t.form&&t.form.id==='logform'&&t.name==='r'){const o=document.getElementById('lstars');if(o)o.innerHTML=stars(t.value/2)}
 });

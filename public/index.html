@@ -2235,7 +2235,7 @@ function plScore(p){const L=plLatest(p),gk=p.pos==='GK',apps=L?L.apps:0;let s;
 function plFan(p){const r=rnd('fan'+p.id);const base=clamp(2.7+(plScore(p)-6.2)*.62+(r()-.5)*.5,1.2,4.9);const n=200+Math.floor(r()*2800);const u=SD.pfan[p.id];
   const v=u?(base*n+u)/(n+1):base;return{v:Math.round(v*10)/10,n:n+(u?1:0),mine:u||0}}
 function plInjury(p){const t=iso(Date.now());return(p.d.inj||[]).find(r=>r[3]&&r[3]>=t&&r[2]<=t)||null}
-const plTeamPlayers=t=>RP.filter(p=>p.tk===t).sort((a,b)=>b.val-a.val);
+const plTeamPlayers=t=>RP.filter(p=>p.tk===t).sort((a,b)=>(b.val||0)-(a.val||0)||(plLatest(b)?plLatest(b).g+plLatest(b).a:0)-(plLatest(a)?plLatest(a).g+plLatest(a).a:0));
 const plLink=(p,cls='')=>`<a class="tl ${cls}" href="${lk('player',p.id)}">${esc(p.n)}</a>`;
 const isGK=p=>p.pos==='GK';
 const POSG={GK:'GK',CB:'DEF',RB:'DEF',LB:'DEF',DM:'MID',CM:'MID',AM:'MID',LM:'MID',RM:'MID',LW:'FWD',RW:'FWD',SS:'FWD',ST:'FWD'};
@@ -2575,6 +2575,169 @@ const COMP_LOGOS={"acb":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e
 function compBadge(id,s=18){const u=COMP_LOGOS[id];const c=(typeof allComps==="function"?allComps()[id]:null)||CP[id]||{};const nm=c.name||id;
   if(!u)return `<span class="cbadge-fb" style="width:${s}px;height:${s}px;font-size:${Math.max(8,Math.round(s*0.42))}px">${esc((c.short||nm).slice(0,3).toUpperCase())}</span>`;
   return `<span class="cbadge-w" style="width:${s}px;height:${s}px"><img class="cbadge-img" src="${esc(u)}" alt="${esc(nm)}" width="${s}" height="${s}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-onerror="rm"></span>`;}
+
+
+/* === 02h-expanded-db.js === */
+/* =====================================================================
+   Expanded live player & coach database loader (public/db-expanded.json).
+   Merges 2026-27 season stats (matched to current date) into the 500
+   embedded football players, adds 1,200+ top-flight footballers, 250+
+   players in each of Basketball, Ice Hockey, Tennis and Volleyball, and
+   380+ widened coaches across all 5 sports.
+   ===================================================================== */
+const DB_EXP = { ready: false, built: '', counts: null };
+
+function dbEnsureIdx(arr, val) {
+  let i = arr.indexOf(val);
+  if (i < 0) { i = arr.length; arr.push(val); }
+  return i;
+}
+
+function dbApplyExpanded(data) {
+  if (!data || DB_EXP.ready) return;
+  DB_EXP.ready = true;
+  DB_EXP.built = data.built || '';
+  DB_EXP.counts = data.counts || null;
+
+  /* 1. Patch live 2026-27 season statistics onto existing 500 RP football players */
+  if (typeof PS !== 'undefined' && PS && Array.isArray(PS.seasons) && data.rpPatch) {
+    const sIdx = dbEnsureIdx(PS.seasons, data.season || '26/27');
+    for (const [pid, patch] of Object.entries(data.rpPatch)) {
+      const p = typeof PLI !== 'undefined' ? PLI[+pid] : null;
+      if (!p || !Array.isArray(patch.rows) || !patch.rows.length) continue;
+      p.espnId = patch.espnId || p.espnId;
+      p.lg = patch.lg || p.lg;
+      if (!p.d) p.d = { st: [], tr: [], inj: [], nat: null };
+      const kept = (p.d.st || []).filter(r => r[0] !== sIdx);
+      const fresh = patch.rows.map(r => [
+        sIdx,
+        dbEnsureIdx(PS.comps, r[0]),
+        dbEnsureIdx(PS.teams, r[1]),
+        r[2] || 0, r[3] || 0, r[4] || 0, 0,
+        r[5] || 0, r[6] || 0, r[7] || 0, r[8] || 0,
+      ]);
+      p.d.st = [...fresh, ...kept];
+      p._ss = null;
+    }
+  }
+
+  /* 2. Add 1,200+ additional top-flight football players into RP & PLI */
+  if (typeof RP !== 'undefined' && Array.isArray(RP) && typeof PS !== 'undefined' && PS && Array.isArray(data.soccerNew)) {
+    const sIdx = dbEnsureIdx(PS.seasons, data.season || '26/27');
+    const seenIds = new Set(RP.map(p => p.id));
+    for (const x of data.soccerNew) {
+      if (!x || !x.id || seenIds.has(x.id)) continue;
+      seenIds.add(x.id);
+      const st = (x.rows || []).map(r => [
+        sIdx,
+        dbEnsureIdx(PS.comps, r[0]),
+        dbEnsureIdx(PS.teams, r[1]),
+        r[2] || 0, r[3] || 0, r[4] || 0, 0,
+        r[5] || 0, r[6] || 0, r[7] || 0, r[8] || 0,
+      ]);
+      const p = {
+        i: RP.length,
+        sport: 'soccer',
+        id: x.id,
+        espnId: x.espnId || '',
+        n: x.n,
+        team: x.team,
+        tk: typeof cn === 'function' ? cn(x.team) : x.team,
+        lg: x.lg || '',
+        pos: x.pos || 'CM',
+        posFull: x.posFull || 'Midfielder',
+        age: x.age || 24,
+        nat: x.nat || '',
+        foot: 'right',
+        h: x.h || 180,
+        contract: '2027',
+        val: null,
+        asOf: data.built || '2026-12-05',
+        ch: null,
+        hist: [],
+        live: true,
+        d: { st, tr: [], inj: [], nat: null },
+      };
+      RP.push(p);
+      if (typeof PLI !== 'undefined') PLI[p.id] = p;
+      if (x.img && typeof PLAYER_PHOTOS !== 'undefined' && !PLAYER_PHOTOS[p.id]) PLAYER_PHOTOS[p.id] = x.img;
+      if (x.num && typeof PLAYER_NUMS !== 'undefined' && !PLAYER_NUMS[p.id]) PLAYER_NUMS[p.id] = x.num;
+    }
+  }
+
+  /* 3. Merge 250+ players in each of Basketball, Ice Hockey, Tennis and Volleyball */
+  if (typeof MS_PLAYERS !== 'undefined' && Array.isArray(MS_PLAYERS) && Array.isArray(data.msNew)) {
+    const byKey = new Map();
+    MS_PLAYERS.forEach(p => byKey.set(p.sport + '|' + fold(p.n), p));
+    for (const np of data.msNew) {
+      if (!np || !np.n || !np.sport) continue;
+      const k = np.sport + '|' + fold(np.n);
+      const existing = byKey.get(k);
+      if (existing) {
+        /* update existing star in-place with real Dec 2026 stats while keeping its original id */
+        existing.team = np.team || existing.team;
+        existing.pos = np.pos || existing.pos;
+        if (np.age) existing.age = np.age;
+        if (np.h) existing.h = np.h;
+        if (np.nat) existing.nat = np.nat;
+        existing.s1 = np.s1; existing.s2 = np.s2; existing.s3 = np.s3;
+        existing.gp = np.gp || existing.gp;
+        existing.ovr = np.ovr || existing.ovr;
+        existing.espnId = np.espnId || existing.espnId;
+        existing.lg = np.lg || existing.lg;
+        existing.live = true;
+        if (np.img && !existing.img) existing.img = np.img;
+        if (typeof MS_BY_ID !== 'undefined') MS_BY_ID[np.id] = existing;
+      } else {
+        const rec = Object.assign({ live: true }, np);
+        MS_PLAYERS.push(rec);
+        byKey.set(k, rec);
+        if (typeof MS_BY_ID !== 'undefined') MS_BY_ID[rec.id] = rec;
+      }
+    }
+  }
+
+  /* 4. Merge widened coaches across all 5 sports (never overwrite hand-checked entries) */
+  if (typeof COACH_LIST !== 'undefined' && Array.isArray(COACH_LIST) && Array.isArray(data.coachesNew)) {
+    const byTeam = new Map();
+    COACH_LIST.forEach(c => byTeam.set(c.sport + '|' + fold(c.team), c));
+    for (const c of data.coachesNew) {
+      if (!c || !c.name || !c.team) continue;
+      const k = c.sport + '|' + fold(c.team);
+      const old = byTeam.get(k);
+      if (old) {
+        if (old.checked) continue;
+        if (c.sport === 'basketball' || c.sport === 'hockey') {
+          old.name = c.name;
+          if (c.img && !old.img) old.img = c.img;
+        }
+      } else {
+        const rec = Object.assign({ age: c.age || 0, form: c.form || '', since: c.since || '', until: c.until || '2027', nat: c.nat || '', img: c.img || '' }, c);
+        COACH_LIST.push(rec);
+        byTeam.set(k, rec);
+        if (typeof COACH_BY_TEAM !== 'undefined') {
+          COACH_BY_TEAM[cn(rec.team)] = rec;
+          COACH_BY_TEAM[fold(rec.team)] = rec;
+        }
+      }
+    }
+  }
+
+  /* Re-render current view if visitor is not typing or watching a video */
+  const a = document.activeElement;
+  const busy = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.querySelector('video');
+  if (!busy && typeof render === 'function') {
+    try { render(); } catch {}
+  }
+}
+
+/* Boot-time fetch of expanded live database */
+if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
+  fetch('/db-expanded.json', { headers: { Accept: 'application/json' } })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d) dbApplyExpanded(d); })
+    .catch(() => {});
+}
 
 
 /* === 03-data.js === */
@@ -3049,14 +3212,14 @@ function describeMatch(m){const a=TI[m.h],b=TI[m.a];let s=`${m.h} ${m.st==='ns'?
   if(m.st==='ft'){const w=m.hs>m.as?m.h:m.as>m.hs?m.a:null;const p=pre(m);s+=w?`${w} won ${Math.max(m.hs,m.as)}–${Math.min(m.hs,m.as)}${(w===m.h?p.h:p.a)<.3?', an upset: the model gave them '+pct(w===m.h?p.h:p.a)+' before the game':''}.`:`It finished ${m.hs}–${m.as}.`}
   else{const p=winProb(m);s+=`The model gives ${m.h} ${pct(p.h)}${p.d>.001?', a draw '+pct(p.d):''} and ${m.a} ${pct(p.a)}.`}
   return s}
-function squadTable(roster){return roster.length?`<div class="tblw"><table class="ptbl"><thead><tr><th>Pos</th><th>Player</th><th class="r hide-s">Age</th><th class="r">Value</th><th class="r">Score</th><th class="hide-s">Status</th></tr></thead><tbody>${roster.map(p=>{const inj=plInjury(p);const last=(p.d.inj||[])[0];return`<tr style="cursor:default"><td class="mono">${p.pos}</td><td><span style="display:inline-flex;align-items:center;gap:8px">${playerAvatar(p,26)}${plLink(p)}</span></td><td class="r mono hide-s">${p.age}</td><td class="r mono">${fm(p.val)}</td><td class="r mono">${plScore(p).toFixed(1)}</td><td class="hide-s">${inj?`<span class="bdg bad">Injured · back ${esc(fmtD(inj[3]))}</span>`:last?`<span class="faint" style="font-size:12px">last: ${esc(last[1])}</span>`:'<span class="faint" style="font-size:12px">no injury on record</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No tracked players for this team. The dataset holds the 500 most valuable footballers.</div>'}
+function squadTable(roster){return roster.length?`<div class="tblw"><table class="ptbl"><thead><tr><th>Pos</th><th>Player</th><th class="r hide-s">Age</th><th class="r">26/27 G+A</th><th class="r">Value</th><th class="r">Score</th><th class="hide-s">Status</th></tr></thead><tbody>${roster.map(p=>{const inj=plInjury(p);const last=(p.d.inj||[])[0];const L=plLatest(p);const ga=L?(isGK(p)?L.cs+' CS':L.g+'G '+L.a+'A'):'–';return`<tr style="cursor:default"><td class="mono">${p.pos}</td><td><span style="display:inline-flex;align-items:center;gap:8px">${playerAvatar(p,26)}${plLink(p)}</span></td><td class="r mono hide-s">${p.age}</td><td class="r mono">${ga}</td><td class="r mono">${p.val!=null?fm(p.val):'–'}</td><td class="r mono">${plScore(p).toFixed(1)}</td><td class="hide-s">${inj?`<span class="bdg bad">Injured · back ${esc(fmtD(inj[3]))}</span>`:last?`<span class="faint" style="font-size:12px">last: ${esc(last[1])}</span>`:'<span class="faint" style="font-size:12px">no injury on record</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No tracked players for this team in the embedded dataset. Open Live Data for full squads.</div>'}
 function vMatch(id){const m=findMatch(id);if(!m)return notFound('Match','#matches');const done=m.st==='ft',live=isLive(m),soc=m.sport==='soccer';
-  const tl=[['lineups','Line-ups'],...(soc?[['tactics','Tactics Analysis']]:[]),['stats','Match stats'],['table','Table'],['odds','Win chances'],['h2h','Head to head']];const tab=curTab('match',done||live?'stats':'lineups');
+  const tl=[['lineups','Line-ups'],['tactics','Tactics & AI'],['stats','Match stats'],['table','Table'],['odds','Win chances'],['h2h','Head to head']];const tab=curTab('match',done||live?'tactics':'lineups');
   const big=m.st==='ns'?`<div class="mh-t">${m.ko?esc(new Date(m.ko).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):'TBD'}</div><div class="faint" style="font-size:12px">${m.ko?esc(rel(m.ko)):''}</div>`:`<div class="mh-s">${m.hs}<span class="faint">–</span>${m.as}</div><div class="${live?'pos':'faint'}" style="font-size:12px">${live?'● '+esc(clock(m)):'Full time'}</div>`;
   const side=(n,al)=>`<a class="mh-team ${al}" href="${lk('team',n)}">${crest(n,64)}<b>${esc(n)}</b><span class="faint" style="font-size:12px">${TI[n]&&TI[n].rank?'Elo '+TI[n].elo+' · '+ord(TI[n].rank):''}</span></a>`;
   const compId=matchComp(m);let body='';
   if(tab==='lineups'){body=soc?renderSoccerLineups(m):renderMultiSportLineups(m)}
-  if(tab==='tactics'&&soc){body=matchTactics(m)}
+  if(tab==='tactics'){body=matchTactics(m)}
   if(tab==='stats'){
     if(soc){const a=teamSeason(m.h,/^\d{4}(-\d{2})?$/.test(m.round||'')?m.round:FX.season),b=teamSeason(m.a,/^\d{4}(-\d{2})?$/.test(m.round||'')?m.round:FX.season);
       const ep=x=>x.p?x.gf/x.p:0;
@@ -3306,11 +3469,12 @@ function pollBox(key,q,opts){const mine=SD.polls[key];const r=rnd('poll'+key);co
   return `<div class="card pad" style="margin-top:12px"><div class="blk-h">Quick poll ${DEMO}</div><div style="font-weight:600;margin-bottom:8px">${esc(q)}</div>${opts.map((o,i)=>{const v=Math.round((base[i]+bonus[i])/tot*100);return`<button class="poll ${mine===o?'on':''}" data-sh="poll" data-k="${esc(key)}" data-v="${esc(o)}"><i style="width:${mine?v:0}%"></i><span>${esc(o)}</span><b class="mono">${mine?v+'%':''}</b></button>`}).join('')}<div class="faint" style="font-size:11px">${mine?'Thanks, your vote is saved. The other votes are a demo audience.':'Vote to see the split.'}</div></div>`}
 /* ---------- multi-sport player profile ---------- */
 function vMsPlayer(mp){
-  const labs={basketball:['PPG','RPG','APG'],tennis:['WINS','TITLES','WIN %'],hockey:['GOALS','ASSISTS','POINTS'],volleyball:['PTS/MATCH','BLOCKS/S','ATK %']}[mp.sport]||['STAT 1','STAT 2','STAT 3'];
+  const labs=mp.live&&mp.sport==='tennis'?['RANK','POINTS','PREVIOUS']:mp.live&&mp.sport==='volleyball'?['ROLE','HEIGHT','INFO']:{basketball:['PPG','RPG','APG'],tennis:['WINS','TITLES','WIN %'],hockey:['GOALS','ASSISTS','POINTS'],volleyball:['PTS/MATCH','BLOCKS/S','ATK %']}[mp.sport]||['STAT 1','STAT 2','STAT 3'];
   const r=rnd('msat'+mp.id);const o=mp.ovr;
   const axes=[['ATT','Attacking',Math.round(clamp(o-3+(r()-.5)*10,55,98))],['CRE','Creativity',Math.round(clamp(o-5+(r()-.5)*12,50,97))],['DEF','Defending',Math.round(clamp(o-10+(r()-.5)*16,45,95))],['TAC','Tactical',Math.round(clamp(o-4+(r()-.5)*10,55,97))],['TEC','Technical',Math.round(clamp(o-2+(r()-.5)*8,58,98))]];
   const sc=(mp.ovr/10).toFixed(1),fan=clamp((mp.ovr-48)/10,3.2,4.9).toFixed(1);
   const cObj=typeof coachOf==='function'?coachOf(mp.team):null;
+  const liveBadge=mp.live?REAL:DEMO;
   return `<div class="crumb"><a href="#players">Players</a> / ${esc(SPORTS[mp.sport])} / ${esc(mp.n)}</div>
   <section class="card pl-showcase">
     <div class="pl-grid">
@@ -3318,26 +3482,29 @@ function vMsPlayer(mp){
         <div class="pl-club-line">${crest(mp.team,24)} <span>${esc(mp.team)}</span> <span class="bdg ok">${esc(mp.pos)}</span></div>
         <div class="pl-name-row"><h1>${esc(mp.n)}</h1><span class="pl-num mono">${esc(SPORTS[mp.sport])}</span></div>
         <div class="pl-meta">
-          <div><span class="gold-l">Age:</span> ${mp.age}</div>
-          <div><span class="gold-l">Height:</span> ${esc(mp.h)}</div>
-          <div><span class="gold-l">Contract / Tour:</span> ${esc(mp.contract)}</div>
-          <div><span class="gold-l">Nationality:</span> ${esc(mp.nat)} ${crest(mp.nat,16)}</div>
+          ${mp.age?`<div><span class="gold-l">Age:</span> ${mp.age}</div>`:''}
+          ${mp.h?`<div><span class="gold-l">Height:</span> ${esc(mp.h)}</div>`:''}
+          <div><span class="gold-l">Season / Tour:</span> ${esc(mp.contract||'2026-27')}${mp.gp?' · '+mp.gp+' GP':''}</div>
+          ${mp.nat?`<div><span class="gold-l">Nationality:</span> ${esc(mp.nat)} ${crest(mp.nat,16)}</div>`:''}
           ${cObj?`<div><span class="gold-l">Coach:</span> <a class="tl" href="${lk('coach',cObj.team)}">${esc(cObj.name)}</a></div>`:''}
         </div>
-        <div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#analytics" style="text-decoration:none">${esc(SPORTS[mp.sport])} Tactics &amp; Analytics →</a></div>
+        <div class="btns" style="margin-top:12px">
+          ${mp.espnId&&mp.lg?`<a class="btn sm pri" href="${lk('dplayer',mp.sport,mp.lg,mp.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}
+          <a class="btn sm" href="#analytics" style="text-decoration:none">${esc(SPORTS[mp.sport])} Tactics &amp; Analytics →</a>
+        </div>
       </div>
       <div class="pl-valcol">
-        <div class="price-row"><div class="price-pill"><div class="faint" style="font-size:11px">Overall Impact Rating ${DEMO}</div><div class="price-big mono">${sc} / 10</div></div><div class="price-arrow up">↑</div></div>
+        <div class="price-row"><div class="price-pill"><div class="faint" style="font-size:11px">Overall Impact Rating ${DERIVED}</div><div class="price-big mono">${sc} / 10</div></div><div class="price-arrow up">↑</div></div>
         <div class="attr-list" style="margin-top:14px">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>
       </div>
       <div class="pl-photocol"><div class="halo-stage"><div class="halo-disc"></div>${mp.img?`<img class="halo-img portrait" src="${esc(mp.img)}" alt="${esc(mp.n)}" referrerpolicy="no-referrer" data-onerror="rm">`:''}</div></div>
     </div>
     <div class="pl-bottom">
       <div class="pl-counters">
-        <div class="pl-cnt"><span class="pl-ci">01</span><span>${labs[0]}</span><b class="mono">${mp.s1}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">02</span><span>${labs[1]}</span><b class="mono">${mp.s2}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">03</span><span>${labs[2]}</span><b class="mono">${mp.s3}</b></div>
-        <div class="faint" style="font-size:11px">${esc(SPORTS[mp.sport])} season profile ${DEMO}</div>
+        <div class="pl-cnt"><span class="pl-ci">01</span><span>${labs[0]}</span><b class="mono">${esc(String(mp.s1))}</b></div>
+        <div class="pl-cnt"><span class="pl-ci">02</span><span>${labs[1]}</span><b class="mono">${esc(String(mp.s2))}</b></div>
+        <div class="pl-cnt"><span class="pl-ci">03</span><span>${labs[2]}</span><b class="mono">${esc(String(mp.s3))}</b></div>
+        <div class="faint" style="font-size:11px">${esc(SPORTS[mp.sport])} 2026–27 profile ${liveBadge}</div>
       </div>
       <div class="pl-rings">
         ${donutRing(mp.ovr,'Impact Score',sc+' / 10')}
@@ -3388,12 +3555,25 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const sNum=(typeof PLAYER_NUMS!=='undefined'&&PLAYER_NUMS[p.id])||'';
   const pm=(typeof PLAYER_META!=='undefined'&&PLAYER_META[String(p.id)])||{};
   const byAll=pseasons(p),Lyc=L?L.yc:0,Lrc=L?L.rc:0,Lapps=L?L.apps:0,Lg=L?L.g:0,La=L?L.a:0,Lcs=L?L.cs:0;
-  const predVal=Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35))));
+  const hasVal=p.val!=null&&isFinite(p.val);
+  const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
   const axes=playerAttrs(p);
   const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
   const photoHtml=pUrl
     ?`<div class="halo-stage"><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" data-onerror="swap"><div class="halo-fb" style="display:none">${fig}</div></div>`
     :`<div class="halo-stage"><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
+  const valColHtml=hasVal
+    ?`<div class="price-row">
+        <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>
+        <div class="price-arrow ${(p.ch||0)>=0?'up':'dn'}" title="12m trend">${(p.ch||0)>=0?'↑':'↓'}</div>
+      </div>
+      <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Current market value (${esc(fmtMonth(p.asOf))}):</span><div class="mono" style="font-size:20px;font-weight:700">€ ${p.val} M <span class="${(p.ch||0)>=0?'pos':'neg'}" style="font-size:12px">${p.ch==null?'':(ds>=0?'+':'−')+'€'+Math.abs(ds).toFixed(0)+'m ('+sgn(p.ch*100,0)+'%)'}</span></div></div>
+      ${valueChartHero(p)}`
+    :`<div class="price-row">
+        <div class="price-pill"><div class="faint" style="font-size:11px">2026–27 ${gk?'Clean Sheets':'G + A'} ${REAL}</div><div class="price-big mono">${gk?Lcs:(Lg+La)}</div></div>
+      </div>
+      <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Per match (${Lapps} apps):</span><div class="mono" style="font-size:20px;font-weight:700">${Lapps?((gk?Lcs:(Lg+La))/Lapps).toFixed(2):'0.00'} ${gk?'CS/G':'G+A/G'}</div></div>
+      <div class="attr-list" style="margin-top:10px">${axes.slice(0,4).map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>`;
   return `<div class="crumb"><a href="#players">Players</a> / ${teamLink(p.tk)} / ${esc(p.n)}</div>
   <section class="card pl-showcase">
     <div class="pl-grid">
@@ -3405,7 +3585,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
           <div><span class="gold-l">Height:</span> ${esc(p.h||'–')} cm</div>
           <div><span class="gold-l">Position:</span> ${esc(p.posFull)}</div>
           <div><span class="gold-l">Contract:</span> to ${esc(p.contract)}</div>
-          <div><span class="gold-l">Nationality:</span> ${esc(p.nat)} ${crest(p.nat,16)}</div>
+          ${p.nat?`<div><span class="gold-l">Nationality:</span> ${esc(p.nat)} ${crest(p.nat,16)}</div>`:''}
           ${pm.ag?`<div><span class="gold-l">Agent:</span> ${esc(pm.ag)}</div>`:''}
           <div><span class="gold-l">Status:</span> ${status}</div>
         </div>
@@ -3413,17 +3593,11 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
         <div class="btns" style="margin-top:10px">
           <button class="btn sm ${SD.subs.players.includes(p.id)?'':'pri'}" data-sh="subp" data-id="${p.id}">${SD.subs.players.includes(p.id)?'✓ Following':'♥ Follow'}</button>
           <button class="btn sm ${watch?'':'pri'}" data-sh="watch" data-id="${p.id}">${watch?'✓ Watchlist':'+ Watchlist'}</button>
-          <a class="btn sm" href="https://www.transfermarkt.com/-/profil/spieler/${p.id}" target="_blank" rel="noopener" style="text-decoration:none">Transfermarkt ↗</a>
+          ${p.espnId?`<a class="btn sm" href="${lk('dplayer','soccer',p.lg||'eng.1',p.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}
+          ${p.id<10000000?`<a class="btn sm" href="https://www.transfermarkt.com/-/profil/spieler/${p.id}" target="_blank" rel="noopener" style="text-decoration:none">Transfermarkt ↗</a>`:''}
         </div>
       </div>
-      <div class="pl-valcol">
-        <div class="price-row">
-          <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>
-          <div class="price-arrow ${(p.ch||0)>=0?'up':'dn'}" title="12m trend">${(p.ch||0)>=0?'↑':'↓'}</div>
-        </div>
-        <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Current market value (${esc(fmtMonth(p.asOf))}):</span><div class="mono" style="font-size:20px;font-weight:700">€ ${p.val} M <span class="${(p.ch||0)>=0?'pos':'neg'}" style="font-size:12px">${p.ch==null?'':(ds>=0?'+':'−')+'€'+Math.abs(ds).toFixed(0)+'m ('+sgn(p.ch*100,0)+'%)'}</span></div></div>
-        ${valueChartHero(p)}
-      </div>
+      <div class="pl-valcol">${valColHtml}</div>
       <div class="pl-photocol">${photoHtml}</div>
     </div>
     <div class="pl-bottom">
@@ -4565,7 +4739,7 @@ function vAnalytics(){
    #dsearch/:q                   player search across all sports
    Every string from an upstream is escaped; every image/link URL is checked against an allowlist.
    ===================================================================== */
-const DH_CAT=/*@DH_CATALOG@*/{"SPORTS":{"soccer":{"name":"Football","espn":"soccer"},"basketball":{"name":"Basketball","espn":"basketball"},"hockey":{"name":"Ice Hockey","espn":"hockey"},"tennis":{"name":"Tennis","espn":"tennis"},"volleyball":{"name":"Volleyball","espn":"volleyball"}},"LEAGUES":{"soccer":[{"id":"eng.1","name":"Premier League","country":"England","src":"espn"},{"id":"esp.1","name":"LaLiga","country":"Spain","src":"espn"},{"id":"ita.1","name":"Serie A","country":"Italy","src":"espn"},{"id":"ger.1","name":"Bundesliga","country":"Germany","src":"espn"},{"id":"fra.1","name":"Ligue 1","country":"France","src":"espn"},{"id":"uefa.champions","name":"Champions League","country":"Europe","src":"espn"},{"id":"uefa.europa","name":"Europa League","country":"Europe","src":"espn"},{"id":"uefa.europa.conf","name":"Conference League","country":"Europe","src":"espn"},{"id":"ned.1","name":"Eredivisie","country":"Netherlands","src":"espn"},{"id":"por.1","name":"Primeira Liga","country":"Portugal","src":"espn"},{"id":"tur.1","name":"Süper Lig","country":"Türkiye","src":"espn"},{"id":"sco.1","name":"Scottish Premiership","country":"Scotland","src":"espn"},{"id":"eng.2","name":"Championship","country":"England","src":"espn"},{"id":"usa.1","name":"MLS","country":"USA","src":"espn"},{"id":"bra.1","name":"Brasileirão","country":"Brazil","src":"espn"},{"id":"arg.1","name":"Liga Profesional","country":"Argentina","src":"espn"},{"id":"mex.1","name":"Liga MX","country":"Mexico","src":"espn"},{"id":"ksa.1","name":"Saudi Pro League","country":"Saudi Arabia","src":"espn"},{"id":"eng.w.1","name":"Women's Super League","country":"England","src":"espn"}],"basketball":[{"id":"nba","name":"NBA","country":"USA","src":"espn"},{"id":"wnba","name":"WNBA","country":"USA","src":"espn"},{"id":"mens-college-basketball","name":"NCAA Men's","country":"USA","src":"espn"},{"id":"womens-college-basketball","name":"NCAA Women's","country":"USA","src":"espn"}],"hockey":[{"id":"nhl","name":"NHL","country":"USA / Canada","src":"espn"},{"id":"mens-college-hockey","name":"NCAA Men's Hockey","country":"USA","src":"espn"},{"id":"tsdb-4419","name":"Swedish Hockey League","country":"Sweden","src":"tsdb","tsdb":{"id":"4419","name":"Swedish Hockey League"}}],"tennis":[{"id":"atp","name":"ATP Tour","country":"World","src":"espn"},{"id":"wta","name":"WTA Tour","country":"World","src":"espn"}],"volleyball":[{"id":"tsdb-4544","name":"SuperLega (Italy)","country":"Italy","src":"tsdb","tsdb":{"id":"4544","name":"Italian Volleyball League"}},{"id":"womens-college-volleyball","name":"NCAA Women's Volleyball","country":"USA","src":"espn"},{"id":"mens-college-volleyball","name":"NCAA Men's Volleyball","country":"USA","src":"espn"}]},"SOURCES":[{"id":"espn","name":"ESPN public site API","url":"https://www.espn.com","covers":"Fixtures, live scores, results, standings, teams, rosters, coaches, line-ups & formations, box scores, key events, athlete bios & season stats, headshots, crests (football, basketball, hockey, tennis, NCAA volleyball)"},{"id":"tsdb","name":"TheSportsDB (open tier)","url":"https://www.thesportsdb.com","covers":"Pro volleyball & SHL teams, squads, managers, badges, player cut-outs and recent results"},{"id":"embedded","name":"Jogametrics embedded dataset","url":"#home","covers":"2,204 fixtures, 8,734 historical results, 500 Transfermarkt players, 61 coaches, 403 crests (offline-safe)"}],"ROUTES":{"scoreboard":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/scoreboard","q":{"dates":"dates","limit":"limit","groups":"groups"},"ttl":30},"standings":{"src":"espn","up":"https://site.api.espn.com/apis/v2/sports/{espn}/{league}/standings","q":{"season":"season"},"ttl":600},"teams":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams","q":{"limit":"limit"},"ttl":21600},"team":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}","ttl":1800},"roster":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}/roster","ttl":21600},"schedule":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}/schedule","ttl":900},"summary":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/summary","q":{"event":"id"},"ttl":30,"drop":["news","videos","article","pickcenter","odds","againstTheSpread","broadcasts","ticketsInfo","wallclockAvailable","meta"]},"athlete":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/athletes/{id}","ttl":21600,"drop":["videos","ticketsInfo","quicklinks","playerSwitcher"]},"athstats":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/athletes/{id}/stats","ttl":3600},"rankings":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/rankings","ttl":3600},"news":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/news","q":{"limit":"limit"},"ttl":600},"leaders":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/statistics","ttl":1800},"transactions":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/transactions","ttl":1800},"athletestats":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/statistics/byathlete","q":{"limit":"limit","sort":"sort"},"ttl":1800},"wikisum":{"src":"wiki","up":"https://en.wikipedia.org/api/rest_v1/page/summary/{title}","ttl":604800,"drop":["content_urls","api_urls","originalimage","extract_html"]},"tsdbteams":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php","q":{"l":"lname"},"ttl":43200},"tsdbteam":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookupteam.php","q":{"id":"id"},"ttl":43200},"tsdbplayers":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookup_all_players.php","q":{"id":"id"},"ttl":43200},"tsdbplayer":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookupplayer.php","q":{"id":"id"},"ttl":43200},"tsdbpast":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php","q":{"id":"id"},"ttl":1800},"tsdbnext":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php","q":{"id":"id"},"ttl":1800},"tsdbteamlast":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventslast.php","q":{"id":"id"},"ttl":1800},"tsdbteamnext":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventsnext.php","q":{"id":"id"},"ttl":1800},"tsdbsearch":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/searchplayers.php","q":{"p":"q"},"ttl":43200}},"IMG_HOSTS":["a.espncdn.com","a1.espncdn.com","a2.espncdn.com","a3.espncdn.com","a4.espncdn.com","secure.espncdn.com","cdn.espn.com","stitcher.espn.com","www.thesportsdb.com","r2.thesportsdb.com","thesportsdb.com","flagcdn.com","img.a.transfermarkt.technology","upload.wikimedia.org","thumb.wikimedia.org"]};
+const DH_CAT=/*@DH_CATALOG@*/{"SPORTS":{"soccer":{"name":"Football","espn":"soccer"},"basketball":{"name":"Basketball","espn":"basketball"},"hockey":{"name":"Ice Hockey","espn":"hockey"},"tennis":{"name":"Tennis","espn":"tennis"},"volleyball":{"name":"Volleyball","espn":"volleyball"}},"LEAGUES":{"soccer":[{"id":"eng.1","name":"Premier League","country":"England","src":"espn"},{"id":"esp.1","name":"LaLiga","country":"Spain","src":"espn"},{"id":"ita.1","name":"Serie A","country":"Italy","src":"espn"},{"id":"ger.1","name":"Bundesliga","country":"Germany","src":"espn"},{"id":"fra.1","name":"Ligue 1","country":"France","src":"espn"},{"id":"ned.1","name":"Eredivisie","country":"Netherlands","src":"espn"},{"id":"por.1","name":"Primeira Liga","country":"Portugal","src":"espn"},{"id":"bel.1","name":"Belgian Pro League","country":"Belgium","src":"espn"},{"id":"tur.1","name":"Süper Lig","country":"Türkiye","src":"espn"},{"id":"sco.1","name":"Scottish Premiership","country":"Scotland","src":"espn"},{"id":"aut.1","name":"Austrian Bundesliga","country":"Austria","src":"espn"},{"id":"sui.1","name":"Swiss Super League","country":"Switzerland","src":"espn"},{"id":"gre.1","name":"Greek Super League","country":"Greece","src":"espn"},{"id":"den.1","name":"Danish Superliga","country":"Denmark","src":"espn"},{"id":"nor.1","name":"Eliteserien","country":"Norway","src":"espn"},{"id":"swe.1","name":"Allsvenskan","country":"Sweden","src":"espn"},{"id":"rus.1","name":"Russian Premier League","country":"Russia","src":"espn"},{"id":"rou.1","name":"Romanian Liga 1","country":"Romania","src":"espn"},{"id":"isr.1","name":"Israeli Premier League","country":"Israel","src":"espn"},{"id":"uefa.champions","name":"Champions League","country":"Europe","src":"espn"},{"id":"uefa.europa","name":"Europa League","country":"Europe","src":"espn"},{"id":"uefa.europa.conf","name":"Conference League","country":"Europe","src":"espn"},{"id":"uefa.nations","name":"UEFA Nations League","country":"Europe","src":"espn"},{"id":"fifa.world","name":"FIFA World Cup","country":"World","src":"espn"},{"id":"usa.1","name":"MLS","country":"USA / Canada","src":"espn"},{"id":"mex.1","name":"Liga MX","country":"Mexico","src":"espn"},{"id":"bra.1","name":"Brasileirão","country":"Brazil","src":"espn"},{"id":"arg.1","name":"Liga Profesional","country":"Argentina","src":"espn"},{"id":"col.1","name":"Categoría Primera A","country":"Colombia","src":"espn"},{"id":"chi.1","name":"Campeonato Nacional","country":"Chile","src":"espn"},{"id":"uru.1","name":"Liga AUF Uruguaya","country":"Uruguay","src":"espn"},{"id":"ecu.1","name":"LigaPro Ecuador","country":"Ecuador","src":"espn"},{"id":"per.1","name":"Liga 1 Peru","country":"Peru","src":"espn"},{"id":"conmebol.libertadores","name":"Copa Libertadores","country":"South America","src":"espn"},{"id":"conmebol.sudamericana","name":"Copa Sudamericana","country":"South America","src":"espn"},{"id":"concacaf.champions","name":"Concacaf Champions Cup","country":"North America","src":"espn"},{"id":"ksa.1","name":"Saudi Pro League","country":"Saudi Arabia","src":"espn"},{"id":"jpn.1","name":"J1 League","country":"Japan","src":"espn"},{"id":"aus.1","name":"A-League Men","country":"Australia","src":"espn"},{"id":"chn.1","name":"Chinese Super League","country":"China","src":"espn"},{"id":"ind.1","name":"Indian Super League","country":"India","src":"espn"},{"id":"rsa.1","name":"South African Premiership","country":"South Africa","src":"espn"},{"id":"afc.champions","name":"AFC Champions League","country":"Asia","src":"espn"},{"id":"eng.w.1","name":"Women's Super League","country":"England","src":"espn"},{"id":"usa.nwsl","name":"NWSL","country":"USA","src":"espn"},{"id":"eng.2","name":"Championship","country":"England","src":"espn"},{"id":"eng.fa","name":"FA Cup","country":"England","src":"espn"},{"id":"esp.copa_del_rey","name":"Copa del Rey","country":"Spain","src":"espn"}],"basketball":[{"id":"nba","name":"NBA","country":"USA / Canada","src":"espn"},{"id":"wnba","name":"WNBA","country":"USA","src":"espn"},{"id":"mens-college-basketball","name":"NCAA Men's","country":"USA","src":"espn"},{"id":"womens-college-basketball","name":"NCAA Women's","country":"USA","src":"espn"},{"id":"nba-development","name":"NBA G League","country":"USA","src":"espn"},{"id":"fiba","name":"FIBA World Cup","country":"World","src":"espn"}],"hockey":[{"id":"nhl","name":"NHL","country":"USA / Canada","src":"espn"},{"id":"mens-college-hockey","name":"NCAA Men's Hockey","country":"USA","src":"espn"},{"id":"womens-college-hockey","name":"NCAA Women's Hockey","country":"USA","src":"espn"},{"id":"tsdb-4419","name":"Swedish Hockey League","country":"Sweden","src":"tsdb","tsdb":{"id":"4419","name":"Swedish Hockey League"}},{"id":"tsdb-4931","name":"Finnish Liiga","country":"Finland","src":"tsdb","tsdb":{"id":"4931","name":"Finnish Liiga"}},{"id":"tsdb-4925","name":"German DEL","country":"Germany","src":"tsdb","tsdb":{"id":"4925","name":"German DEL"}},{"id":"tsdb-4934","name":"Swiss National League","country":"Switzerland","src":"tsdb","tsdb":{"id":"4934","name":"Swiss National League"}}],"tennis":[{"id":"atp","name":"ATP Tour","country":"World","src":"espn"},{"id":"wta","name":"WTA Tour","country":"World","src":"espn"}],"volleyball":[{"id":"tsdb-4544","name":"SuperLega (Italy)","country":"Italy","src":"tsdb","tsdb":{"id":"4544","name":"Italian Volleyball League"}},{"id":"tsdb-5619","name":"PlusLiga (Poland)","country":"Poland","src":"tsdb","tsdb":{"id":"5619","name":"Polish PlusLiga"}},{"id":"womens-college-volleyball","name":"NCAA Women's Volleyball","country":"USA","src":"espn"},{"id":"mens-college-volleyball","name":"NCAA Men's Volleyball","country":"USA","src":"espn"}]},"SOURCES":[{"id":"espn","name":"ESPN public site API","url":"https://www.espn.com","covers":"60+ live competitions: fixtures, live scores, results, standings, teams, rosters, coaches, line-ups & formations, box scores, key events, athlete bios & 2026-27 season stats, headshots, crests (football, basketball, hockey, tennis, NCAA volleyball)"},{"id":"tsdb","name":"TheSportsDB (open tier)","url":"https://www.thesportsdb.com","covers":"Pro European volleyball (SuperLega, PlusLiga) & hockey (SHL, Liiga, DEL, NL) teams, squads, badges, player cut-outs and recent results"},{"id":"embedded","name":"Jogametrics expanded dataset","url":"#home","covers":"2,204 fixtures, 8,734 historical results, 1,200+ top-flight football players + 200+ players per other sport (basketball, hockey, tennis, volleyball) with 2026-27 stats, 300+ coaches, 403 crests"}],"ROUTES":{"scoreboard":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/scoreboard","q":{"dates":"dates","limit":"limit","groups":"groups"},"ttl":30},"standings":{"src":"espn","up":"https://site.api.espn.com/apis/v2/sports/{espn}/{league}/standings","q":{"season":"season"},"ttl":600},"teams":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams","q":{"limit":"limit"},"ttl":21600},"team":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}","ttl":1800},"roster":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}/roster","ttl":21600},"schedule":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/teams/{id}/schedule","ttl":900},"summary":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/summary","q":{"event":"id"},"ttl":30,"drop":["news","videos","article","pickcenter","odds","againstTheSpread","broadcasts","ticketsInfo","wallclockAvailable","meta"]},"athlete":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/athletes/{id}","ttl":21600,"drop":["videos","ticketsInfo","quicklinks","playerSwitcher"]},"athstats":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/athletes/{id}/stats","ttl":3600},"rankings":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/rankings","ttl":3600},"news":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/news","q":{"limit":"limit"},"ttl":600},"leaders":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/statistics","ttl":1800},"transactions":{"src":"espn","up":"https://site.api.espn.com/apis/site/v2/sports/{espn}/{league}/transactions","ttl":1800},"athletestats":{"src":"espn","up":"https://site.web.api.espn.com/apis/common/v3/sports/{espn}/{league}/statistics/byathlete","q":{"limit":"limit","sort":"sort"},"ttl":1800},"wikisum":{"src":"wiki","up":"https://en.wikipedia.org/api/rest_v1/page/summary/{title}","ttl":604800,"drop":["content_urls","api_urls","originalimage","extract_html"]},"tsdbteams":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php","q":{"l":"lname"},"ttl":43200},"tsdbteam":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookupteam.php","q":{"id":"id"},"ttl":43200},"tsdbplayers":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookup_all_players.php","q":{"id":"id"},"ttl":43200},"tsdbplayer":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/lookupplayer.php","q":{"id":"id"},"ttl":43200},"tsdbpast":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php","q":{"id":"id"},"ttl":1800},"tsdbnext":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php","q":{"id":"id"},"ttl":1800},"tsdbteamlast":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventslast.php","q":{"id":"id"},"ttl":1800},"tsdbteamnext":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/eventsnext.php","q":{"id":"id"},"ttl":1800},"tsdbsearch":{"src":"tsdb","up":"https://www.thesportsdb.com/api/v1/json/123/searchplayers.php","q":{"p":"q"},"ttl":43200}},"IMG_HOSTS":["a.espncdn.com","a1.espncdn.com","a2.espncdn.com","a3.espncdn.com","a4.espncdn.com","secure.espncdn.com","cdn.espn.com","stitcher.espn.com","www.thesportsdb.com","r2.thesportsdb.com","thesportsdb.com","flagcdn.com","img.a.transfermarkt.technology","upload.wikimedia.org","thumb.wikimedia.org"]};
 const DH={mode:null,mem:new Map(),inflight:new Map(),date:{},seq:0,live:new Map(),stale:false};
 const DH_LIVE_ROUTES=['scoreboard','summary']; /* blocks built from these refresh themselves (10g-autorefresh.js) */
 const DH_ID=/^\d{1,12}$/;
@@ -6153,38 +6327,92 @@ function tcReport(d,league,id){
     <div class="dh-2col tc-cols">${col(H,sh,sa)}${col(A,sa,sh)}</div>
     <div class="dh-2col tc-cols"><div class="card pad"><div class="blk-h">Key tactical battle</div><b>${esc(battle.title)}</b><p class="muted">${esc(battle.text)}</p></div>
     <div class="card pad"><div class="blk-h">Turning points</div>${tp.length?tp.map(x=>`<div class="tc-tp"><span class="mono">${x.m}'</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.text)}</div></div></div>`).join(''):'<div class="faint">No decisive swings: no goals, red cards or sharp momentum changes.</div>'}</div></div>
-    <div class="card pad"><div class="blk-h">AI narrative <span>optional · written by AI when you ask</span></div><div id="tcai">${ai?`<p style="white-space:pre-line">${esc(ai.text)}</p><div class="faint" style="font-size:12px">${esc(ai.note)}</div>`:`<button class="btn sm" data-tcai="${esc(ck)}">Write AI narrative</button>`}</div></div>
+    ${tcAiCard('soccer',league,id,tcMatchState(d))}
     <div class="btns" style="margin-top:10px"><button class="btn sm" data-msgcard="tactics" data-ref="${esc(ck)}" data-title="${esc(H.name+' '+H.score+'–'+A.score+' '+A.name)}">Share this analysis in chat</button></div>`}
-const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcReport(d,league,id),dhSkel(6));
-/* basketball, hockey, volleyball: statistical edges from the box score */
-function tcOther(sport,d){const T=tcTeams(d);const bx=((d.boxscore||{}).teams||[]);if(bx.length<2)return'<div class="card empty">No team statistics are published for this match yet.</div>';
-  const H=T.H,A=T.A,h=tcStats(d,H.id),a=tcStats(d,A.id);const label={};(bx[0].statistics||[]).forEach(s=>label[s.name]=s.label||s.displayName||s.name);
+function tcMatchState(d){const st=((((((d&&d.header)||{}).competitions||[])[0]||{}).status||{}).type||{}).state||'';return st==='pre'||st==='in'||st==='post'?st:'post'}
+function tcFormatAi(text){
+  const lines=String(text||'').split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  return lines.map(l=>{
+    const m=l.match(/^(\*\*)?([A-Za-z][A-Za-z0-9 &\/-]{2,32}):(\*\*)?\s*(.+)$/);
+    if(m)return `<p style="margin:6px 0"><b style="color:var(--link)">${esc(m[2])}:</b> ${esc(m[4].replace(/\*\*/g,''))}</p>`;
+    return `<p style="margin:6px 0">${esc(l.replace(/\*\*/g,''))}</p>`;
+  }).join('');
+}
+function tcAiCard(sport,league,id,state){
+  const ck=sport+'/'+league+'/'+id;const ai=TP.ai[ck];
+  const phase=state==='pre'?'pre-match tactical preview':state==='in'?'live in-play tactical analysis':state==='post'?'post-match tactical breakdown':'AI overview & tactical analysis';
+  return `<div class="card pad" style="margin-top:12px;border-left:3px solid var(--btn)"><div class="blk-h">AI Tactical Overview <span>${esc(dhSportName(sport))} · ${esc(phase)}</span></div><div data-tcai-box="${esc(ck)}">${ai
+    ?`${tcFormatAi(ai.text)}<div class="btns" style="margin-top:8px;align-items:center"><span class="faint" style="font-size:12px">${esc(ai.note)}</span>${state==='in'?`<button class="btn sm" data-tcai="${esc(ck)}" style="margin-left:auto">Refresh live AI</button>`:''}</div>`
+    :`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between"><span class="muted" style="font-size:13px">Generate a live AI breakdown of formations, build-up, pressing, key tactical battles and turning points from this game's data.</span><button class="btn sm pri" data-tcai="${esc(ck)}">Analyze tactics with AI</button></div>`}</div></div>`;
+}
+function tcPreSoccer(d,league,id){
+  const T=tcTeams(d);const H=T.H,A=T.A;
+  const hc=coachOf(H.name),ac=coachOf(A.name);
+  const rh=(d.rosters||[]).find(r=>(r.team||{}).id===H.id),ra=(d.rosters||[]).find(r=>(r.team||{}).id===A.id);
+  const fh=(rh&&rh.formation)||(hc&&hc.form)||'',fa=(ra&&ra.formation)||(ac&&ac.form)||'';
+  return `<div class="card pad tc-sum" style="margin-bottom:12px"><div class="blk-h">Pre-match tactical preview ${DERIVED}<span>Football · formations &amp; expected game plan</span></div>
+    <p><b>${esc(H.name)}</b> (${esc(fh||'shape TBD')}${hc?' · '+esc(hc.name):''}) vs <b>${esc(A.name)}</b> (${esc(fa||'shape TBD')}${ac?' · '+esc(ac.name):''}).</p>
+    <p class="muted" style="margin-top:6px">${esc(H.name)}: ${esc(tcShape(fh))} ${esc(A.name)}: ${esc(tcShape(fa))}</p></div>
+    ${tcAiCard('soccer',league,id,'pre')}`;
+}
+const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcMatchState(d)==='pre'?tcPreSoccer(d,league,id):tcReport(d,league,id),dhSkel(6));
+/* basketball, hockey, volleyball, tennis: statistical edges + AI tactical overview */
+function tcOther(sport,d,league,id){
+  const st=tcMatchState(d);const T=tcTeams(d);const H=T.H,A=T.A;
+  const bx=((d.boxscore||{}).teams||[]);
+  if(bx.length<2){
+    return `<div class="card pad tc-sum"><div class="blk-h">Tactical preview ${DERIVED}<span>${esc(dhSportName(sport))} · ${st==='pre'?'pre-match':'live / summary'}</span></div>
+      <p><b>${esc(H.name||'Home')}</b> vs <b>${esc(A.name||'Away')}</b>${st!=='pre'&&(H.score||A.score)?` (${esc(H.score)}–${esc(A.score)})`:''}. Team box-score splits appear as soon as the live feed publishes them.</p></div>
+      ${tcAiCard(sport,league,id,st)}`;
+  }
+  const h=tcStats(d,H.id),a=tcStats(d,A.id);const label={};(bx[0].statistics||[]).forEach(s=>label[s.name]=s.label||s.displayName||s.name);
   const edges=Object.keys(h).filter(k=>h[k]!=null&&a[k]!=null&&(h[k]+a[k])>0&&!/streak|last|avg|per game|against/i.test(label[k]||k)).map(k=>({k,h:h[k],a:a[k],d:Math.abs(h[k]-a[k])/((h[k]+a[k])/2)})).sort((x,y)=>y.d-x.d).slice(0,6);
-  return `<div class="card pad tc-sum"><div class="blk-h">Match analysis ${DERIVED}<span>${esc(dhSportName(sport))} · rule-based from the box score</span></div><p>${esc(+H.score>+A.score?H.name:+A.score>+H.score?A.name:'Neither side')} ${+H.score===+A.score?'is ahead':'came out ahead'} (${esc(H.score)}–${esc(A.score)}). The biggest statistical gaps are below.</p></div>
-    <div class="card dh-stats"><div class="dh-tbl-h">${esc(H.name)} · biggest edges · ${esc(A.name)}</div>${edges.map(e=>`<div class="dh-srow"><span class="mono">${e.h}</span><span class="dh-sl">${esc(label[e.k]||e.k)}</span><span class="mono">${e.a}</span><div class="dh-sbar"><i style="width:${Math.round(e.h/(e.h+e.a)*100)}%"></i><b style="width:${Math.round(e.a/(e.h+e.a)*100)}%"></b></div></div>`).join('')||'<div class="empty">No comparable statistics.</div>'}</div>`}
+  const summaryTxt=st==='pre'?`Pre-match tactical comparison: ${H.name} vs ${A.name}. Key statistical edges are below.`:`${+H.score>+A.score?H.name:+A.score>+H.score?A.name:'Neither side'} ${+H.score===+A.score?'is ahead':'came out ahead'} (${H.score}–${A.score}). The biggest tactical and statistical edges are below.`;
+  return `<div class="card pad tc-sum"><div class="blk-h">Match analysis ${DERIVED}<span>${esc(dhSportName(sport))} · ${st==='pre'?'pre-match edges':'rule-based from the box score'}</span></div><p>${esc(summaryTxt)}</p></div>
+    <div class="card dh-stats" style="margin-top:12px"><div class="dh-tbl-h">${esc(H.name)} · biggest edges · ${esc(A.name)}</div>${edges.map(e=>`<div class="dh-srow"><span class="mono">${e.h}</span><span class="dh-sl">${esc(label[e.k]||e.k)}</span><span class="mono">${e.a}</span><div class="dh-sbar"><i style="width:${Math.round(e.h/(e.h+e.a)*100)}%"></i><b style="width:${Math.round(e.a/(e.h+e.a)*100)}%"></b></div></div>`).join('')||'<div class="empty">No comparable statistics.</div>'}</div>
+    ${tcAiCard(sport,league,id,st)}`;
+}
 const _tcDMatch=vDMatch;
 vDMatch=function(p){const [sport,league,id,view]=dhParts(p);const lg=dhLeague(sport,league);
-  if(sport==='tennis'||!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
-  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactics Analysis</a></div>`;
-  if(view!=='tactics')return `<div class="dh" style="padding-bottom:0">${bar}</div>`+_tcDMatch(p);
-  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactics Analysis</div>${bar}${sport==='soccer'?tcLoad(league,id):dhAsync([['summary',{sport,league,id}]],d=>dhBad(d)?dhErr(d):tcOther(sport,d),dhSkel(5))}</div>`};
-/* embedded match page: find the same fixture on ESPN; otherwise summarise what the page itself knows */
-function tcOffline(m,why){return `<div class="card pad tc-sum"><div class="blk-h">Tactical summary ${DERIVED}<span>offline fallback</span></div><p>${esc(describeMatch(m))}</p><p>${esc(m.h)}: ${esc(tcShape((coachOf(m.h)||{}).form||''))}</p><p>${esc(m.a)}: ${esc(tcShape((coachOf(m.a)||{}).form||''))}</p><div class="faint" style="font-size:12px">${esc(why)}</div></div>`}
+  if(!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
+  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactics &amp; AI Analysis</a></div>`;
+  if(view!=='tactics')return `<div class="dh" style="padding-bottom:0">${bar}${tcAiCard(sport,league,id,'')}</div>`+_tcDMatch(p);
+  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactics &amp; AI Analysis</div>${bar}${sport==='soccer'?tcLoad(league,id):dhAsync([['summary',{sport,league,id}]],d=>dhBad(d)?dhErr(d):tcOther(sport,d,league,id),dhSkel(5))}</div>`};
+/* embedded match page: find the same fixture on ESPN for live AI & tactics; otherwise rich tactical overview from embedded data */
+function tcOffline(m,why){
+  const hc=coachOf(m.h),ac=coachOf(m.a);
+  const p=m.st==='ft'?pre(m):winProb(m);
+  const topOf=team=>{const ps=m.sport==='soccer'?plTeamPlayers(team).slice(0,3):(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.filter(x=>x.sport===m.sport&&fold(x.team)===fold(team)).slice(0,3):[]);return ps.map(x=>x.n).join(', ')};
+  const th=topOf(m.h),ta=topOf(m.a);
+  return `<div class="card pad tc-sum"><div class="blk-h">Tactical overview ${DERIVED}<span>${esc(SPORTS[m.sport]||'Match')} · structured analysis</span></div>
+    <p><b>Overview:</b> ${esc(describeMatch(m))}</p>
+    <p style="margin-top:6px"><b>${esc(m.h)} setup${hc?' ('+esc(hc.name)+')':''}:</b> ${esc(m.sport==='soccer'?tcShape((hc||{}).form||''):'Key players: '+(th||'squad active'))}</p>
+    <p style="margin-top:6px"><b>${esc(m.a)} setup${ac?' ('+esc(ac.name)+')':''}:</b> ${esc(m.sport==='soccer'?tcShape((ac||{}).form||''):'Key players: '+(ta||'squad active'))}</p>
+    ${th||ta?`<p style="margin-top:6px"><b>Key players to watch:</b> ${esc(m.h)}: ${esc(th||'—')} · ${esc(m.a)}: ${esc(ta||'—')}</p>`:''}
+    <p style="margin-top:6px"><b>Model balance:</b> ${esc(m.h)} ${pct(p.h)}${p.d>.001?' · Draw '+pct(p.d):''} · ${esc(m.a)} ${pct(p.a)}.</p>
+    <div class="faint" style="font-size:12px;margin-top:8px">${esc(why)}</div></div>`;
+}
 function matchTactics(m){
-  const league=LL_COMP[m.comp];
-  if(!league||!isFinite(m.ko))return tcOffline(m,'The live source does not cover this competition, so only embedded data is used.');
+  const league=m.sport==='soccer'?LL_COMP[m.comp]:({nba:'nba',nhl:'nhl',atp:'atp',wta:'wta'}[m.comp]||'');
+  if(!league||!isFinite(m.ko))return tcOffline(m,'Live AI match feed is not mapped for this fixture; showing structured tactical overview from embedded team & coach data.');
   const days=uniq([llUtcDay(m.ko),llUtcDay(m.ko-864e5)]);
-  return dhAsync(days.map(d=>['scoreboard',{sport:'soccer',league,dates:d}]),(...sbs)=>{
+  return dhAsync(days.map(d=>['scoreboard',{sport:m.sport,league,dates:d}]),(...sbs)=>{
     const hit=llFindEvent(m,sbs.filter(x=>!dhBad(x)).flatMap(x=>x.events||[]));
-    return hit&&hit.state!=='pre'?tcLoad(league,hit.e.id):tcOffline(m,hit?'The match has not started: live analysis appears after kick-off.':'This fixture could not be loaded from the live source.')},dhSkel(5));
+    if(!hit)return tcOffline(m,'Could not match this fixture on the live source right now.');
+    if(m.sport==='soccer')return tcLoad(league,hit.e.id);
+    return dhAsync([['summary',{sport:m.sport,league,id:hit.e.id}]],d=>dhBad(d)?tcOffline(m,'Live box score unavailable.'):tcOther(m.sport,d,league,hit.e.id),dhSkel(4));
+  },dhSkel(5));
 }
 const tcRedraw=()=>{const box=document.getElementById('tcpitch');if(box&&TP.cur)box.innerHTML=tcPitch(TP.cur.d)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tp]');if(b){TP[b.dataset.tp]=b.dataset.tp==='half'?+b.dataset.v:b.dataset.v;tcRedraw();return}
-  const ai=e.target.closest&&e.target.closest('[data-tcai]');if(!ai)return;const ck=ai.dataset.tcai,[league,id]=ck.split('/');const box=document.getElementById('tcai');box.innerHTML=dhSkel(2);
-  const done=(text,note)=>{TP.ai[ck]={text,note};const x=document.getElementById('tcai');if(x)x.innerHTML=`<p style="white-space:pre-line">${esc(text)}</p><div class="faint" style="font-size:12px">${esc(note)}</div>`};
-  fetch('/api/aireport?'+new URLSearchParams({sport:'soccer',league,id}),{headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.text)done(j.text,'AI-written from the match statistics by '+(j.model||'a language model')+'. It can be wrong: check it against the data above.');
-    else done('No AI narrative: '+(j.error||'the service is unavailable')+'.','The rule-based report above is complete without it.')}).catch(()=>done('No AI narrative: the server could not be reached.','The rule-based report above works without it.'))});
+  const ai=e.target.closest&&e.target.closest('[data-tcai]');if(!ai)return;const ck=ai.dataset.tcai;const parts=ck.split('/');
+  const [sport,league,id]=parts.length===3?parts:['soccer',parts[0],parts[1]];
+  const boxes=document.querySelectorAll(`[data-tcai-box="${CSS.escape(ck)}"]`);
+  boxes.forEach(x=>x.innerHTML=dhSkel(2));
+  const done=(text,note,st)=>{TP.ai[ck]={text,note,st};document.querySelectorAll(`[data-tcai-box="${CSS.escape(ck)}"]`).forEach(x=>{x.innerHTML=`${tcFormatAi(text)}<div class="btns" style="margin-top:8px;align-items:center"><span class="faint" style="font-size:12px">${esc(note)}</span>${st==='in'?`<button class="btn sm" data-tcai="${esc(ck)}" style="margin-left:auto">Refresh live AI</button>`:''}</div>`})};
+  fetch('/api/aireport?'+new URLSearchParams({sport,league,id}),{headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.text)done(j.text,'AI tactical overview by '+(j.model||'language model')+(j.cached?' (cached)':'')+'. Verify against the match data.',j.state);
+    else done('AI overview unavailable: '+(j.error||'the service is unavailable')+'.','The structured tactical analysis above remains available without the AI model.','')}).catch(()=>done('AI overview unavailable: the server could not be reached.','The structured tactical analysis above works without it.',''))});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tpl){TP[t.dataset.tpl]=t.checked;tcRedraw()}});
 
 
@@ -7495,14 +7723,20 @@ centre=function(m){let h=_origCentre(m);if(!m)return h;
   return h.replace('<div class="blk btns">',`<div class="blk btns"><a class="btn" href="${lk('match',m.id)}" style="text-decoration:none">Full match page →</a>`)};
 const _origPdetailReal=pdetailReal;
 pdetailReal=function(p){let h=_origPdetailReal(p);if(!p)return h;
-  const club=cn(p.team);
-  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<h2 style="margin:0">${esc(p.n)}</h2></div>`);
-  return h.replace('<div class="btns" style="margin-top:12px">',`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="${lk('player',p.id)}" style="text-decoration:none">Full player profile →</a>${TI[club]?`<a class="btn sm" href="${lk('team',club)}" style="text-decoration:none">${esc(club)} page</a>`:''}`)};
+  const club=cn(p.team);const L=plLatest(p);
+  if(p.val==null)h=h.replace('€nullm',L?(isGK(p)?L.cs+' CS':L.g+'G '+L.a+'A'):'—');
+  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<div><h2 style="margin:0">${esc(p.n)}</h2>${L?`<div class="faint mono" style="font-size:12px;margin-top:2px">2026–27: ${L.apps} apps · ${isGK(p)?L.cs+' CS':L.g+' G · '+L.a+' A ('+(L.g+L.a)+' G+A)'}</div>`:''}</div></div>`);
+  return h.replace('<div class="btns" style="margin-top:12px">',`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="${lk('player',p.id)}" style="text-decoration:none">Full player profile →</a>${p.espnId?`<a class="btn sm" href="${lk('dplayer','soccer',p.lg||'eng.1',p.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}${TI[club]?`<a class="btn sm" href="${lk('team',club)}" style="text-decoration:none">${esc(club)} page</a>`:''}`)};
 const _origPtable=ptable;
-ptable=function(){const q=state.q.trim().toLowerCase();const ps=curPL().filter(p=>inSport(p.sport)&&(!q||(p.n+' '+p.team).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
+ptable=function(){const q=state.q.trim().toLowerCase();const sortBy=UI.plSort||'ga';const lim=UI.plLim||80;
+  const gaOf=p=>{const L=plLatest(p);return L?L.g+L.a:0};
+  const gOf=p=>{const L=plLatest(p);return L?L.g:0};
+  const ps=curPL().filter(p=>inSport(p.sport)&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')).includes(fold(q)))).sort((a,b)=>sortBy==='val'?((b.val||0)-(a.val||0))||(gaOf(b)-gaOf(a)):sortBy==='g'?(gOf(b)-gOf(a))||(gaOf(b)-gaOf(a)):(gaOf(b)-gaOf(a))||((b.val||0)-(a.val||0)));
   if(!ps.length)return'<div class="empty">No players match</div>';
-  return `<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">Value</th><th class="r">12m</th><th class="hide-s">Trend</th></tr></thead><tbody>
-   ${ps.map(p=>`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600">€${p.val}m</td><td class="r mono ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td><td class="hide-s">${spark(p.hist,70,22,p.ch>=0?'var(--pos)':'var(--neg)')}</td></tr>`).join('')}</tbody></table>`};
+  const show=ps.slice(0,lim);
+  const sortBar=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)"><span class="faint" style="font-size:12px">${ps.length.toLocaleString()} top-flight footballers · 2026–27 stats</span><div class="seg"><button class="${sortBy==='ga'?'on':''}" data-sh="plsort" data-v="ga">26/27 G+A</button><button class="${sortBy==='g'?'on':''}" data-sh="plsort" data-v="g">Goals</button><button class="${sortBy==='val'?'on':''}" data-sh="plsort" data-v="val">Value</button></div></div>`;
+  return sortBar+`<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">26/27 G+A</th><th class="r">Value</th><th class="hide-s">12m</th></tr></thead><tbody>
+   ${show.map(p=>{const L=plLatest(p);const g=L?L.g:0,a=L?L.a:0,apps=L?L.apps:0;return`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600" title="${apps} apps · ${g}G ${a}A">${L?(isGK(p)?L.cs+' CS':(g+a)+' <span class="faint" style="font-weight:400">('+g+'G '+a+'A)</span>'):'–'}</td><td class="r mono">${p.val!=null?'€'+p.val+'m':'–'}</td><td class="r mono hide-s ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td></tr>`}).join('')}</tbody></table>${ps.length>lim?`<div style="padding:10px;text-align:center"><button class="btn sm" data-sh="plmore">Show more (${ps.length-lim} remaining)</button></div>`:''}`};
 
 /* ---------- header, trending bar & floating sport competitions menu ---------- */
 const ICONS={
@@ -7667,25 +7901,35 @@ function shRender(){
 function vPlayersHub(){
   const tab=curTab('plhub','players');
   const sp=state.sport;
+  const q=fold(UI.plq||'');
+  const totalPlayers=(typeof RP!=='undefined'?RP.length:0)+(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.length:0);
+  const totalCoaches=typeof COACH_LIST!=='undefined'?COACH_LIST.length:0;
   let body='';
   if(tab==='coaches'){
-    const list=(typeof COACH_LIST!=='undefined'?COACH_LIST:[]).filter(c=>sp==='all'||c.sport===sp);
-    body=`<div class="ed-grid">${list.map(c=>`<a class="card coach-card" href="${lk('coach',c.team)}">
+    const lim=UI.cLim||60;
+    const all=(typeof COACH_LIST!=='undefined'?COACH_LIST:[]).filter(c=>(sp==='all'||c.sport===sp)&&(!q||fold(c.name+' '+c.team+' '+(c.nat||'')).includes(q)));
+    const list=all.slice(0,lim);
+    body=`<div class="card pad" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><input class="search" id="plq" type="search" value="${esc(UI.plq||'')}" placeholder="Filter ${all.length} coaches by name, team or nationality…" style="max-width:360px;flex:1" aria-label="Filter coaches"><span class="faint mono" style="font-size:12px">${all.length} coaches shown (of ${totalCoaches})</span></div>
+    <div class="ed-grid">${list.map(c=>`<a class="card coach-card" href="${lk('coach',c.team)}">
       <div class="coach-card-top">${c.img?`<img class="coach-av lg" src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(c.name).slice(0,2))}</span>`}
         <div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:6px">${sportDot(c.sport)}<span class="faint" style="font-size:11px">${esc(SPORTS[c.sport])}</span></div><h3 style="margin:2px 0">${esc(c.name)}</h3><div class="faint" style="font-size:12px">${crest(c.team,16)} ${esc(c.team)}</div></div></div>
-      <div class="coach-card-meta"><span>${crest(c.nat,14)} ${esc(c.nat)} · ${c.age}y</span><span class="mono">${esc(c.form)}</span></div>
-    </a>`).join('')||'<div class="card empty">No coaches for this sport.</div>'}</div>`;
+      <div class="coach-card-meta"><span>${c.nat?crest(c.nat,14)+' '+esc(c.nat):''}${c.age?' · '+c.age+'y':''}</span><span class="mono">${esc(c.form||'')}</span></div>
+    </a>`).join('')||'<div class="card empty">No coaches match.</div>'}</div>${all.length>lim?`<div style="margin-top:12px;text-align:center"><button class="btn sm" data-sh="cmore">Show more coaches (${all.length-lim} remaining)</button></div>`:''}`;
   }else if(sp!=='all'&&sp!=='soccer'){
-    const pls=(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS:[]).filter(p=>p.sport===sp);
-    body=`<div class="ed-grid">${pls.map(p=>`<a class="card coach-card" href="${lk('player',p.id)}">
+    const lim=UI.msLim||60;
+    const all=(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS:[]).filter(p=>p.sport===sp&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')+' '+(p.pos||'')).includes(q)));
+    const pls=all.slice(0,lim);
+    body=`<div class="card pad" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><input class="search" id="plq" type="search" value="${esc(UI.plq||'')}" placeholder="Filter ${all.length} ${esc(SPORTS[sp])} players by name, team or country…" style="max-width:380px;flex:1" aria-label="Filter players"><span class="faint mono" style="font-size:12px">${all.length} ${esc(SPORTS[sp])} players · 2026–27</span></div>
+    <div class="ed-grid">${pls.map(p=>`<a class="card coach-card" href="${lk('player',p.id)}">
       <div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(p.n).slice(0,2))}</span>`}
         <div style="min-width:0;flex:1"><div class="bdg ok" style="margin-bottom:3px">${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,16)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div>
-      <div class="coach-card-meta"><span>${crest(p.nat,14)} ${esc(p.nat)} · ${p.age}y · ${esc(p.h)}</span><span class="mono">${p.s1} / ${p.s2} / ${p.s3}</span></div>
-    </a>`).join('')}</div>`;
+      <div class="coach-card-meta"><span>${p.nat?crest(p.nat,14)+' '+esc(p.nat):''}${p.age?' · '+p.age+'y':''}${p.h?' · '+esc(p.h):''}</span><span class="mono">${esc(String(p.s1))} / ${esc(String(p.s2))} / ${esc(String(p.s3))}</span></div>
+    </a>`).join('')||'<div class="card empty">No players match.</div>'}</div>${all.length>lim?`<div style="margin-top:12px;text-align:center"><button class="btn sm" data-sh="msmore">Show more (${all.length-lim} remaining)</button></div>`:''}`;
   }else{
-    body=vPlayers()+(sp==='all'&&typeof MS_PLAYERS!=='undefined'?`<div style="margin-top:20px">${secH('Stars across Basketball, Tennis, Hockey & Volleyball','Click any star for full ATT/CRE/DEF/TAC/TEC radar and profile')}<div class="ed-grid">${MS_PLAYERS.slice(0,12).map(p=>`<a class="card coach-card" href="${lk('player',p.id)}"><div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:''}<div style="min-width:0;flex:1"><div class="faint" style="font-size:11px">${sportDot(p.sport)}${esc(SPORTS[p.sport])} · ${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,15)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div></a>`).join('')}</div></div>`:'');
+    const msCount=s=>(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.filter(p=>p.sport===s).length:0);
+    body=vPlayers()+(sp==='all'&&typeof MS_PLAYERS!=='undefined'?`<div style="margin-top:20px">${secH('Top stars across Basketball ('+msCount('basketball')+'), Hockey ('+msCount('hockey')+'), Tennis ('+msCount('tennis')+') & Volleyball ('+msCount('volleyball')+')','Pick any sport pill above to browse all 200+ players per sport')}<div class="ed-grid">${['basketball','hockey','tennis','volleyball'].flatMap(s=>MS_PLAYERS.filter(p=>p.sport===s).slice(0,3)).map(p=>`<a class="card coach-card" href="${lk('player',p.id)}"><div class="coach-card-top">${p.img?`<img class="coach-av lg" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av lg fb">${esc(initials(p.n).slice(0,2))}</span>`}<div style="min-width:0;flex:1"><div class="faint" style="font-size:11px">${sportDot(p.sport)}${esc(SPORTS[p.sport])} · ${esc(p.pos)}</div><h3 style="margin:2px 0">${esc(p.n)}</h3><div class="faint" style="font-size:12px">${crest(p.team,15)} ${esc(p.team)}</div></div><span class="sq-rt" style="background:${rateColor(p.ovr/10)}">${(p.ovr/10).toFixed(1)}</span></div><div class="coach-card-meta"><span>${esc(p.nat||'')}</span><span class="mono">${esc(String(p.s1))} / ${esc(String(p.s2))} / ${esc(String(p.s3))}</span></div></a>`).join('')}</div></div>`:'');
   }
-  return `${tabs('plhub',[['players','Players (All 5 Sports)'],['coaches','Coaches Database ('+(typeof COACH_LIST!=='undefined'?COACH_LIST.length:0)+')']],'players')}<div class="tabbody">${body}</div>`;
+  return `${tabs('plhub',[['players','Players Database ('+totalPlayers.toLocaleString()+')'],['coaches','Coaches Database ('+totalCoaches.toLocaleString()+')']],'players')}<div class="tabbody">${body}</div>`;
 }
 render=shRender;
 
@@ -7803,6 +8047,10 @@ document.addEventListener('click',e=>{
     case'cdel':{const k=el.dataset.key,id=el.dataset.id;SD.comments[k]=(SD.comments[k]||[]).filter(x=>x.id!==id);persist();toast('Comment deleted');render();break}
     case'rvdel':{const id=el.dataset.id;SD.reviews=SD.reviews.filter(x=>x.id!==id);persist();toast('Review deleted');render();break}
     case'nmore':UI.nn=(UI.nn||30)+30;render();break;
+    case'plsort':UI.plSort=el.dataset.v;UI.plLim=80;render();break;
+    case'plmore':UI.plLim=(UI.plLim||80)+80;render();break;
+    case'msmore':UI.msLim=(UI.msLim||60)+60;render();break;
+    case'cmore':UI.cLim=(UI.cLim||60)+60;render();break;
     case'mvvote':SD.mvVotes['v'+el.dataset.id]=el.dataset.v;persist();toast('Vote saved');render();break;
     case'dreampost':{const D=SD.dream;const xi=FORM[D.formation].map(([role],i)=>role+': '+(PLI[D.slots[i]]?PLI[D.slots[i]].n+' ('+fm(PLI[D.slots[i]].val)+')':'—'));
       const picked=Object.values(D.slots).map(id=>PLI[id]).filter(Boolean);
@@ -7854,6 +8102,7 @@ document.addEventListener('input',e=>{
   if(t.id==='uname'){SD.name=t.value.trim()||'You';persist();return}
   if(t.id==='dbud'){SD.dream.budget=clamp(+t.value||1500,100,5000);persist();render();return}
   if(t.id==='anq'){UI.anQ=t.value;render();return}
+  if(t.id==='plq'){const pos=t.selectionStart;UI.plq=t.value;UI.msLim=60;UI.cLim=60;render();const el=document.getElementById('plq');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch{}}return}
   if(/^rk[1-4]$/.test(t.id)){const k={rk1:'inj',rk2:'tac',rk3:'fin',rk4:'leg'}[t.id];UI.anRisk[k]=+t.value;render();return}
   if(t.form&&t.form.id==='logform'&&t.name==='r'){const o=document.getElementById('lstars');if(o)o.innerHTML=stars(t.value/2)}
 });

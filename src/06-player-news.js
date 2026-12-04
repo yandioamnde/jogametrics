@@ -10,11 +10,12 @@ function pollBox(key,q,opts){const mine=SD.polls[key];const r=rnd('poll'+key);co
   return `<div class="card pad" style="margin-top:12px"><div class="blk-h">Quick poll ${DEMO}</div><div style="font-weight:600;margin-bottom:8px">${esc(q)}</div>${opts.map((o,i)=>{const v=Math.round((base[i]+bonus[i])/tot*100);return`<button class="poll ${mine===o?'on':''}" data-sh="poll" data-k="${esc(key)}" data-v="${esc(o)}"><i style="width:${mine?v:0}%"></i><span>${esc(o)}</span><b class="mono">${mine?v+'%':''}</b></button>`}).join('')}<div class="faint" style="font-size:11px">${mine?'Thanks, your vote is saved. The other votes are a demo audience.':'Vote to see the split.'}</div></div>`}
 /* ---------- multi-sport player profile ---------- */
 function vMsPlayer(mp){
-  const labs={basketball:['PPG','RPG','APG'],tennis:['WINS','TITLES','WIN %'],hockey:['GOALS','ASSISTS','POINTS'],volleyball:['PTS/MATCH','BLOCKS/S','ATK %']}[mp.sport]||['STAT 1','STAT 2','STAT 3'];
+  const labs=mp.live&&mp.sport==='tennis'?['RANK','POINTS','PREVIOUS']:mp.live&&mp.sport==='volleyball'?['ROLE','HEIGHT','INFO']:{basketball:['PPG','RPG','APG'],tennis:['WINS','TITLES','WIN %'],hockey:['GOALS','ASSISTS','POINTS'],volleyball:['PTS/MATCH','BLOCKS/S','ATK %']}[mp.sport]||['STAT 1','STAT 2','STAT 3'];
   const r=rnd('msat'+mp.id);const o=mp.ovr;
   const axes=[['ATT','Attacking',Math.round(clamp(o-3+(r()-.5)*10,55,98))],['CRE','Creativity',Math.round(clamp(o-5+(r()-.5)*12,50,97))],['DEF','Defending',Math.round(clamp(o-10+(r()-.5)*16,45,95))],['TAC','Tactical',Math.round(clamp(o-4+(r()-.5)*10,55,97))],['TEC','Technical',Math.round(clamp(o-2+(r()-.5)*8,58,98))]];
   const sc=(mp.ovr/10).toFixed(1),fan=clamp((mp.ovr-48)/10,3.2,4.9).toFixed(1);
   const cObj=typeof coachOf==='function'?coachOf(mp.team):null;
+  const liveBadge=mp.live?REAL:DEMO;
   return `<div class="crumb"><a href="#players">Players</a> / ${esc(SPORTS[mp.sport])} / ${esc(mp.n)}</div>
   <section class="card pl-showcase">
     <div class="pl-grid">
@@ -22,26 +23,29 @@ function vMsPlayer(mp){
         <div class="pl-club-line">${crest(mp.team,24)} <span>${esc(mp.team)}</span> <span class="bdg ok">${esc(mp.pos)}</span></div>
         <div class="pl-name-row"><h1>${esc(mp.n)}</h1><span class="pl-num mono">${esc(SPORTS[mp.sport])}</span></div>
         <div class="pl-meta">
-          <div><span class="gold-l">Age:</span> ${mp.age}</div>
-          <div><span class="gold-l">Height:</span> ${esc(mp.h)}</div>
-          <div><span class="gold-l">Contract / Tour:</span> ${esc(mp.contract)}</div>
-          <div><span class="gold-l">Nationality:</span> ${esc(mp.nat)} ${crest(mp.nat,16)}</div>
+          ${mp.age?`<div><span class="gold-l">Age:</span> ${mp.age}</div>`:''}
+          ${mp.h?`<div><span class="gold-l">Height:</span> ${esc(mp.h)}</div>`:''}
+          <div><span class="gold-l">Season / Tour:</span> ${esc(mp.contract||'2026-27')}${mp.gp?' · '+mp.gp+' GP':''}</div>
+          ${mp.nat?`<div><span class="gold-l">Nationality:</span> ${esc(mp.nat)} ${crest(mp.nat,16)}</div>`:''}
           ${cObj?`<div><span class="gold-l">Coach:</span> <a class="tl" href="${lk('coach',cObj.team)}">${esc(cObj.name)}</a></div>`:''}
         </div>
-        <div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#analytics" style="text-decoration:none">${esc(SPORTS[mp.sport])} Tactics &amp; Analytics →</a></div>
+        <div class="btns" style="margin-top:12px">
+          ${mp.espnId&&mp.lg?`<a class="btn sm pri" href="${lk('dplayer',mp.sport,mp.lg,mp.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}
+          <a class="btn sm" href="#analytics" style="text-decoration:none">${esc(SPORTS[mp.sport])} Tactics &amp; Analytics →</a>
+        </div>
       </div>
       <div class="pl-valcol">
-        <div class="price-row"><div class="price-pill"><div class="faint" style="font-size:11px">Overall Impact Rating ${DEMO}</div><div class="price-big mono">${sc} / 10</div></div><div class="price-arrow up">↑</div></div>
+        <div class="price-row"><div class="price-pill"><div class="faint" style="font-size:11px">Overall Impact Rating ${DERIVED}</div><div class="price-big mono">${sc} / 10</div></div><div class="price-arrow up">↑</div></div>
         <div class="attr-list" style="margin-top:14px">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>
       </div>
-      <div class="pl-photocol"><div class="halo-stage"><div class="halo-disc"></div>${mp.img?`<img class="halo-img portrait" src="${esc(mp.img)}" alt="${esc(mp.n)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div></div>
+      <div class="pl-photocol"><div class="halo-stage"><div class="halo-disc"></div>${mp.img?`<img class="halo-img portrait" src="${esc(mp.img)}" alt="${esc(mp.n)}" referrerpolicy="no-referrer" data-onerror="rm">`:''}</div></div>
     </div>
     <div class="pl-bottom">
       <div class="pl-counters">
-        <div class="pl-cnt"><span class="pl-ci">01</span><span>${labs[0]}</span><b class="mono">${mp.s1}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">02</span><span>${labs[1]}</span><b class="mono">${mp.s2}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">03</span><span>${labs[2]}</span><b class="mono">${mp.s3}</b></div>
-        <div class="faint" style="font-size:11px">${esc(SPORTS[mp.sport])} season profile ${DEMO}</div>
+        <div class="pl-cnt"><span class="pl-ci">01</span><span>${labs[0]}</span><b class="mono">${esc(String(mp.s1))}</b></div>
+        <div class="pl-cnt"><span class="pl-ci">02</span><span>${labs[1]}</span><b class="mono">${esc(String(mp.s2))}</b></div>
+        <div class="pl-cnt"><span class="pl-ci">03</span><span>${labs[2]}</span><b class="mono">${esc(String(mp.s3))}</b></div>
+        <div class="faint" style="font-size:11px">${esc(SPORTS[mp.sport])} 2026–27 profile ${liveBadge}</div>
       </div>
       <div class="pl-rings">
         ${donutRing(mp.ovr,'Impact Score',sc+' / 10')}
@@ -92,12 +96,25 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const sNum=(typeof PLAYER_NUMS!=='undefined'&&PLAYER_NUMS[p.id])||'';
   const pm=(typeof PLAYER_META!=='undefined'&&PLAYER_META[String(p.id)])||{};
   const byAll=pseasons(p),Lyc=L?L.yc:0,Lrc=L?L.rc:0,Lapps=L?L.apps:0,Lg=L?L.g:0,La=L?L.a:0,Lcs=L?L.cs:0;
-  const predVal=Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35))));
+  const hasVal=p.val!=null&&isFinite(p.val);
+  const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
   const axes=playerAttrs(p);
   const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
   const photoHtml=pUrl
     ?`<div class="halo-stage"><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="halo-fb" style="display:none">${fig}</div></div>`
     :`<div class="halo-stage"><div class="halo-disc"></div><div class="halo-fb">${fig}</div></div>`;
+  const valColHtml=hasVal
+    ?`<div class="price-row">
+        <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>
+        <div class="price-arrow ${(p.ch||0)>=0?'up':'dn'}" title="12m trend">${(p.ch||0)>=0?'↑':'↓'}</div>
+      </div>
+      <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Current market value (${esc(fmtMonth(p.asOf))}):</span><div class="mono" style="font-size:20px;font-weight:700">€ ${p.val} M <span class="${(p.ch||0)>=0?'pos':'neg'}" style="font-size:12px">${p.ch==null?'':(ds>=0?'+':'−')+'€'+Math.abs(ds).toFixed(0)+'m ('+sgn(p.ch*100,0)+'%)'}</span></div></div>
+      ${valueChartHero(p)}`
+    :`<div class="price-row">
+        <div class="price-pill"><div class="faint" style="font-size:11px">2026–27 ${gk?'Clean Sheets':'G + A'} ${REAL}</div><div class="price-big mono">${gk?Lcs:(Lg+La)}</div></div>
+      </div>
+      <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Per match (${Lapps} apps):</span><div class="mono" style="font-size:20px;font-weight:700">${Lapps?((gk?Lcs:(Lg+La))/Lapps).toFixed(2):'0.00'} ${gk?'CS/G':'G+A/G'}</div></div>
+      <div class="attr-list" style="margin-top:10px">${axes.slice(0,4).map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>`;
   return `<div class="crumb"><a href="#players">Players</a> / ${teamLink(p.tk)} / ${esc(p.n)}</div>
   <section class="card pl-showcase">
     <div class="pl-grid">
@@ -109,7 +126,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
           <div><span class="gold-l">Height:</span> ${esc(p.h||'–')} cm</div>
           <div><span class="gold-l">Position:</span> ${esc(p.posFull)}</div>
           <div><span class="gold-l">Contract:</span> to ${esc(p.contract)}</div>
-          <div><span class="gold-l">Nationality:</span> ${esc(p.nat)} ${crest(p.nat,16)}</div>
+          ${p.nat?`<div><span class="gold-l">Nationality:</span> ${esc(p.nat)} ${crest(p.nat,16)}</div>`:''}
           ${pm.ag?`<div><span class="gold-l">Agent:</span> ${esc(pm.ag)}</div>`:''}
           <div><span class="gold-l">Status:</span> ${status}</div>
         </div>
@@ -117,17 +134,11 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
         <div class="btns" style="margin-top:10px">
           <button class="btn sm ${SD.subs.players.includes(p.id)?'':'pri'}" data-sh="subp" data-id="${p.id}">${SD.subs.players.includes(p.id)?'✓ Following':'♥ Follow'}</button>
           <button class="btn sm ${watch?'':'pri'}" data-sh="watch" data-id="${p.id}">${watch?'✓ Watchlist':'+ Watchlist'}</button>
-          <a class="btn sm" href="https://www.transfermarkt.com/-/profil/spieler/${p.id}" target="_blank" rel="noopener" style="text-decoration:none">Transfermarkt ↗</a>
+          ${p.espnId?`<a class="btn sm" href="${lk('dplayer','soccer',p.lg||'eng.1',p.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}
+          ${p.id<10000000?`<a class="btn sm" href="https://www.transfermarkt.com/-/profil/spieler/${p.id}" target="_blank" rel="noopener" style="text-decoration:none">Transfermarkt ↗</a>`:''}
         </div>
       </div>
-      <div class="pl-valcol">
-        <div class="price-row">
-          <div class="price-pill"><div class="faint" style="font-size:11px">Price projection ${DERIVED}</div><div class="price-big mono">€ ${predVal} M</div></div>
-          <div class="price-arrow ${(p.ch||0)>=0?'up':'dn'}" title="12m trend">${(p.ch||0)>=0?'↑':'↓'}</div>
-        </div>
-        <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Current market value (${esc(fmtMonth(p.asOf))}):</span><div class="mono" style="font-size:20px;font-weight:700">€ ${p.val} M <span class="${(p.ch||0)>=0?'pos':'neg'}" style="font-size:12px">${p.ch==null?'':(ds>=0?'+':'−')+'€'+Math.abs(ds).toFixed(0)+'m ('+sgn(p.ch*100,0)+'%)'}</span></div></div>
-        ${valueChartHero(p)}
-      </div>
+      <div class="pl-valcol">${valColHtml}</div>
       <div class="pl-photocol">${photoHtml}</div>
     </div>
     <div class="pl-bottom">

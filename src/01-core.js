@@ -117,7 +117,7 @@ function plScore(p){const L=plLatest(p),gk=p.pos==='GK',apps=L?L.apps:0;let s;
 function plFan(p){const r=rnd('fan'+p.id);const base=clamp(2.7+(plScore(p)-6.2)*.62+(r()-.5)*.5,1.2,4.9);const n=200+Math.floor(r()*2800);const u=SD.pfan[p.id];
   const v=u?(base*n+u)/(n+1):base;return{v:Math.round(v*10)/10,n:n+(u?1:0),mine:u||0}}
 function plInjury(p){const t=iso(Date.now());return(p.d.inj||[]).find(r=>r[3]&&r[3]>=t&&r[2]<=t)||null}
-const plTeamPlayers=t=>RP.filter(p=>p.tk===t).sort((a,b)=>b.val-a.val);
+const plTeamPlayers=t=>RP.filter(p=>p.tk===t).sort((a,b)=>(b.val||0)-(a.val||0)||(plLatest(b)?plLatest(b).g+plLatest(b).a:0)-(plLatest(a)?plLatest(a).g+plLatest(a).a:0));
 const plLink=(p,cls='')=>`<a class="tl ${cls}" href="${lk('player',p.id)}">${esc(p.n)}</a>`;
 const isGK=p=>p.pos==='GK';
 const POSG={GK:'GK',CB:'DEF',RB:'DEF',LB:'DEF',DM:'MID',CM:'MID',AM:'MID',LM:'MID',RM:'MID',LW:'FWD',RW:'FWD',SS:'FWD',ST:'FWD'};

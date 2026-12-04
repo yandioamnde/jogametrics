@@ -38,10 +38,11 @@ await t('Wikipedia photo lookup', async () => { const r = await get('/api/wikisu
 await t('rejects unsafe Wikipedia titles', async () => { eq((await get('/api/wikisum?title=%3Cscript%3E')).status, 400, 'markup'); eq((await get('/api/wikisum?title=a%2F..%2Fb')).status, 400, 'path'); });
 await t('page has language, head metadata and favicon', async () => { const h = await (await get('/')).text(); if (!h.startsWith('<!doctype html><html lang="en"><head>')) throw new Error('bad document start'); const head = h.slice(0, h.indexOf('</head>')); for (const x of ['<title>', 'name="description"', 'rel="icon"', 'og:title']) if (!head.includes(x)) throw new Error('head missing ' + x); });
 await t('frames limited to the privacy-friendly YouTube host', async () => { const csp = (await get('/')).headers.get('content-security-policy'); for (const x of ['frame-src https://www.youtube-nocookie.com;', "frame-ancestors 'none'"]) if (!csp.includes(x)) throw new Error('missing ' + x); });
-const FINISHED = { header: { competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', score: '1', team: { displayName: 'A' } }] }] } };
+const FINISHED = { header: { competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', score: '1', team: { displayName: 'A' } }, { homeAway: 'away', score: '0', team: { displayName: 'B' } }] }] } };
+const PRE_NBA = { header: { competitions: [{ status: { type: { state: 'pre' } }, competitors: [{ homeAway: 'home', score: '0', team: { displayName: 'Lakers' } }, { homeAway: 'away', score: '0', team: { displayName: 'Celtics' } }] }] } };
 await t('AI route is off without a server key', async () => eq((await get('/api/aireport?sport=soccer&league=eng.1&id=401879225')).status, 501, 'status'));
-await t('AI route validates its parameters', async () => { eq((await get('/api/aireport?sport=basketball&league=nba&id=1')).status, 400, 'sport'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=abc')).status, 400, 'id'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=1&prompt=hi')).status, 400, 'extra param'); });
-await t('AI request shape, caching and refusal handling (fake model)', async () => {
+await t('AI route validates its parameters', async () => { eq((await get('/api/aireport?sport=curling&league=nba&id=1')).status, 400, 'sport'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=abc')).status, 400, 'id'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=1&prompt=hi')).status, 400, 'extra param'); eq((await get('/api/aireport?sport=basketball&league=nba&id=1')).status, 501, 'basketball allowed'); });
+await t('AI request shape, caching, multi-sport and pre-match handling (fake model)', async () => {
   const { aiReport } = await import('../lib/ai.mjs'); const sent = [];
   const fake = reply => async (url, init) => { sent.push({ url, init }); return new Response(JSON.stringify(reply), { status: 200 }); };
   const env = { ANTHROPIC_API_KEY: 'test-key' };
@@ -49,8 +50,25 @@ await t('AI request shape, caching and refusal handling (fake model)', async () 
   eq(ok.status, 200, 'status'); eq(ok.body.text, 'Report', 'text');
   const body = JSON.parse(sent[0].init.body); eq(body.model, 'claude-opus-5-5', 'model'); eq(sent[0].init.headers['x-api-key'], 'test-key', 'key header');
   await aiReport('k1', async () => FINISHED, { env, fetchImpl: fake({}) }); eq(sent.length, 1, 'second call served from cache');
+  const preOk = await aiReport('k_nba_pre', async () => PRE_NBA, { env, sport: 'basketball', fetchImpl: fake({ stop_reason: 'end_turn', model: 'm', content: [{ type: 'text', text: 'Overview: Lakers vs Celtics' }] }) });
+  eq(preOk.status, 200, 'pre-match basketball'); eq(preOk.body.state, 'pre', 'state');
   eq((await aiReport('k2', async () => FINISHED, { env, fetchImpl: fake({ stop_reason: 'refusal', content: [] }) })).status, 502, 'refusal');
-  eq((await aiReport('k3', async () => ({ header: {} }), { env, fetchImpl: fake({}) })).status, 409, 'unfinished match');
+  eq((await aiReport('k3', async () => ({ header: {} }), { env, fetchImpl: fake({}) })).status, 409, 'empty match');
+});
+await t('expanded database serves 1,000+ soccer, 200+ per other sport, 50+ leagues, and current 2026-27 Yamal stats', async () => {
+  const { LEAGUES } = await import('../lib/catalog.mjs');
+  const totalLeagues = Object.values(LEAGUES).flat().length;
+  if (totalLeagues < 50) throw new Error('only ' + totalLeagues + ' leagues');
+  const r = await get('/db-expanded.json');
+  eq(r.status, 200, 'status');
+  const d = await r.json();
+  if (d.counts.soccerTotal < 1000) throw new Error('soccerTotal ' + d.counts.soccerTotal);
+  for (const k of ['basketball', 'hockey', 'tennis', 'volleyball']) if (d.counts[k] < 200) throw new Error(k + ' ' + d.counts[k]);
+  if (d.counts.coachesNew < 200) throw new Error('coachesNew ' + d.counts.coachesNew);
+  const y = d.rpPatch['937958'];
+  if (!y || !y.rows.length) throw new Error('missing Lamine Yamal 26/27 stats');
+  const ga = y.rows.reduce((s, row) => s + row[3] + row[4], 0);
+  if (ga < 25) throw new Error('Yamal G+A too low: ' + ga);
 });
 const gemini = (text, extra = {}, seen = []) => async (url, init) => { seen.push({ url, init }); return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'plan', thought: true }, { text }] }, ...extra }] }), { status: 200 }); };
 await t('a Google key takes precedence and is sent only to Google (fake model)', async () => {

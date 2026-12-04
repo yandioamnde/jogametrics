@@ -172,36 +172,90 @@ function tcReport(d,league,id){
     <div class="dh-2col tc-cols">${col(H,sh,sa)}${col(A,sa,sh)}</div>
     <div class="dh-2col tc-cols"><div class="card pad"><div class="blk-h">Key tactical battle</div><b>${esc(battle.title)}</b><p class="muted">${esc(battle.text)}</p></div>
     <div class="card pad"><div class="blk-h">Turning points</div>${tp.length?tp.map(x=>`<div class="tc-tp"><span class="mono">${x.m}'</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.text)}</div></div></div>`).join(''):'<div class="faint">No decisive swings: no goals, red cards or sharp momentum changes.</div>'}</div></div>
-    <div class="card pad"><div class="blk-h">AI narrative <span>optional · written by AI when you ask</span></div><div id="tcai">${ai?`<p style="white-space:pre-line">${esc(ai.text)}</p><div class="faint" style="font-size:12px">${esc(ai.note)}</div>`:`<button class="btn sm" data-tcai="${esc(ck)}">Write AI narrative</button>`}</div></div>
+    ${tcAiCard('soccer',league,id,tcMatchState(d))}
     <div class="btns" style="margin-top:10px"><button class="btn sm" data-msgcard="tactics" data-ref="${esc(ck)}" data-title="${esc(H.name+' '+H.score+'–'+A.score+' '+A.name)}">Share this analysis in chat</button></div>`}
-const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcReport(d,league,id),dhSkel(6));
-/* basketball, hockey, volleyball: statistical edges from the box score */
-function tcOther(sport,d){const T=tcTeams(d);const bx=((d.boxscore||{}).teams||[]);if(bx.length<2)return'<div class="card empty">No team statistics are published for this match yet.</div>';
-  const H=T.H,A=T.A,h=tcStats(d,H.id),a=tcStats(d,A.id);const label={};(bx[0].statistics||[]).forEach(s=>label[s.name]=s.label||s.displayName||s.name);
+function tcMatchState(d){const st=((((((d&&d.header)||{}).competitions||[])[0]||{}).status||{}).type||{}).state||'';return st==='pre'||st==='in'||st==='post'?st:'post'}
+function tcFormatAi(text){
+  const lines=String(text||'').split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  return lines.map(l=>{
+    const m=l.match(/^(\*\*)?([A-Za-z][A-Za-z0-9 &\/-]{2,32}):(\*\*)?\s*(.+)$/);
+    if(m)return `<p style="margin:6px 0"><b style="color:var(--link)">${esc(m[2])}:</b> ${esc(m[4].replace(/\*\*/g,''))}</p>`;
+    return `<p style="margin:6px 0">${esc(l.replace(/\*\*/g,''))}</p>`;
+  }).join('');
+}
+function tcAiCard(sport,league,id,state){
+  const ck=sport+'/'+league+'/'+id;const ai=TP.ai[ck];
+  const phase=state==='pre'?'pre-match tactical preview':state==='in'?'live in-play tactical analysis':state==='post'?'post-match tactical breakdown':'AI overview & tactical analysis';
+  return `<div class="card pad" style="margin-top:12px;border-left:3px solid var(--btn)"><div class="blk-h">AI Tactical Overview <span>${esc(dhSportName(sport))} · ${esc(phase)}</span></div><div data-tcai-box="${esc(ck)}">${ai
+    ?`${tcFormatAi(ai.text)}<div class="btns" style="margin-top:8px;align-items:center"><span class="faint" style="font-size:12px">${esc(ai.note)}</span>${state==='in'?`<button class="btn sm" data-tcai="${esc(ck)}" style="margin-left:auto">Refresh live AI</button>`:''}</div>`
+    :`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between"><span class="muted" style="font-size:13px">Generate a live AI breakdown of formations, build-up, pressing, key tactical battles and turning points from this game's data.</span><button class="btn sm pri" data-tcai="${esc(ck)}">Analyze tactics with AI</button></div>`}</div></div>`;
+}
+function tcPreSoccer(d,league,id){
+  const T=tcTeams(d);const H=T.H,A=T.A;
+  const hc=coachOf(H.name),ac=coachOf(A.name);
+  const rh=(d.rosters||[]).find(r=>(r.team||{}).id===H.id),ra=(d.rosters||[]).find(r=>(r.team||{}).id===A.id);
+  const fh=(rh&&rh.formation)||(hc&&hc.form)||'',fa=(ra&&ra.formation)||(ac&&ac.form)||'';
+  return `<div class="card pad tc-sum" style="margin-bottom:12px"><div class="blk-h">Pre-match tactical preview ${DERIVED}<span>Football · formations &amp; expected game plan</span></div>
+    <p><b>${esc(H.name)}</b> (${esc(fh||'shape TBD')}${hc?' · '+esc(hc.name):''}) vs <b>${esc(A.name)}</b> (${esc(fa||'shape TBD')}${ac?' · '+esc(ac.name):''}).</p>
+    <p class="muted" style="margin-top:6px">${esc(H.name)}: ${esc(tcShape(fh))} ${esc(A.name)}: ${esc(tcShape(fa))}</p></div>
+    ${tcAiCard('soccer',league,id,'pre')}`;
+}
+const tcLoad=(league,id)=>dhAsync([['summary',{sport:'soccer',league,id}]],d=>dhBad(d)?dhErr(d):tcMatchState(d)==='pre'?tcPreSoccer(d,league,id):tcReport(d,league,id),dhSkel(6));
+/* basketball, hockey, volleyball, tennis: statistical edges + AI tactical overview */
+function tcOther(sport,d,league,id){
+  const st=tcMatchState(d);const T=tcTeams(d);const H=T.H,A=T.A;
+  const bx=((d.boxscore||{}).teams||[]);
+  if(bx.length<2){
+    return `<div class="card pad tc-sum"><div class="blk-h">Tactical preview ${DERIVED}<span>${esc(dhSportName(sport))} · ${st==='pre'?'pre-match':'live / summary'}</span></div>
+      <p><b>${esc(H.name||'Home')}</b> vs <b>${esc(A.name||'Away')}</b>${st!=='pre'&&(H.score||A.score)?` (${esc(H.score)}–${esc(A.score)})`:''}. Team box-score splits appear as soon as the live feed publishes them.</p></div>
+      ${tcAiCard(sport,league,id,st)}`;
+  }
+  const h=tcStats(d,H.id),a=tcStats(d,A.id);const label={};(bx[0].statistics||[]).forEach(s=>label[s.name]=s.label||s.displayName||s.name);
   const edges=Object.keys(h).filter(k=>h[k]!=null&&a[k]!=null&&(h[k]+a[k])>0&&!/streak|last|avg|per game|against/i.test(label[k]||k)).map(k=>({k,h:h[k],a:a[k],d:Math.abs(h[k]-a[k])/((h[k]+a[k])/2)})).sort((x,y)=>y.d-x.d).slice(0,6);
-  return `<div class="card pad tc-sum"><div class="blk-h">Match analysis ${DERIVED}<span>${esc(dhSportName(sport))} · rule-based from the box score</span></div><p>${esc(+H.score>+A.score?H.name:+A.score>+H.score?A.name:'Neither side')} ${+H.score===+A.score?'is ahead':'came out ahead'} (${esc(H.score)}–${esc(A.score)}). The biggest statistical gaps are below.</p></div>
-    <div class="card dh-stats"><div class="dh-tbl-h">${esc(H.name)} · biggest edges · ${esc(A.name)}</div>${edges.map(e=>`<div class="dh-srow"><span class="mono">${e.h}</span><span class="dh-sl">${esc(label[e.k]||e.k)}</span><span class="mono">${e.a}</span><div class="dh-sbar"><i style="width:${Math.round(e.h/(e.h+e.a)*100)}%"></i><b style="width:${Math.round(e.a/(e.h+e.a)*100)}%"></b></div></div>`).join('')||'<div class="empty">No comparable statistics.</div>'}</div>`}
+  const summaryTxt=st==='pre'?`Pre-match tactical comparison: ${H.name} vs ${A.name}. Key statistical edges are below.`:`${+H.score>+A.score?H.name:+A.score>+H.score?A.name:'Neither side'} ${+H.score===+A.score?'is ahead':'came out ahead'} (${H.score}–${A.score}). The biggest tactical and statistical edges are below.`;
+  return `<div class="card pad tc-sum"><div class="blk-h">Match analysis ${DERIVED}<span>${esc(dhSportName(sport))} · ${st==='pre'?'pre-match edges':'rule-based from the box score'}</span></div><p>${esc(summaryTxt)}</p></div>
+    <div class="card dh-stats" style="margin-top:12px"><div class="dh-tbl-h">${esc(H.name)} · biggest edges · ${esc(A.name)}</div>${edges.map(e=>`<div class="dh-srow"><span class="mono">${e.h}</span><span class="dh-sl">${esc(label[e.k]||e.k)}</span><span class="mono">${e.a}</span><div class="dh-sbar"><i style="width:${Math.round(e.h/(e.h+e.a)*100)}%"></i><b style="width:${Math.round(e.a/(e.h+e.a)*100)}%"></b></div></div>`).join('')||'<div class="empty">No comparable statistics.</div>'}</div>
+    ${tcAiCard(sport,league,id,st)}`;
+}
 const _tcDMatch=vDMatch;
 vDMatch=function(p){const [sport,league,id,view]=dhParts(p);const lg=dhLeague(sport,league);
-  if(sport==='tennis'||!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
-  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactics Analysis</a></div>`;
-  if(view!=='tactics')return `<div class="dh" style="padding-bottom:0">${bar}</div>`+_tcDMatch(p);
-  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactics Analysis</div>${bar}${sport==='soccer'?tcLoad(league,id):dhAsync([['summary',{sport,league,id}]],d=>dhBad(d)?dhErr(d):tcOther(sport,d),dhSkel(5))}</div>`};
-/* embedded match page: find the same fixture on ESPN; otherwise summarise what the page itself knows */
-function tcOffline(m,why){return `<div class="card pad tc-sum"><div class="blk-h">Tactical summary ${DERIVED}<span>offline fallback</span></div><p>${esc(describeMatch(m))}</p><p>${esc(m.h)}: ${esc(tcShape((coachOf(m.h)||{}).form||''))}</p><p>${esc(m.a)}: ${esc(tcShape((coachOf(m.a)||{}).form||''))}</p><div class="faint" style="font-size:12px">${esc(why)}</div></div>`}
+  if(!lg||lg.src!=='espn'||!DH_ID.test(id||''))return _tcDMatch(p);
+  const bar=`<div class="tabs dh-tabs"><a class="tab${view!=='tactics'?' on':''}" href="${lk('dmatch',sport,league,id)}">Match centre</a><a class="tab${view==='tactics'?' on':''}" href="${lk('dmatch',sport,league,id,'tactics')}">Tactics &amp; AI Analysis</a></div>`;
+  if(view!=='tactics')return `<div class="dh" style="padding-bottom:0">${bar}${tcAiCard(sport,league,id,'')}</div>`+_tcDMatch(p);
+  return `<div class="dh"><div class="crumb"><a href="#data">Live Data</a> › <a href="${lk('data',sport,league)}">${esc(lg.name)}</a> › Tactics &amp; AI Analysis</div>${bar}${sport==='soccer'?tcLoad(league,id):dhAsync([['summary',{sport,league,id}]],d=>dhBad(d)?dhErr(d):tcOther(sport,d,league,id),dhSkel(5))}</div>`};
+/* embedded match page: find the same fixture on ESPN for live AI & tactics; otherwise rich tactical overview from embedded data */
+function tcOffline(m,why){
+  const hc=coachOf(m.h),ac=coachOf(m.a);
+  const p=m.st==='ft'?pre(m):winProb(m);
+  const topOf=team=>{const ps=m.sport==='soccer'?plTeamPlayers(team).slice(0,3):(typeof MS_PLAYERS!=='undefined'?MS_PLAYERS.filter(x=>x.sport===m.sport&&fold(x.team)===fold(team)).slice(0,3):[]);return ps.map(x=>x.n).join(', ')};
+  const th=topOf(m.h),ta=topOf(m.a);
+  return `<div class="card pad tc-sum"><div class="blk-h">Tactical overview ${DERIVED}<span>${esc(SPORTS[m.sport]||'Match')} · structured analysis</span></div>
+    <p><b>Overview:</b> ${esc(describeMatch(m))}</p>
+    <p style="margin-top:6px"><b>${esc(m.h)} setup${hc?' ('+esc(hc.name)+')':''}:</b> ${esc(m.sport==='soccer'?tcShape((hc||{}).form||''):'Key players: '+(th||'squad active'))}</p>
+    <p style="margin-top:6px"><b>${esc(m.a)} setup${ac?' ('+esc(ac.name)+')':''}:</b> ${esc(m.sport==='soccer'?tcShape((ac||{}).form||''):'Key players: '+(ta||'squad active'))}</p>
+    ${th||ta?`<p style="margin-top:6px"><b>Key players to watch:</b> ${esc(m.h)}: ${esc(th||'—')} · ${esc(m.a)}: ${esc(ta||'—')}</p>`:''}
+    <p style="margin-top:6px"><b>Model balance:</b> ${esc(m.h)} ${pct(p.h)}${p.d>.001?' · Draw '+pct(p.d):''} · ${esc(m.a)} ${pct(p.a)}.</p>
+    <div class="faint" style="font-size:12px;margin-top:8px">${esc(why)}</div></div>`;
+}
 function matchTactics(m){
-  const league=LL_COMP[m.comp];
-  if(!league||!isFinite(m.ko))return tcOffline(m,'The live source does not cover this competition, so only embedded data is used.');
+  const league=m.sport==='soccer'?LL_COMP[m.comp]:({nba:'nba',nhl:'nhl',atp:'atp',wta:'wta'}[m.comp]||'');
+  if(!league||!isFinite(m.ko))return tcOffline(m,'Live AI match feed is not mapped for this fixture; showing structured tactical overview from embedded team & coach data.');
   const days=uniq([llUtcDay(m.ko),llUtcDay(m.ko-864e5)]);
-  return dhAsync(days.map(d=>['scoreboard',{sport:'soccer',league,dates:d}]),(...sbs)=>{
+  return dhAsync(days.map(d=>['scoreboard',{sport:m.sport,league,dates:d}]),(...sbs)=>{
     const hit=llFindEvent(m,sbs.filter(x=>!dhBad(x)).flatMap(x=>x.events||[]));
-    return hit&&hit.state!=='pre'?tcLoad(league,hit.e.id):tcOffline(m,hit?'The match has not started: live analysis appears after kick-off.':'This fixture could not be loaded from the live source.')},dhSkel(5));
+    if(!hit)return tcOffline(m,'Could not match this fixture on the live source right now.');
+    if(m.sport==='soccer')return tcLoad(league,hit.e.id);
+    return dhAsync([['summary',{sport:m.sport,league,id:hit.e.id}]],d=>dhBad(d)?tcOffline(m,'Live box score unavailable.'):tcOther(m.sport,d,league,hit.e.id),dhSkel(4));
+  },dhSkel(5));
 }
 const tcRedraw=()=>{const box=document.getElementById('tcpitch');if(box&&TP.cur)box.innerHTML=tcPitch(TP.cur.d)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tp]');if(b){TP[b.dataset.tp]=b.dataset.tp==='half'?+b.dataset.v:b.dataset.v;tcRedraw();return}
-  const ai=e.target.closest&&e.target.closest('[data-tcai]');if(!ai)return;const ck=ai.dataset.tcai,[league,id]=ck.split('/');const box=document.getElementById('tcai');box.innerHTML=dhSkel(2);
-  const done=(text,note)=>{TP.ai[ck]={text,note};const x=document.getElementById('tcai');if(x)x.innerHTML=`<p style="white-space:pre-line">${esc(text)}</p><div class="faint" style="font-size:12px">${esc(note)}</div>`};
-  fetch('/api/aireport?'+new URLSearchParams({sport:'soccer',league,id}),{headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.text)done(j.text,'AI-written from the match statistics by '+(j.model||'a language model')+'. It can be wrong: check it against the data above.');
-    else done('No AI narrative: '+(j.error||'the service is unavailable')+'.','The rule-based report above is complete without it.')}).catch(()=>done('No AI narrative: the server could not be reached.','The rule-based report above works without it.'))});
+  const ai=e.target.closest&&e.target.closest('[data-tcai]');if(!ai)return;const ck=ai.dataset.tcai;const parts=ck.split('/');
+  const [sport,league,id]=parts.length===3?parts:['soccer',parts[0],parts[1]];
+  const boxes=document.querySelectorAll(`[data-tcai-box="${CSS.escape(ck)}"]`);
+  boxes.forEach(x=>x.innerHTML=dhSkel(2));
+  const done=(text,note,st)=>{TP.ai[ck]={text,note,st};document.querySelectorAll(`[data-tcai-box="${CSS.escape(ck)}"]`).forEach(x=>{x.innerHTML=`${tcFormatAi(text)}<div class="btns" style="margin-top:8px;align-items:center"><span class="faint" style="font-size:12px">${esc(note)}</span>${st==='in'?`<button class="btn sm" data-tcai="${esc(ck)}" style="margin-left:auto">Refresh live AI</button>`:''}</div>`})};
+  fetch('/api/aireport?'+new URLSearchParams({sport,league,id}),{headers:{Accept:'application/json'}}).then(async r=>{const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.text)done(j.text,'AI tactical overview by '+(j.model||'language model')+(j.cached?' (cached)':'')+'. Verify against the match data.',j.state);
+    else done('AI overview unavailable: '+(j.error||'the service is unavailable')+'.','The structured tactical analysis above remains available without the AI model.','')}).catch(()=>done('AI overview unavailable: the server could not be reached.','The structured tactical analysis above works without it.',''))});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tpl){TP[t.dataset.tpl]=t.checked;tcRedraw()}});

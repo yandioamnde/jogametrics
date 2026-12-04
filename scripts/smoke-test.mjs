@@ -165,6 +165,28 @@ await t('profiles: deleting an account removes its page and follows', async () =
   eq((await view(P)).j.profile.followers, 0, 'follower gone');
   eq((await saveAs(P, { visible: false })).s, 200, 'hide'); eq((await view(Q, 'pat_player')).s, 404, 'hidden again');
 });
+await t('every script in the page parses', async () => {
+  const html = await (await get('/')).text(); let n = 0;
+  for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) { if (/type=.application\/json/.test(m[1] || '') || /\bsrc=/.test(m[1] || '')) continue; new Function(m[2]); n++; }
+  if (!n) throw new Error('no script found');
+});
+await t('coach background file is served and holds only sourced fields', async () => {
+  const r = await get('/coach-details.json'); eq(r.status, 200, 'status');
+  const j = await r.json(), list = Object.entries(j.coaches || {});
+  if (list.length < 150) throw new Error('too few coaches: ' + list.length);
+  const known = ['wd', 'wiki', 'bio', 'born', 'birthplace', 'citizenship', 'height', 'position', 'languages', 'managerial', 'playing', 'awards'];
+  for (const [key, c] of list) {
+    if (!/^(soccer|basketball|hockey|tennis|volleyball)\|/.test(key) || !/^Q\d+$/.test(c.wd)) throw new Error('bad entry ' + key);
+    for (const k of Object.keys(c)) if (!known.includes(k)) throw new Error('unknown field ' + k);
+    if (c.bio && !c.wiki) throw new Error('biography without an article to credit: ' + key);
+  }
+});
+await t('biographies drop pronunciation guides and stay short', async () => {
+  const { lead } = await import('../lib/wikilead.mjs');
+  eq(lead('Ann Lee (Basque: [an li]; born 1 May 1980) is a coach.'), 'Ann Lee (born 1 May 1980) is a coach.', 'guide removed');
+  const long = lead(Array.from({ length: 40 }, () => 'This is one more sentence about the coach.').join(' ') + '\n' + 'Second paragraph. '.repeat(200));
+  if (long.length > 1700 || !long.endsWith('.')) throw new Error('not cut cleanly: ' + long.length);
+});
 /* whole-clip skill rating: a fake model stands in, so tests never spend money */
 const JPG = 'data:image/jpeg;base64,/9j/' + 'A'.repeat(400);
 const clip = (over = {}) => ({ sport: 'soccer', player: 'blue shirt, number 10', consent: true, duration: 42, frames: Array.from({ length: 8 }, (_, i) => ({ t: i * 5, image: JPG })), ...over });

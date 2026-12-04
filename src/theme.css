@@ -198,6 +198,16 @@ header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:none}
 .vl-why{font-size:12.5px;color:var(--ink-2);margin-top:7px;overflow-wrap:anywhere}.vl-tip{font-size:12.5px;margin-top:4px;overflow-wrap:anywhere}
 @media (max-width:620px){.vl-row{grid-template-columns:minmax(0,1fr) 36px}.vl-row label{grid-column:1/-1}}
 
+/* ---------- coach profile ---------- */
+.co-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.co-row:last-of-type{border-bottom:0}
+.co-row>span{color:var(--ink-2);min-width:0;overflow-wrap:anywhere}.co-row>b{font-weight:400;text-align:right;min-width:0;overflow-wrap:anywhere}
+.co-bio{margin:0 0 10px;line-height:1.65;max-width:70ch}.co-src{font-size:11.5px;margin:10px 0 0}.co-src a{color:var(--accent)}
+.co-res{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.co-res>span:last-child{min-width:0;overflow-wrap:anywhere}
+.co-res a{color:inherit}
+.co-tbl td:first-child{white-space:normal;min-width:130px}
+@media (max-width:560px){.co-tbl th,.co-tbl td{padding-left:6px;padding-right:6px;font-size:12px}}.co-form{display:flex;flex-wrap:wrap;gap:4px}
+.tabbody>.card+.card{margin-top:12px}
+
 /* ---------- square corners: every rounded rectangle in the older styles (circles stay round) ---------- */
 html .chip-demo,
 html nav a,

@@ -99,6 +99,9 @@ The site uses Armata for text and headings, and JetBrains Mono for scores and st
 ## Clip skill rating
 `lib/rubrics.mjs` holds the skills per sport (injected into the page at build time). `POST /api/acc-ratevideo` (`lib/video.mjs`) needs a signed-in adult, explicit consent and `ANTHROPIC_API_KEY`; it accepts 4–24 JPEG frames, asks the model for a JSON-schema answer, clamps and filters it, and enforces 5 ratings per account and `AI_VIDEO_DAILY_LIMIT` (30) per site per day. Without a key the page offers a manual scorecard.
 
+## Coach profiles
+`scripts/update-coach-details.mjs` writes `public/coach-details.json` (facts from Wikidata, CC0; biography leads from English Wikipedia, CC BY-SA 4.0, linked on the page). Matches by name only are accepted when exactly one human item fits the sport. `src/22-coach.js` loads the file on demand and computes the record since appointment from the embedded football results.
+
 ## Console theme
 `src/theme.css` is loaded last and restyles the older components through colour tokens (dark by default, light by toggle), 2px corners and a left navigation rail from 1100px. `src/21-console.js` adds the rail extras, the Ctrl+K search shortcut and the front-page match network, an SVG graph built from the data already embedded in the page.
 

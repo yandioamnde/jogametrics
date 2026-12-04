@@ -7,11 +7,12 @@
      2. Wikipedia page summary — accepted only for the same name and a description
         that names the sport (e.g. "Austrian footballer"); "<name> (footballer)" etc.
         is tried when the plain title is ambiguous
+     3. Wikipedia search (see phWikiFind), checked against the club
    Nothing verified → the initials stay. Results are remembered per browser.
    ===================================================================== */
 const PH_SPORT={soccer:{tsdb:'Soccer',re:/foot ?ball|soccer/i,dis:['footballer','soccer']},basketball:{tsdb:'Basketball',re:/basketball/i,dis:['basketball']},
   hockey:{tsdb:'Ice Hockey',re:/ice hockey/i,dis:['ice hockey']},tennis:{tsdb:'Tennis',re:/tennis/i,dis:['tennis']},volleyball:{tsdb:'Volleyball',re:/volleyball/i,dis:['volleyball']}};
-const PH={mem:new Map(),q:[],busy:0,key:'jm.photos.v1',queued:new Set(),bad:new Set()};
+const PH={mem:new Map(),q:[],busy:0,key:'jm.photos.v2',queued:new Set(),bad:new Set()};
 (function(){try{const o=JSON.parse(localStorage.getItem(PH.key)||'{}');const now=Date.now();Object.entries(o).forEach(([k,v])=>{if(v&&(v.u||now-v.t<7*864e5))PH.mem.set(k,v)})}catch(e){}})();
 function phSave(){try{const o={};[...PH.mem.entries()].slice(-800).forEach(([k,v])=>o[k]=v);localStorage.setItem(PH.key,JSON.stringify(o))}catch(e){}}
 const phKey=(n,s)=>fold(n)+'|'+s;
@@ -41,12 +42,32 @@ async function phWiki(name,sport){
   }
   return'';
 }
+/* 3. Wikipedia search, for articles titled e.g. "Josh King (footballer, born 2007)". Same name, a description
+   naming the sport (not a manager or retired player) and a picture are required; when the club is known the
+   opening paragraph must also name it, otherwise only a single such article is accepted. */
+const PH_CLUB_SKIP=new Set(['fc','afc','cf','sc','ac','cd','ud','sd','rc','sv','vfb','vfl','bc','hc','club','de','the','of','and','football','calcio','city','united','real','sporting','athletic','atletico']);
+function phClubWords(club){return fold(String(club||'')).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!PH_CLUB_SKIP.has(w))}
+async function phWikiFind(name,sport,club){
+  const S=PH_SPORT[sport];if(!S)return'';
+  let q=`${name} ${S.dis[0]}`;if(q.length>40)q=name;
+  if(!/^[\p{L}\p{N} .'-]{2,40}$/u.test(q))return'';
+  const d=await dhGet('wikifind',{q});
+  const ok=((d&&d.query&&d.query.pages)||[]).filter(p=>p&&p.thumbnail&&p.thumbnail.source&&
+    phSame(String(p.title||'').replace(/\s*\(.*\)$/,''),name)&&S.re.test(p.description||'')&&!/manager|coach|former|retired|referee|umpire|executive|politician/i.test(p.description||''));
+  const words=phClubWords(club);let pick=null;
+  if(words.length){const hits=ok.filter(p=>{const t=fold(p.extract||'');return words.every(w=>t.includes(w))});if(hits.length===1)pick=hits[0]}
+  else if(ok.length===1)pick=ok[0];
+  return pick?dhSafeUrl(pick.thumbnail.source):'';
+}
 async function phLookup(name,sport,club){
   const k=phKey(name,sport);const hit=PH.mem.get(k);if(hit)return hit.u;
-  let u='';
-  try{u=await phTsdb(name,sport,club)}catch(e){}
-  if(!u){try{u=await phWiki(name,sport)}catch(e){}}
-  PH.mem.set(k,{u,t:Date.now()});phSave();
+  let u='',err=false;
+  try{u=await phTsdb(name,sport,club)}catch(e){err=true}
+  if(!u){try{u=await phWiki(name,sport)}catch(e){err=true}}
+  if(!u){try{u=await phWikiFind(name,sport,club)}catch(e){err=true}}
+  /* "no photo" is remembered for a week, but after a failed request (e.g. a source saying "too many requests")
+     only for this visit: the saved entry is dated so it runs out ten minutes from now */
+  PH.mem.set(k,{u,t:!u&&err?Date.now()-7*864e5+6e5:Date.now()});phSave();
   return u;
 }
 function phApply(u,name,sport){

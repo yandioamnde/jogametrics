@@ -29,7 +29,7 @@ function dhDirectUrl(route,p){
   if(R.src==='espn'){const sp=DH_CAT.SPORTS[p.sport];if(!sp||!lg||lg.src!=='espn')throw new Error('unknown league');up=up.replace('{espn}',sp.espn).replace('{league}',lg.id)}
   if(up.includes('{title}')){if(!/^[\p{L}\p{N} .'()-]{2,80}$/u.test(p.title||''))throw new Error('bad title');up=up.replace('{title}',encodeURIComponent(p.title.trim().replace(/ /g,'_')))}
   if(up.includes('{id}')){if(!DH_ID.test(p.id||''))throw new Error('bad id');up=up.replace('{id}',p.id)}
-  const qs=new URLSearchParams();
+  const qs=new URLSearchParams(R.fix||{});
   for(const[uk,ok]of Object.entries(R.q||{})){
     if(ok==='lname'){if(!lg||lg.src!=='tsdb')throw new Error('unknown league');qs.set(uk,lg.tsdb.name)}
     else if(p[ok]!=null&&p[ok]!=='')qs.set(uk,String(p[ok]));

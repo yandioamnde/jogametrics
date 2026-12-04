@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Armata&family=Exo+2:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-  :root{--bg:#111418;--surface:#1C2127;--surface-2:#252A31;--line:#2F343C;--ink:#F6F7F9;--ink-2:#ABB3BF;--ink-3:#8F99A8;--accent:#4C90F0;--pos:#32A467;--neg:#E76A6E;
+  :root{--bg:#0D1017;--surface:#161B26;--surface-2:#212836;--line:#2C3546;--ink:#F8FAFC;--ink-2:#94A3B8;--ink-3:#94A3B8;--accent:#38BDF8;--btn:#2563EB;--pos:#10B981;--neg:#EF4444;
     --soccer:#43BF84;--basketball:#EC9A3C;--hockey:#3FA6DA;--tennis:#B6D94C;--volleyball:#BDADFF}
   @page{size:1280px 720px;margin:0}
   *{box-sizing:border-box}
-  html,body{margin:0;background:#0c0e11;color:var(--ink);font-family:Armata,"Exo 2",system-ui,sans-serif}
+  html,body{margin:0;background:#05070a;color:var(--ink);font-family:Armata,"Exo 2",system-ui,sans-serif}
   .slide{width:1280px;height:720px;margin:24px auto;background:var(--bg);position:relative;overflow:hidden;padding:64px 72px;page-break-after:always;break-after:page;display:flex;flex-direction:column}
   @media print{.slide{margin:0}body{background:var(--bg)}}
   .slide::after{content:attr(data-n);position:absolute;right:40px;bottom:28px;font:12px "JetBrains Mono",monospace;color:var(--ink-3)}
@@ -37,21 +37,23 @@
   td,th{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink-2)}
   th{font:600 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
   td b{color:var(--ink)}
-  .tag{display:inline-block;font:600 12px "JetBrains Mono",monospace;padding:3px 8px;border-radius:2px;background:rgba(76,144,240,.16);color:var(--accent);margin-right:6px}
+  .tag{display:inline-block;font:600 12px "JetBrains Mono",monospace;padding:3px 8px;border-radius:2px;background:rgba(37,99,235,.15);color:var(--accent);margin-right:6px}
   .logo{display:flex;align-items:center;gap:18px;margin-bottom:40px}
   .logo svg{width:64px;height:64px}
   .logo span{font-size:34px}
   .flow{display:flex;align-items:center;gap:14px;margin:10px 0 22px}
   .flow .card{flex:1;text-align:center;padding:18px}
   .flow .arrow{color:var(--accent);font-size:30px}
-  .title-bg{position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
+  .title-bg{position:absolute;inset:0;border-top:4px solid var(--btn);background:linear-gradient(135deg,transparent 48%,rgba(37,99,235,.28))}
+  .title-bg~*{position:relative}
+  .stat .big,.big{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 
 <section class="slide" data-n="01">
   <div class="title-bg"></div>
-  <div class="logo"><svg viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="2" fill="none" stroke="#4C90F0" stroke-width="2.1"/><path d="M7 16.5l3.5-4 3 2.5 5-6" fill="none" stroke="#F1F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.5" cy="9" r="2" fill="#4C90F0"/></svg><span>Jogametrics</span></div>
+  <div class="logo"><svg viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="2" fill="none" stroke="#2563EB" stroke-width="2.1"/><path d="M7 16.5l3.5-4 3 2.5 5-6" fill="none" stroke="#F1F3F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.5" cy="9" r="2" fill="#38BDF8"/></svg><span>Jogametrics</span></div>
   <div class="kick">Хакатон · 2026</div>
   <h1>Пять видов спорта.<br>Настоящие данные.<br>Один сайт.</h1>
   <p style="max-width:760px">Открытая мультиспортивная аналитика: live-матчи, составы, статистика, тренеры, скаутинг и профили участников — с защитой и честными пометками источников.</p>

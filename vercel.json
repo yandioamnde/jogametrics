@@ -59,7 +59,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'sha256-E+UTR9kcu+zbhAUp8PIoLDwtnefESO/+4qavqczdH5g='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://site.api.espn.com https://site.web.api.espn.com https://www.thesportsdb.com https://en.wikipedia.org; media-src 'self' blob:; object-src 'none'; worker-src 'none'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'sha256-7h41cb9idZV9ZQqPVUzrB2XpmHNEdlvDskQ6bNpZHQo='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://site.api.espn.com https://site.web.api.espn.com https://www.thesportsdb.com https://en.wikipedia.org; media-src 'self' blob:; object-src 'none'; worker-src 'none'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests"
         }
       ]
     },

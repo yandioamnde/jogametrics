@@ -32,7 +32,7 @@ function bmReport(title,sub,row,pool,metrics,self,note){
     <div class="card pad" style="margin-top:12px"><div class="blk-h">Closest statistical profiles</div>${close.map(c=>`<a class="rk-row" href="${c.r.href||lk('player',c.r.id)}" style="grid-template-columns:1fr auto"><span><b>${esc(c.r.name)}</b> <span class="faint">${esc(c.r.team)}</span></span><span class="mono faint">${Math.max(0,Math.round(100-c.d/Math.sqrt(metrics.length)))}% similar</span></a>`).join('')}<div class="faint" style="font-size:11px">Similarity of shape across these metrics only. It is not a judgement of ability or playing style on video.</div></div></div></div>`}
 function bmBody(){
   if(BM.mode==='soccer'){const all=bmFootball();const p=all.find(r=>fold(r.name)===fold(BM.name))||all.find(r=>r.name==='Lamine Yamal')||all[0];if(!p)return'<div class="card empty">No players available.</div>';
-    const pool=all.filter(r=>r.group===p.group);return bmReport(p.name,`${p.team} · ${fmtSeason(p.season)}`,p,pool,p.group==='GK'?BM_GK:BM_OUT,p.id,`Against ${pool.length} ${BM_GROUP[p.group].toLowerCase()} in the embedded Transfermarkt set (8+ matches).`)}
+    const pool=all.filter(r=>r.group===p.group);return bmReport(p.name,`${p.team} · ${fmtSeason(p.season)}`,p,pool,p.group==='GK'?BM_GK:BM_OUT,p.id,`Against ${pool.length} ${BM_GROUP[p.group].toLowerCase()} tracked (8+ matches).`)}
   if(BM.mode==='me'){const rec=scById('me'),me=rec&&Object.assign({name:rec.name},rec.stats);if(!me||!me.apps)return'<div class="card empty">Add "matches last season" to <a href="#cv">your player CV</a> first. Football only.</div>';
     const pool=bmFootball().filter(r=>r.group===BM.group);const row={apps:+me.apps,goals:+me.goals||0,assists:+me.assists||0,yc:+me.yc||0,injDays:+me.injDays||0,cs:0,ga:0};
     if(BM.group==='GK')return'<div class="card empty">Goalkeeper self-comparison needs clean sheets and goals conceded, which the CV does not collect yet.</div>';
@@ -40,7 +40,7 @@ function bmBody(){
   return dhAsync([['athletestats',{sport:'basketball',league:'nba',limit:'300',sort:'offensive.avgPoints:desc'}]],d=>{if(dhBad(d))return dhErr(d);
     const pool=sdRows(d).filter(r=>(r.st.gamesPlayed||0)>=5).map(r=>Object.assign({id:r.id,name:r.name,team:r.team,href:lk('dplayer','basketball','nba',r.id)},r.st));
     const p=pool.find(r=>fold(r.name)===fold(BM.nba))||pool[0];if(!p)return'<div class="card empty">No NBA data yet.</div>';
-    return `<datalist id="bmnames">${pool.map(r=>`<option value="${esc(r.name)}">`).join('')}</datalist>`+bmReport(p.name,`${p.team} · 2026-27 per game`,p,pool,BM_NBA,p.id,`Against ${pool.length} NBA players with 5+ games, live from ESPN.`)},dhSkel(6))}
+    return `<datalist id="bmnames">${pool.map(r=>`<option value="${esc(r.name)}">`).join('')}</datalist>`+bmReport(p.name,`${p.team} · 2026-27 per game`,p,pool,BM_NBA,p.id,`Against ${pool.length} NBA players with 5+ games, live.`)},dhSkel(6))}
 function vBenchmark(){
   const list=BM.mode==='soccer'?bmFootball().map(r=>`<option value="${esc(r.name)}">`).join(''):'';
   const pick=BM.mode==='me'?`<label>Compare with <select data-bm="group">${Object.entries(BM_GROUP).filter(g=>g[0]!=='GK').map(([k,l])=>`<option value="${k}" ${BM.group===k?'selected':''}>${l}</option>`).join('')}</select></label>`

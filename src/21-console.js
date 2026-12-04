@@ -65,7 +65,7 @@ function cxGraph(){const pick=UI.edSport&&UI.edSport!=='all'?UI.edSport:state.sp
   const lines=edges.map(e=>{const a=nodes[e.a],b=nodes[e.b];return `<line class="cx-edge" data-a="${e.a}" data-b="${e.b}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`}).join('');
   const rels=edges.filter(e=>e.rel).map(e=>{const a=nodes[e.a],b=nodes[e.b],vertical=Math.abs(a.x-b.x)<40;return `<text class="cx-rel" x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2+(vertical?(b.y<a.y?12:20):-6)}">${e.rel}</text>`}).join('');
   const order=Object.values(nodes);
-  return `<section class="cx" aria-label="Match network"><div class="cx-head"><h2>Match network: ${esc(mTitle(m))}</h2><span class="faint">${esc(SPORTS[m.sport])}. Ratings and probabilities come from the Jogametrics model.</span></div>
+  return `<section class="cx" aria-label="Match network"><div class="cx-head"><h2>Match network: ${esc(mTitle(m))}</h2><span class="faint">${esc(SPORTS[m.sport])}.</span></div>
     <div class="cx-body"><div class="cx-canvas"><svg viewBox="0 0 760 380" role="group" aria-label="Connections around ${esc(mTitle(m))}">${lines}${rels}${order.map(cxNodeSvg).join('')}</svg></div>
     <aside class="cx-side" id="cxside" aria-live="polite">${cxSide(nodes.match)}</aside></div>
     <div class="cx-list">${order.filter(n=>n.key!=='match'&&n.key!=='venue').map(n=>`<a href="${n.href}"><span>${esc(n.name)}</span><span>${esc(n.type)}</span></a>`).join('')}</div></section>`}

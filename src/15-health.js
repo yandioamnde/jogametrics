@@ -55,7 +55,7 @@ function vHealth(){
 /* read-only health tab on professional player pages, from real Transfermarkt injury records */
 function hlProBlock(p){const rows=(p.d.inj||[]).slice(0,40);const now=iso(Date.now());
   const list=rows.map(r=>({zone:hlZoneOf(r[1]),status:r[3]&&r[3]>=now&&r[2]<=now?'Active':'Recovered',name:r[1],from:r[2],to:r[3],days:r[4],season:r[0]})).filter(x=>x.zone);const state=hlState(list);
-  return `<div class="dh-2col in-cols"><div class="card pad"><div class="blk-h">Injury history map <span>Transfermarkt records</span></div><div class="hl-two">${hlBody('front',state,'',false)}${hlBody('back',state,'',false)}</div></div>
+  return `<div class="dh-2col in-cols"><div class="card pad"><div class="blk-h">Injury history map</div><div class="hl-two">${hlBody('front',state,'',false)}${hlBody('back',state,'',false)}</div></div>
     <div class="card dh-table-card"><div class="dh-tbl-h">Recorded injuries</div><div class="dh-scroll"><table class="dh-tbl"><thead><tr><th class="l">Season</th><th class="l">Injury</th><th>From</th><th>Days</th></tr></thead><tbody>${rows.slice(0,15).map(r=>`<tr><td class="l mono">${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td class="mono">${esc(r[2])}</td><td class="mono">${esc(r[4]||'–')}</td></tr>`).join('')||'<tr><td colspan="4" class="faint">No injuries recorded.</td></tr>'}</tbody></table></div></div></div>`}
 const hlPick=t=>{const z=t&&t.closest&&t.closest('[data-zone]');if(z&&HL_ZONES[z.dataset.zone]){HL.zone=z.dataset.zone;render();return true}return false};
 document.addEventListener('click',e=>{if(hlPick(e.target))return;const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;

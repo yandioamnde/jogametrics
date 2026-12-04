@@ -904,7 +904,7 @@ function centre(m){if(!m)return'<div class="card empty">Select a game</div>';con
   const big=m.st==='ns'?'vs':`${m.hs}<span class="faint">–</span>${m.as}`;
   const cur=isSet(m)&&m.st==='live'&&m.cur?` <span class="faint" style="font-size:.5em">(${m.cur[0]}–${m.cur[1]})</span>`:'';
   const [rh,ra]=rt(m);
-  let out=`<div class="card"><div class="mc-h"><span style="display:flex;align-items:center;gap:7px"><i class="dot" style="background:${COL(m.sport)}"></i>${esc(m.lg||COMP[m.sport])}${m.round?' · '+m.round:''}</span><span class="mono">${m.real?(m.src==='ts'?'TheSportsDB':m.src==='fx'?'Season schedule':'Sportmonks'):`Elo ${rh} · ${ra}`}</span></div>
+  let out=`<div class="card"><div class="mc-h"><span style="display:flex;align-items:center;gap:7px"><i class="dot" style="background:${COL(m.sport)}"></i>${esc(m.lg||COMP[m.sport])}${m.round?' · '+m.round:''}</span><span class="mono">${m.real?(m.src==='ts'?'Live feed':m.src==='fx'?'Season schedule':'Sportmonks'):`Elo ${rh} · ${ra}`}</span></div>
    ${m.ko?`<div class="faint" style="font-size:12px;padding:6px 16px 0">${esc(fmtDay(m.ko))}, ${esc(hhmm(m.ko))}${m.venue?' · '+esc(m.venue):''}</div>`:''}
    <div class="score"><div class="t">${esc(m.h)}<small>Home</small></div><div class="big">${big}${cur}<span class="clk ${m.st!=='live'?'ft':''}">${m.st==='live'?'● '+esc(clock(m)):esc(clock(m))}</span></div><div class="t a">${esc(m.a)}<small>Away</small></div></div>
    <div class="pbar" role="img" aria-label="Win probability"><div class="h" style="flex-basis:${p.h*100}%">${p.h>.12?pct(p.h):''}</div>${p.d>0.001?`<div class="d" style="flex-basis:${p.d*100}%">${p.d>.12?pct(p.d):''}</div>`:''}<div class="a" style="flex-basis:${p.a*100}%">${p.a>.12?pct(p.a):''}</div></div>
@@ -927,7 +927,7 @@ const curPL=()=>RP;
 function vPlayers(){const real=true;const ps=curPL().filter(p=>inSport(p.sport));if(!ps.some(p=>p.i===state.psel)&&ps.length)state.psel=ps[0].i;
   const dl=p=>p.ch==null||p.ch<=-1?0:p.val-p.val/(1+p.ch);
   const mv=ps.filter(p=>p.ch!=null).sort((a,b)=>real?Math.abs(dl(b))-Math.abs(dl(a)):Math.abs(b.ch)-Math.abs(a.ch)).slice(0,4);
-  const sub=`Top ${RP.length} footballers by Transfermarkt market value, € millions. Values as of ${fmtMonth(RP_ASOF)}, from the open salimt/football-datasets dump.`;
+  const sub=`Top ${RP.length} footballers by market value, € millions. Values as of ${fmtMonth(RP_ASOF)}.`;
   const head=`<div class="sec-h"><div><h2>Players &amp; values</h2><div class="sub" style="margin:2px 0 0">${sub}</div></div></div>`;
   if(!ps.length)return head+`<div class="card empty">${RP.length?'Player data covers football only. Choose Soccer or All sports above.':'Player data could not be loaded.'}</div>`;
   return head+`
@@ -965,7 +965,7 @@ function pdetailReal(p){const tm=`https://www.transfermarkt.com/-/profil/spieler
    <div class="facts"><div class="fact"><div class="l">Value</div><div class="v">€${p.val}m</div></div><div class="fact"><div class="l">12m change</div><div class="v ${p.ch==null?'':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,1)+'%'}</div></div><div class="fact"><div class="l">Contract to</div><div class="v">${esc(p.contract)}</div></div>
    <div class="fact"><div class="l">Age</div><div class="v">${esc(p.age)}</div></div><div class="fact"><div class="l">Position</div><div class="v">${esc(p.posFull)}</div></div><div class="fact"><div class="l">Nation</div><div class="v">${esc(p.nat)}</div></div></div>
    <div class="muted" style="font-size:12px;margin:-4px 0 12px">${[p.foot?esc(p.foot)+' foot':'',p.h?esc(p.h)+' cm':'','value as of '+fmtMonth(p.asOf)].filter(Boolean).join(' · ')}</div>
-   <div class="blk-h">Value history<span>€m, each Transfermarkt update</span></div>${p.hist.length>1?chart(p.hist,{lo:0,fmt:v=>v<10?v.toFixed(1):Math.round(v),color:COL('soccer'),xl:[fmtMonth(p.hd[0]),fmtMonth(p.hd[p.hd.length-1])],label:'Value history'}):'<div class="faint" style="font-size:13px">Only one valuation on record.</div>'}
+   <div class="blk-h">Value history<span>€m, each update</span></div>${p.hist.length>1?chart(p.hist,{lo:0,fmt:v=>v<10?v.toFixed(1):Math.round(v),color:COL('soccer'),xl:[fmtMonth(p.hd[0]),fmtMonth(p.hd[p.hd.length-1])],label:'Value history'}):'<div class="faint" style="font-size:13px">Only one valuation on record.</div>'}
    ${playerHist(p)}
    <div class="btns" style="margin-top:12px"><a class="btn sm" href="${tm}" target="_blank" rel="noopener" style="text-decoration:none">Transfermarkt profile ↗</a></div></div>`}
 function ptable(){const q=state.q.trim().toLowerCase();const ps=curPL().filter(p=>inSport(p.sport)&&(!q||(p.n+' '+p.team).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
@@ -1036,7 +1036,7 @@ function labCompute(){const L=state.lab;const o1=document.getElementById('lab1o'
   const fm=x=>x>=10?'€'+Math.round(x)+'m':'€'+x.toFixed(1)+'m';
   document.getElementById('lab3o').innerHTML=`<div class="outs"><div class="out"><div class="l">Estimate</div><div class="v">${fm(v)}</div><div class="s">range ${fm(v*.8)} – ${fm(v*1.25)}</div></div></div>
    <div class="blk-h" style="margin-top:14px">Factors</div>${[['Age curve',ac],['Contract',cf],['League',tf]].map(([l,x])=>`<div class="attr"><span class="muted">${l}</span><span class="bar"><i style="width:${clamp(x*90,4,100)}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right">×${x.toFixed(2)}</span></div>`).join('')}
-   <div class="blk-h" style="margin-top:14px">Closest real values<span>Transfermarkt, ${fmtMonth(RP_ASOF)}</span></div>${comps.map(p=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(p.n)} <span class="faint">· ${p.age} · ${esc(p.team)}</span></span><span class="mono">€${p.val}m</span></div>`).join('')}`;
+   <div class="blk-h" style="margin-top:14px">Closest real values<span>${fmtMonth(RP_ASOF)}</span></div>${comps.map(p=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(p.n)} <span class="faint">· ${p.age} · ${esc(p.team)}</span></span><span class="mono">€${p.val}m</span></div>`).join('')}`;
   const mv=document.getElementById('minv');if(mv)mv.textContent=L.min+"'";const a=document.getElementById('agev');if(a)a.textContent=L.age;const qv=document.getElementById('qv');if(qv)qv.textContent=L.q}
 
 /* ---------- fixtures (whole season) ---------- */

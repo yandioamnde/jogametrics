@@ -680,7 +680,7 @@ function liveFootballPanel(cat){
   if(cat==='injuries'){
     const curInj=RP.filter(p=>plInjury(p)).sort((a,b)=>b.val-a.val).slice(0,8);
     const highRisk=RP.map(p=>({p,days:sum(p.d.inj||[],r=>r[4]||0),cnt:(p.d.inj||[]).length})).filter(x=>x.days>=120).sort((a,b)=>b.days-a.days).slice(0,6);
-    return `<div class="card pad" style="margin-bottom:14px">${blkH('Live Injury & Cover Radar (Embedded Transfermarkt Data) '+REAL,curInj.length+' tracked stars currently out')}
+    return `<div class="card pad" style="margin-bottom:14px">${blkH('Live Injury & Cover Radar '+REAL,curInj.length+' tracked stars currently out')}
       <div class="cgrid"><div><div class="lbl">Currently sidelined · suggested internal cover</div>${curInj.length?curInj.map(p=>{const ij=plInjury(p);const cover=plTeamPlayers(p.tk).filter(x=>x.id!==p.id&&!plInjury(x)&&(x.pos===p.pos||POSG[x.pos]===POSG[p.pos])).slice(0,2);
         return`<div class="an-live-row"><div>${crest(p.tk,18)} ${plLink(p)} <span class="faint">(${esc(p.pos)} · ${fm(p.val)})</span><div class="faint" style="font-size:12px">${esc(ij[1])} · back ~${esc(fmtD(ij[3]))}</div></div><div class="faint" style="font-size:12px">Cover: ${cover.length?cover.map(c=>plLink(c)).join(', '):'Scout loan / academy'}</div></div>`}).join(''):'<div class="faint">No active injuries in snapshot.</div>'}</div>
       <div><div class="lbl">Highest cumulative injury-load risk (career days missed)</div>${highRisk.map(x=>`<div class="an-live-row"><div>${crest(x.p.tk,18)} ${plLink(x.p)} <span class="faint">(${esc(x.p.tk)})</span></div><div class="mono neg" style="font-size:12px">${x.days}d · ${x.cnt} injuries</div></div>`).join('')}</div></div></div>`;

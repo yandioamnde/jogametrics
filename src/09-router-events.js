@@ -81,7 +81,7 @@ const ICONS={
   }
   const ft=document.querySelector('footer');
   if(ft){
-    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Diary</a> · <a href="#u">My profile</a> · <a href="#members">Members</a> · <a href="#privacy">Privacy</a></div></div>`;
+    ft.innerHTML=`<div class="ft-grid"><div><b>Jogametrics</b> · November 2026 (2026–27 Season) — Multi-sport analytics across Football, Basketball, Tennis, Ice Hockey and Volleyball.<div class="ft-credits">Created by <b>Iskander Burkutov</b>, <b>Adilet Muratbekov</b>, <b>Asanali Ktanov</b>, <b>Sarsenbayev Tair</b></div></div><div><a href="#frontpage">Front Page</a> · <a href="#home">Dashboard</a> · <a href="#matches">Matches</a> · <a href="#comps">Leagues</a> · <a href="#data">Live Data</a> · <a href="#marketplace">Scouting</a> · <a href="#messages">Messages</a> · <a href="#news">News</a> · <a href="#forum">Forum</a> · <a href="#ratings">Ratings</a> · <a href="#analytics">Tactics</a> · <a href="#predictions">Predictions</a> · <a href="#profile">Diary</a> · <a href="#u">My profile</a> · <a href="#members">Members</a> · <a href="#privacy">Privacy</a> · <a href="#sources">Sources &amp; licences</a></div></div>`;
   }
 })();
 
@@ -110,7 +110,7 @@ const NAV_MAP={u:'u',editprofile:'u',account:'u',signin:'u',register:'u',recover
 
 function shChips(r){
   const el=document.getElementById('sports');if(!el)return;
-  const hide=['signin','register','recover','account','privacy','u','editprofile','members','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
+  const hide=['signin','register','recover','account','privacy','sources','u','editprofile','members','scout','marketplace','cv','offers','benchmark','injury','health','videolab','skills','compare','messages','data','dteam','dmatch','dplayer','dtsdbplayer','dsearch','frontpage','editorial','diary','lab','profile','search','predictions','forum','thread','analytics','tactics'].includes(r);
   if(hide){el.style.display='none';hideDrop(false);return}
   el.style.display='';
   const lc=s=>MATCHES.filter(m=>isLive(m)&&(s==='all'||m.sport===s)).length;
@@ -162,6 +162,7 @@ function shRender(){
     case'recover':html=vRecover();break;
     case'account':html=vAccount();break;
     case'privacy':html=vPrivacy();break;
+    case'sources':html=vSources();break;
     case'u':html=vUser(p);break;
     case'editprofile':html=vEditProfile();break;
     case'members':html=vMembers();break;

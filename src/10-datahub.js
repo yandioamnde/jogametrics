@@ -96,7 +96,7 @@ const dhYmd=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1
 const dhYmdDate=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
 const dhTime=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const dhDay=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})};
-const dhTag=src=>`<span class="dh-src" title="Live data from ${src==='tsdb'?'TheSportsDB':'ESPN'}">${src==='tsdb'?'TheSportsDB':'ESPN'} · live</span>`;
+const dhTag=()=>'<span class="dh-src" title="Live data">Live</span>';
 
 /* ---------------- ESPN normalisers ---------------- */
 function dhEv(e){const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
@@ -200,15 +200,14 @@ function vDataHome(){
 
 function dhSourcesCard(){
   return `<section class="card dh-sources">
-    <div><h2 class="dh-h2" style="margin-top:0">Databases</h2>
-      ${DH_CAT.SOURCES.map(s=>`<div class="dh-srcrow"><b>${esc(s.name)}</b><span class="muted">${esc(s.covers)}</span></div>`).join('')}
-      <p class="faint" style="font-size:12px">Club names, crests and player images belong to their respective owners and are shown for identification. Data is provided by the sources above on a best-effort basis.</p></div>
+    <div><h2 class="dh-h2" style="margin-top:0">Data</h2>
+      <p class="faint" style="font-size:12px">Club names, crests and player images belong to their respective owners and are shown for identification. Data is provided on a best-effort basis. <a href="#sources">Sources and licences</a></p></div>
     <div><h2 class="dh-h2" style="margin-top:0">Protection</h2>
       <ul class="dh-prot">
         <li>Strict Content-Security-Policy — only hashed first-party scripts can run; no inline handlers, no third-party scripts</li>
         <li>Clickjacking, MIME-sniffing and referrer leaks blocked (frame-ancestors none, nosniff, strict referrer policy, HSTS)</li>
         <li>Data gateway is allowlist-only: fixed routes, validated IDs and dates, catalogued competitions — it cannot be used as an open proxy</li>
-        <li>Per-visitor rate limiting, upstream concurrency caps and a request budget for TheSportsDB</li>
+        <li>Per-visitor rate limiting, upstream concurrency caps and a request budget for each data source</li>
         <li>Responses cached at the edge with stale-if-error, so traffic spikes don't reach the sources</li>
         <li>Cross-site use of the API is refused; every value from a source is escaped and every image host is allowlisted</li>
       </ul>
@@ -317,7 +316,7 @@ function dhTsdbEventsTab(sport,lg,t){
   return dhAsync([[t==='results'?'tsdbpast':'tsdbnext',{sport,league:lg.id}]],d=>{
     if(dhBad(d))return dhErr(d);
     const ev=d.events||[];
-    return ev.length?`<div class="card dh-list">${ev.map(dhTsdbEventRow).join('')}</div><p class="faint" style="font-size:12px">TheSportsDB's open tier publishes only the most recent ${t==='results'?'results':'fixtures'}; open a team for its squad, managers and images.</p>`:'<div class="card empty">Nothing published yet.</div>';
+    return ev.length?`<div class="card dh-list">${ev.map(dhTsdbEventRow).join('')}</div><p class="faint" style="font-size:12px">The free feed publishes only the most recent ${t==='results'?'results':'fixtures'}; open a team for its squad, managers and images.</p>`:'<div class="card empty">Nothing published yet.</div>';
   },dhSkel(4));
 }
 

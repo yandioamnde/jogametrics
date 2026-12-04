@@ -17,10 +17,10 @@ const NEWS=[];
 (function buildNews(){const now=Date.now(),tNow=iso(now);
   RP.forEach(p=>{(p.d.tr||[]).forEach((r,i)=>{if(!r[0]||r[0]<'2025-06-01'||r[0]>tNow)return;const from=psTeam(r[1]),to=psTeam(r[2]),ty=String(r[3]||'Transfer');
     if(/end of loan|return from loan/i.test(ty))return;const loan=/loan/i.test(ty);
-    NEWS.push({id:'tr'+p.id+'-'+i,ts:Date.parse(r[0]+'T12:00:00'),kind:'transfer',st:'official',sport:'soccer',src:'Transfermarkt record',pl:[p.id],tm:[from,to],comp:'',fee:r[4]||0,mv:r[5]||0,from,to,ttype:loan?'Loan':(r[4]?'Transfer':'Free / undisclosed'),
+    NEWS.push({id:'tr'+p.id+'-'+i,ts:Date.parse(r[0]+'T12:00:00'),kind:'transfer',st:'official',sport:'soccer',src:'Transfer record',pl:[p.id],tm:[from,to],comp:'',fee:r[4]||0,mv:r[5]||0,from,to,ttype:loan?'Loan':(r[4]?'Transfer':'Free / undisclosed'),
       title:`${p.n}: ${from} → ${to}`,body:`${p.n} (${p.pos}, ${p.age}) ${loan?'joins '+to+' on loan from '+from:'moves from '+from+' to '+to}${r[4]?' for '+fmtEur(r[4]):', fee not disclosed or free'}. Market value at the time: ${r[5]?fmtEur(r[5]):'n/a'}.`})});
     (p.d.inj||[]).forEach((r,i)=>{if(!r[2]||r[2]<'2025-08-01'||r[2]>tNow)return;const cur=r[3]&&r[3]>=tNow;
-      NEWS.push({id:'inj'+p.id+'-'+i,ts:Date.parse(r[2]+'T09:00:00'),kind:'injury',st:'official',sport:'soccer',src:'Transfermarkt injury history',pl:[p.id],tm:[p.tk],comp:'',inj:{type:r[1],from:r[2],to:r[3],days:r[4],games:r[5],cur},
+      NEWS.push({id:'inj'+p.id+'-'+i,ts:Date.parse(r[2]+'T09:00:00'),kind:'injury',st:'official',sport:'soccer',src:'Injury history',pl:[p.id],tm:[p.tk],comp:'',inj:{type:r[1],from:r[2],to:r[3],days:r[4],games:r[5],cur},
         title:`${p.n} ${cur?'is out':'was sidelined'}: ${r[1]}`,body:`${p.n} (${p.tk}) ${cur?'is currently injured and expected back around '+fmtDate(Date.parse(r[3]))+'.':'missed '+r[4]+' days'+(r[5]?' and '+r[5]+' games':'')+' with '+r[1].toLowerCase()+'.'}`})})});
   /* strongest recent results and upsets */
   fxMatches().filter(m=>m.st==='ft'&&m.ko>now-45*DAY).sort((a,b)=>drama(b)-drama(a)).slice(0,18).forEach(m=>{const p=pre(m);const fav=p.h>=p.a?m.h:m.a;const upset=(m.hs>m.as&&p.h<.3)||(m.as>m.hs&&p.a<.3);
@@ -29,8 +29,8 @@ const NEWS=[];
       body:`${m.lg}${m.round?' · '+m.round:''}. ${upset?'The Fieldglass Elo model gave the winner only '+Math.round(Math.min(...(m.hs>m.as?[p.h]:[p.a]))*100)+'% before kick-off.':'Entertainment index '+drama(m)+'.'}`})});
   /* market value moves (real) */
   RP.filter(p=>p.ch!=null&&Math.abs(p.ch)>=.1).sort((a,b)=>Math.abs(b.val-b.val/(1+b.ch))-Math.abs(a.val-a.val/(1+a.ch))).slice(0,16).forEach(p=>{const old=p.val/(1+p.ch);
-    NEWS.push({id:'val'+p.id,ts:Date.parse((p.asOf||tNow)+'T08:00:00'),kind:'business',st:'official',sport:'soccer',src:'Transfermarkt valuation',pl:[p.id],tm:[p.tk],comp:'',mvmove:{from:old,to:p.val},
-      title:`${p.n}'s value ${p.ch>=0?'rises':'falls'} to ${fm(p.val)}`,body:`Transfermarkt now values ${p.n} at ${fm(p.val)}, ${p.ch>=0?'up':'down'} from about ${fm(old)} twelve months earlier (${sgn(p.ch*100,0)}%).`})});
+    NEWS.push({id:'val'+p.id,ts:Date.parse((p.asOf||tNow)+'T08:00:00'),kind:'business',st:'official',sport:'soccer',src:'Valuation',pl:[p.id],tm:[p.tk],comp:'',mvmove:{from:old,to:p.val},
+      title:`${p.n}'s value ${p.ch>=0?'rises':'falls'} to ${fm(p.val)}`,body:`${p.n} is now valued at ${fm(p.val)}, ${p.ch>=0?'up':'down'} from about ${fm(old)} twelve months earlier (${sgn(p.ch*100,0)}%).`})});
   /* demo rumours */
   const r0=rnd('rumours'),tops=RP.slice(0,30),clubs=Object.values(TI).filter(t=>t.type==='club'&&t.rank&&t.rank<=14).map(t=>t.name);
   for(let i=0;i<14;i++){const p=tops[Math.floor(r0()*tops.length)];if(NEWS.some(n=>n.id==='rum'+p.id))continue;const dest=clubs.filter(c=>c!==p.tk)[Math.floor(r0()*(clubs.length-1))];const prob=Math.round(6+r0()*48);

@@ -90,7 +90,7 @@ function llRender(m,H,A,info){
   const motm=done?nodes.slice().sort((a,b)=>b[0].rating-a[0].rating)[0]:null;
   const avgPill=S=>S.avgR!=null?`<span class="hp-avg" style="background:${rateColor(S.avgR)}">${S.avgR.toFixed(2)}</span>`:'';
   return `<div class="ll-note card">${info.kind==='match'
-      ?`<b>${info.state==='pre'?'Confirmed line-ups':'Official line-ups'}</b> · ${esc(dhDay(info.date))} · ESPN ${dhTag('espn')} <a href="${lk('dmatch','soccer',info.league,info.id)}">Full match stats →</a>${done?'<span class="faint"> · ratings derived from ESPN player stats</span>':''}`
+      ?`<b>${info.state==='pre'?'Confirmed line-ups':'Official line-ups'}</b> · ${esc(dhDay(info.date))} · ${dhTag('espn')} <a href="${lk('dmatch','soccer',info.league,info.id)}">Full match stats →</a>${done?'<span class="faint"> · ratings derived from player stats</span>':''}`
       :`<b>Projected XI</b> — each club's most recent real starting line-up${info.lastH?` (${esc(H.name)}: ${esc(info.lastH)}`:''}${info.lastA?`; ${esc(A.name)}: ${esc(info.lastA)})`:info.lastH?')':''}. Official line-ups replace this about an hour before kick-off. ${dhTag('espn')}`}</div>
     <div class="card hpitch-wrap">
       <div class="hpitch-bar">

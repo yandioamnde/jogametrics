@@ -166,7 +166,7 @@ function tcReport(d,league,id){
     <div class="tc-k">Threat</div><p>${esc(threat(s))}</p></div>`};
   const tp=tcTurning(key,H,A,bh,ba),battle=tcBattle(H,A,sh,sa,rf(H),rf(A)),ck=league+'/'+id,ai=TP.ai[ck];
   TP.cur={league,id,d};
-  return `<div class="card pad tc-sum"><div class="blk-h">Automated tactical report ${DERIVED}<span>rule-based · from ESPN match data</span></div><p>${esc(summary)}</p></div>
+  return `<div class="card pad tc-sum"><div class="blk-h">Automated tactical report ${DERIVED}<span>rule-based</span></div><p>${esc(summary)}</p></div>
     <div class="card pad" style="margin-bottom:12px" id="tcpitch">${tcPitch(d)}</div>
     <div class="card pad" style="margin-bottom:12px">${tcFlow(d)}</div>
     <div class="dh-2col tc-cols">${col(H,sh,sa)}${col(A,sa,sh)}</div>

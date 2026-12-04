@@ -25,7 +25,7 @@ function frAvatar(p,size){const rp=typeof llMatchRP==='function'?llMatchRP({disp
   return rp?playerAvatar(rp,size):dhPic(`https://a.espncdn.com/i/headshots/soccer/players/full/${p.id}.png`,p.name,size,'',{s:'soccer',c:p.club})}
 function frHref(p){const rp=typeof llMatchRP==='function'?llMatchRP({displayName:p.name},p.club):null;return rp?lk('player',rp.id):lk('dplayer','soccer',p.lg,p.id)}
 const frLgName=id=>(dhLeague('soccer',id)||{}).name||id;
-const frNote=()=>`2026-27 season · live from ESPN · top five leagues · as of ${esc(dhDay(Date.now()))}`;
+const frNote=()=>`2026-27 season · live · top five leagues · as of ${esc(dhDay(Date.now()))}`;
 
 const _frPerfOld=perfBlock,_frPotyOld=potyBlock;
 perfBlock=function(){
@@ -83,7 +83,7 @@ function cmCard(r){const S=CM_ST[r.st];const sc=r.sc;
     <div class="cm-top"><span class="cm-st" style="--c:${S.c}">${S.l}</span><span class="faint" style="font-size:11px">${sportIcon(r.sport,13)} ${esc(SPORTS[r.sport]||'')}</span></div>
     <a class="cm-who" href="${r.href}">${r.coach?dhPic(r.img,r.coach,46,'',{s:r.sport}):dhPic('','?',46)}<span style="min-width:0"><b>${esc(r.coach||'Head coach')}</b><span class="faint">${r.crest} ${esc(r.team)}</span></span></a>
     <h3>${esc(r.title)}</h3>
-    <div class="cm-stats">${r.form?`<span class="cm-form">${r.form.map(pill).join('')}</span>`:`<span class="mono">${esc(r.rec)}</span>`}<span class="mono">${r.pctTxt||r.ppg.toFixed(2)+' ppg'}</span>${r.form?`<span class="mono faint">${r.gf}–${r.ga}</span>`:''}${r.until?`<span class="faint">contract ${esc(String(r.until))}</span>`:''}${r.since?`<span class="faint">since ${esc(dhDay(r.since))}</span>`:''}${r.verified?`<span class="cm-ok" title="Current head coach checked against Wikidata on ${esc(r.verified)}">✓ Wikidata</span>`:''}</div>
+    <div class="cm-stats">${r.form?`<span class="cm-form">${r.form.map(pill).join('')}</span>`:`<span class="mono">${esc(r.rec)}</span>`}<span class="mono">${r.pctTxt||r.ppg.toFixed(2)+' ppg'}</span>${r.form?`<span class="mono faint">${r.gf}–${r.ga}</span>`:''}${r.until?`<span class="faint">contract ${esc(String(r.until))}</span>`:''}${r.since?`<span class="faint">since ${esc(dhDay(r.since))}</span>`:''}${r.verified?`<span class="cm-ok" title="Current head coach checked on ${esc(r.verified)}">✓ Checked</span>`:''}</div>
     <div class="cm-prob"><span>${sc.lab} <span class="faint">(demo)</span></span><b class="mono">${sc.v}%</b><div class="cm-bar"><i style="width:${sc.v}%;background:${S.c}"></i></div></div>
   </article>`}
 function coachMarket(sp){
@@ -95,7 +95,7 @@ function coachMarket(sp){
     list.sort(ord[f.sort]||ord.risk);
     return `<div class="card pad cm-bar-top"><div class="chips">${[['all','All',rows.length],...Object.entries(CM_ST).map(([k,v])=>[k,v.l,counts[k]||0])].map(([k,l,n])=>`<button class="chip${f.status===k?' on':''}" data-cmst="${k}">${esc(l)} <span class="faint">${n}</span></button>`).join('')}</div>
       <div class="toolbar"><label class="inl">Sort <select id="cmsort">${[['risk','Highest risk'],['worst','Worst form'],['best','Best form'],['name','Name']].map(([v,l])=>`<option value="${v}" ${f.sort===v?'selected':''}>${l}</option>`).join('')}</select></label><input class="dh-filter" style="max-width:260px;margin:0" data-dh-filter=".cm-card" placeholder="Search coach or club…" aria-label="Search coach or club"></div></div>
-      ${notice('Statuses come from real recent form'+(sp==='basketball'||sp==='hockey'?' (live league records from ESPN)':' (last six results)')+'. Risk and extension percentages are <b>demo estimates</b>, not reporting or betting odds.')}
+      ${notice('Statuses come from real recent form'+(sp==='basketball'||sp==='hockey'?' (live league records)':' (last six results)')+'. Risk and extension percentages are <b>demo estimates</b>, not reporting or betting odds.')}
       <div class="cm-grid">${list.map(cmCard).join('')||'<div class="card empty">No coaches match this filter.</div>'}</div>`};
   if(sp==='basketball'||sp==='hockey'){const lg=sp==='basketball'?'nba':'nhl';
     return dhAsync([['standings',{sport:sp,league:lg}]],d=>dhBad(d)?dhErr(d):render2(cmLeague(sp,lg,d)),dhSkel(6))}
@@ -108,7 +108,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cmsort'){(UI.cm||(UI.cm={status:'all'})).sort=e.target.value;render()}});
 
 /* ---------------- highlighted transfers: only the chosen sport ----------------
-   Football: Transfermarkt records (embedded). Basketball / hockey: live ESPN transactions
+   Football: transfer records. Basketball / hockey: live transactions
    (NBA, WNBA, NHL). Tennis and volleyball have no transfer market, so the block says so. */
 const TX_LGS={basketball:['nba','wnba'],hockey:['nhl']};
 const txDay=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString([],{day:'numeric',month:'short',year:'2-digit'})};
@@ -128,14 +128,14 @@ function txWrap(title,src,body){return `<section class="card pad"><div class="se
 const _txOld=transfersBlock;
 transfersBlock=function(){const sp=state.sport;
   if(sp==='tennis'||sp==='volleyball')return txWrap(`${sportIcon(sp,16)} Highlighted transfers`,'',`<div class="faint" style="padding:10px 2px">${sp==='tennis'?'Tennis players are independent — there is no transfer market to track.':'No public transfer feed covers volleyball, so nothing is shown rather than guesses.'}</div>`);
-  if(sp==='soccer'){const rs=txSoccer(6);return txWrap(`${sportIcon('soccer',16)} Highlighted transfers ${REAL}`,'Transfermarkt records from the open salimt/football-datasets dump.',rs.length?rs.map(txRow).join(''):'<div class="faint">No transfer records.</div>')}
+  if(sp==='soccer'){const rs=txSoccer(6);return txWrap(`${sportIcon('soccer',16)} Highlighted transfers ${REAL}`,'',rs.length?rs.map(txRow).join(''):'<div class="faint">No transfer records.</div>')}
   const lgs=sp==='all'?null:TX_LGS[sp];
   if(sp==='all'){const loaders=[['transactions',{sport:'basketball',league:'nba'}],['transactions',{sport:'hockey',league:'nhl'}]];
     return dhAsync(loaders,(b,h)=>{const rs=[...txSoccer(4),...txLive('basketball',[b],['nba']).filter(r=>r.pri>=2).slice(0,2),...txLive('hockey',[h],['nhl']).filter(r=>r.pri>=2).slice(0,2)].sort((x,y)=>y.ts-x.ts);
-      return txWrap('Highlighted transfers','Football: Transfermarkt records · NBA & NHL: live ESPN transactions.',rs.map(txRow).join(''))},`<section class="card pad">${dhSkel(4)}</section>`)}
+      return txWrap('Highlighted transfers','Football transfers and live NBA and NHL transactions.',rs.map(txRow).join(''))},`<section class="card pad">${dhSkel(4)}</section>`)}
   if(!lgs)return _txOld();
   return dhAsync(lgs.map(l=>['transactions',{sport:sp,league:l}]),(...ds)=>{const rs=txLive(sp,ds,lgs).slice(0,7);
-    return txWrap(`${sportIcon(sp,16)} Highlighted ${esc(SPORTS[sp])} moves`,`Live ESPN transactions · ${lgs.map(l=>esc((dhLeague(sp,l)||{}).name||l)).join(' & ')} · signings, trades, releases and staff changes.`,
+    return txWrap(`${sportIcon(sp,16)} Highlighted ${esc(SPORTS[sp])} moves`,`Live transactions · ${lgs.map(l=>esc((dhLeague(sp,l)||{}).name||l)).join(' & ')} · signings, trades, releases and staff changes.`,
       rs.length?rs.map(txRow).join(''):ds.every(dhBad)?dhErr(ds[0]):'<div class="faint">No recent transactions.</div>')},`<section class="card pad">${dhSkel(4)}</section>`);
 };
 
@@ -150,17 +150,17 @@ function liveCompLeaders(compId){const lg=LL_COMP[compId];
   return dhAsync([['leaders',{sport:'soccer',league:lg}]],d=>{
     if(dhBad(d))return dhErr(d);
     const rows=frLeaders([d],[lg]);
-    if(!rows.length)return notice('ESPN has not published player leaders for this competition yet.');
+    if(!rows.length)return notice('Player leaders for this competition are not published yet.');
     return `<div class="cgrid">${frTop('Top scorers',rows,r=>r.g)}${frTop('Top assists',rows,r=>r.a)}${frTop('Best rated (derived)',rows.filter(r=>r.m>=3),r=>r.s,frScoreTxt)}</div>`+
-      notice(`Live 2026-27 figures from ESPN (top 50 scorers and assist providers), as of ${esc(dhDay(Date.now()))}. The same source feeds the dashboard and player pages.`);
+      notice(`Live 2026-27 figures (top 50 scorers and assist providers), as of ${esc(dhDay(Date.now()))}. The same source feeds the dashboard and player pages.`);
   },dhSkel(6));
 }
 function livePlayerSeason(p){
   return dhAsync(LIVE_COMPS.map(l=>['leaders',{sport:'soccer',league:l}]),(...ds)=>{
     const rows=[];ds.forEach((d,i)=>{if(dhBad(d))return;frLeaders([d],[LIVE_COMPS[i]]).forEach(r=>{const rp=llMatchRP({displayName:r.name},r.club);if((rp&&rp.id===p.id)||phSame(r.name,p.n))rows.push(r)})});
-    if(!rows.length)return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live · ESPN</span></div><div class="faint" style="font-size:13px">Not yet among ESPN's top-50 scorers or assist providers in the top five leagues or European cups this season. The season table below is the Transfermarkt snapshot (2025-26).</div></div>`;
+    if(!rows.length)return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live</span></div><div class="faint" style="font-size:13px">Not yet among the top-50 scorers or assist providers in the top five leagues or European cups this season. The season table below is the 2025-26 snapshot.</div></div>`;
     const T=rows.reduce((t,r)=>({m:t.m+r.m,g:t.g+r.g,a:t.a+r.a}),{m:0,g:0,a:0});
-    return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live · ESPN · as of ${esc(dhDay(Date.now()))}</span></div>
+    return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live · as of ${esc(dhDay(Date.now()))}</span></div>
       <div class="facts">${[['Apps',T.m],['Goals',T.g],['Assists',T.a],['G+A / game',(T.m?((T.g+T.a)/T.m).toFixed(2):'–')]].map(([l,v])=>`<div class="fact"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
       <table class="ptbl" style="margin-top:8px"><thead><tr><th>Competition</th><th class="r">Apps</th><th class="r">G</th><th class="r">A</th></tr></thead><tbody>${rows.map(r=>`<tr style="cursor:default"><td>${esc(frLgName(r.lg))}</td><td class="r mono">${r.m}</td><td class="r mono">${r.g}</td><td class="r mono">${r.a}</td></tr>`).join('')}</tbody></table></div>`;
   },`<div class="card pad">${dhSkel(2)}</div>`);
@@ -175,6 +175,6 @@ ratingsPlayers=function(){const sp=state.sport;if(sp!=='all'&&sp!=='soccer')retu
     let l=frLeaders(ds).filter(r=>r.m>=4).map(r=>{const rp=llMatchRP({displayName:r.name},r.club);const f=rp?plFan(rp).v:Math.round(clamp(r.s/2+(rnd('lf'+r.id)()-.5)*.9,1,5)*10)/10;return{r,s:r.s,f,gap:f-r.s/2}});
     if(!l.length)return _frRatingsPlayers();
     l=mode==='over'?l.sort((a,b)=>b.gap-a.gap):mode==='under'?l.sort((a,b)=>a.gap-b.gap):l.sort((a,b)=>b.s-a.s);
-    return `${tabs('rpm',[['top','Top scores'],['over','Overrated by fans'],['under','Underrated by fans']],'top')}${notice('Scores come from live 2026-27 goals and assists per game (ESPN, top five leagues), the same figures as the dashboard and player pages. Fan ratings are demo values.')}<div class="card" style="overflow:hidden"><div class="tblw"><table class="ptbl"><thead><tr><th>#</th><th>Player</th><th class="r hide-s">Apps</th><th class="r">G</th><th class="r">A</th><th class="r">Score ${DERIVED}</th><th class="r">Fans ${DEMO}</th><th class="r">Gap</th></tr></thead><tbody>${l.slice(0,50).map((x,i)=>`<tr data-go="${esc(frHref(x.r))}"><td class="mono faint">${i+1}</td><td><div class="pn">${esc(x.r.name)}</div><div class="pt">${esc(x.r.club)}</div></td><td class="r mono hide-s">${x.r.m}</td><td class="r mono">${x.r.g}</td><td class="r mono">${x.r.a}</td><td class="r mono">${x.s.toFixed(1)}</td><td class="r mono">${x.f.toFixed(1)} ★</td><td class="r mono ${x.gap>=0?'pos':'neg'}">${sgn(x.gap,1)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    return `${tabs('rpm',[['top','Top scores'],['over','Overrated by fans'],['under','Underrated by fans']],'top')}${notice('Scores come from live 2026-27 goals and assists per game (top five leagues), the same figures as the dashboard and player pages. Fan ratings are demo values.')}<div class="card" style="overflow:hidden"><div class="tblw"><table class="ptbl"><thead><tr><th>#</th><th>Player</th><th class="r hide-s">Apps</th><th class="r">G</th><th class="r">A</th><th class="r">Score ${DERIVED}</th><th class="r">Fans ${DEMO}</th><th class="r">Gap</th></tr></thead><tbody>${l.slice(0,50).map((x,i)=>`<tr data-go="${esc(frHref(x.r))}"><td class="mono faint">${i+1}</td><td><div class="pn">${esc(x.r.name)}</div><div class="pt">${esc(x.r.club)}</div></td><td class="r mono hide-s">${x.r.m}</td><td class="r mono">${x.r.g}</td><td class="r mono">${x.r.a}</td><td class="r mono">${x.s.toFixed(1)}</td><td class="r mono">${x.f.toFixed(1)} ★</td><td class="r mono ${x.gap>=0?'pos':'neg'}">${sgn(x.gap,1)}</td></tr>`).join('')}</tbody></table></div></div>`;
   },dhSkel(6));
 };

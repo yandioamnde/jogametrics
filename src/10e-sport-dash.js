@@ -20,7 +20,7 @@ const SD_CFG={
 };
 const f1=v=>isFinite(v)?(+v).toFixed(1):'–';
 const sdSport=()=>{const s=typeof state!=='undefined'?state.sport:'all';return s==='all'||s==='soccer'?null:s};
-const sdNote=src=>`2026-27 season · live from ESPN · ${src} · as of ${esc(dhDay(Date.now()))}`;
+const sdNote=src=>`2026-27 season · live · ${src} · as of ${esc(dhDay(Date.now()))}`;
 function sdRows(d){const cats=d.categories||[];
   return (d.athletes||[]).map(x=>{const a=x.athlete||{};const st={};
     (x.categories||[]).forEach(c=>{const def=cats.find(k=>k.name===c.name);if(!def)return;(c.totals||c.values||[]).forEach((v,i)=>{const n=def.names[i];const f=parseFloat(String(v).replace(/,/g,''));if(n&&st[n]==null&&isFinite(f))st[n]=f})});
@@ -85,10 +85,10 @@ rankBlock=function(){const sp=sdSport();if(!sp)return _sdRank();
       const rows=[];const walk=n=>{if(!n)return;(n.standings&&n.standings.entries||[]).forEach(e=>rows.push(e));(n.children||[]).forEach(walk)};walk(d);
       const list=rows.map(e=>{const m={};(e.stats||[]).forEach(s=>{m[s.name]=s;if(s.type)m[s.type]=m[s.type]||s});return{e,m,v:+((R.val(m)||{}).value)||0,gp:(+((m.wins||{}).value)||0)+(+((m.losses||{}).value)||0)}})
         .filter(x=>x.gp>=(sp==='volleyball'?8:3)).sort((a,b)=>b.v-a.v||b.gp-a.gp).slice(0,10);
-      return sdSection(`${icon} Rankings ${REAL}`,`${R.label} · live from ESPN · sorted by ${sp==='hockey'?'points':'win %'}`,
+      return sdSection(`${icon} Rankings ${REAL}`,`${R.label} · live · sorted by ${sp==='hockey'?'points':'win %'}`,
         list.map((x,i)=>{const t=x.e.team||{};return `<a class="rk-row" href="${t.id&&DH_ID.test(t.id)?lk('dteam',sp,R.league,t.id):'#data'}"><span class="mono faint">${i+1}</span>${dhLogo(t.logos&&t.logos[0]&&t.logos[0].href,t.displayName,22)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(t.displayName||'')}</b> <span class="faint mono" style="font-size:11px">${esc(R.rec(x.m))}</span></span><span class="hide-s">${sdStreakPill(x.m.streak&&x.m.streak.displayValue)}</span><span class="mono" style="font-weight:600">${esc(R.valTxt(x.m))}</span></a>`}).join('')||'<div class="faint">Standings not published yet.</div>')},sdSkel)}
   if(sp==='tennis'){const tour=curTab('rankt','atp');
     return dhAsync([['rankings',{sport:'tennis',league:tour}]],d=>{const [ps]=sdTennisRanks([d]);if(!ps.length)return sdSection(`${icon} Rankings`,'',dhErr(d));
-      return `<section class="card pad"><div class="sec-h" style="margin-top:0"><h3 style="display:flex;align-items:center;gap:8px">${icon} Rankings ${REAL}</h3>${tabs('rankt',[['atp','ATP'],['wta','WTA']],'atp')}</div>${ps.slice(0,10).map(p=>`<a class="rk-row" href="${lk('dplayer','tennis',tour,p.id)}"><span class="mono faint">${p.rank}</span>${dhPic(p.head,p.name,24,'',{s:'tennis'})}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b> ${dhFlag(p.flag&&p.flag.href,p.flag&&p.flag.alt)}</span><span class="hide-s mono faint" style="font-size:11px">${p.trend&&p.trend!=='-'?esc(p.trend):''}</span><span class="mono" style="font-weight:600">${Number(p.points).toLocaleString()}</span></a>`).join('')}<div class="faint" style="font-size:11px;margin-top:8px">Official ${tour.toUpperCase()} ranking points · live from ESPN.</div></section>`},sdSkel)}
+      return `<section class="card pad"><div class="sec-h" style="margin-top:0"><h3 style="display:flex;align-items:center;gap:8px">${icon} Rankings ${REAL}</h3>${tabs('rankt',[['atp','ATP'],['wta','WTA']],'atp')}</div>${ps.slice(0,10).map(p=>`<a class="rk-row" href="${lk('dplayer','tennis',tour,p.id)}"><span class="mono faint">${p.rank}</span>${dhPic(p.head,p.name,24,'',{s:'tennis'})}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b> ${dhFlag(p.flag&&p.flag.href,p.flag&&p.flag.alt)}</span><span class="hide-s mono faint" style="font-size:11px">${p.trend&&p.trend!=='-'?esc(p.trend):''}</span><span class="mono" style="font-weight:600">${Number(p.points).toLocaleString()}</span></a>`).join('')}<div class="faint" style="font-size:11px;margin-top:8px">Official ${tour.toUpperCase()} ranking points · live.</div></section>`},sdSkel)}
   return _sdRank();
 };

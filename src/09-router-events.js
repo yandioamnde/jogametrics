@@ -17,20 +17,26 @@ centre=function(m){let h=_origCentre(m);if(!m)return h;
   return h.replace('<div class="blk btns">',`<div class="blk btns"><a class="btn" href="${lk('match',m.id)}" style="text-decoration:none">Full match page →</a>`)};
 const _origPdetailReal=pdetailReal;
 pdetailReal=function(p){let h=_origPdetailReal(p);if(!p)return h;
-  const club=cn(p.team);const L=plLatest(p);
-  if(p.val==null)h=h.replace('€nullm',L?(isGK(p)?L.cs+' CS':L.g+'G '+L.a+'A'):'—');
-  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<div><h2 style="margin:0">${esc(p.n)}</h2>${L?`<div class="faint mono" style="font-size:12px;margin-top:2px">2026–27: ${L.apps} apps · ${isGK(p)?L.cs+' CS':L.g+' G · '+L.a+' A ('+(L.g+L.a)+' G+A)'}</div>`:''}</div></div>`);
+  const club=cn(p.team);const L=plLatest(p);const gk=isGK(p);
+  const spec=typeof footballSpec==='function'?footballSpec(p,L):null;
+  if(p.val==null)h=h.replace('€nullm',L?(gk?L.cs+' CS':(L.g+L.a)+' G+A'):'—');
+  const kpiStrip=L?`<div class="facts" style="margin:10px 0 12px">${gk
+    ?`<div class="fact"><div class="l">26/27 Apps</div><div class="v">${L.apps}</div></div><div class="fact"><div class="l">Clean sheets</div><div class="v">${L.cs}</div></div><div class="fact"><div class="l">Conceded</div><div class="v">${L.ga}</div></div><div class="fact"><div class="l">GA / app</div><div class="v">${L.apps?(L.ga/L.apps).toFixed(2):'–'}</div></div>`
+    :`<div class="fact"><div class="l">26/27 Apps</div><div class="v">${L.apps}</div></div><div class="fact"><div class="l">Goals</div><div class="v">${L.g}</div></div><div class="fact"><div class="l">Assists</div><div class="v">${L.a}</div></div><div class="fact"><div class="l">G+A / app</div><div class="v">${L.apps?((L.g+L.a)/L.apps).toFixed(2):'–'}</div></div>`}</div>`:'';
+  const roleNote=spec?`<div class="note" style="margin:8px 0 10px;font-size:12px"><b>${esc(spec.role)}</b> — ${esc(spec.summary)}</div>`:'';
+  h=h.replace(`<h2 style="margin-top:4px">${esc(p.n)}</h2>`,`<div style="display:flex;align-items:center;gap:12px;margin-top:6px">${playerAvatar(p,54)}<div><h2 style="margin:0">${esc(p.n)}</h2>${spec?`<div class="faint" style="font-size:12px;margin-top:2px">${esc(spec.role)}${L?' · 26/27: '+L.apps+' apps · '+(gk?L.cs+' CS':L.g+'G '+L.a+'A ('+(L.g+L.a)+' G+A)'):''}</div>`:''}</div></div>${roleNote}${kpiStrip}`);
   return h.replace('<div class="btns" style="margin-top:12px">',`<div class="btns" style="margin-top:12px"><a class="btn pri sm" href="${lk('player',p.id)}" style="text-decoration:none">Full player profile →</a>${p.espnId?`<a class="btn sm" href="${lk('dplayer','soccer',p.lg||'eng.1',p.espnId)}" style="text-decoration:none">Live ESPN stats →</a>`:''}${TI[club]?`<a class="btn sm" href="${lk('team',club)}" style="text-decoration:none">${esc(club)} page</a>`:''}`)};
 const _origPtable=ptable;
-ptable=function(){const q=state.q.trim().toLowerCase();const sortBy=UI.plSort||'ga';const lim=UI.plLim||80;
+ptable=function(){const q=state.q.trim().toLowerCase();const sortBy=UI.plSort||'val';const lim=UI.plLim||80;
   const gaOf=p=>{const L=plLatest(p);return L?L.g+L.a:0};
   const gOf=p=>{const L=plLatest(p);return L?L.g:0};
-  const ps=curPL().filter(p=>inSport(p.sport)&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')).includes(fold(q)))).sort((a,b)=>sortBy==='val'?((b.val||0)-(a.val||0))||(gaOf(b)-gaOf(a)):sortBy==='g'?(gOf(b)-gOf(a))||(gaOf(b)-gaOf(a)):(gaOf(b)-gaOf(a))||((b.val||0)-(a.val||0)));
+  const valOf=p=>p.val!=null?p.val:-1;
+  const ps=curPL().filter(p=>inSport(p.sport)&&(!q||fold(p.n+' '+p.team+' '+(p.nat||'')).includes(fold(q)))).sort((a,b)=>sortBy==='val'?(valOf(b)-valOf(a))||(gaOf(b)-gaOf(a)):sortBy==='g'?(gOf(b)-gOf(a))||(gaOf(b)-gaOf(a)):(gaOf(b)-gaOf(a))||(valOf(b)-valOf(a)));
   if(!ps.length)return'<div class="empty">No players match</div>';
   const show=ps.slice(0,lim);
-  const sortBar=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)"><span class="faint" style="font-size:12px">${ps.length.toLocaleString()} top-flight footballers · 2026–27 stats</span><div class="seg"><button class="${sortBy==='ga'?'on':''}" data-sh="plsort" data-v="ga">26/27 G+A</button><button class="${sortBy==='g'?'on':''}" data-sh="plsort" data-v="g">Goals</button><button class="${sortBy==='val'?'on':''}" data-sh="plsort" data-v="val">Value</button></div></div>`;
-  return sortBar+`<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">26/27 G+A</th><th class="r">Value</th><th class="hide-s">12m</th></tr></thead><tbody>
-   ${show.map(p=>{const L=plLatest(p);const g=L?L.g:0,a=L?L.a:0,apps=L?L.apps:0;return`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600" title="${apps} apps · ${g}G ${a}A">${L?(isGK(p)?L.cs+' CS':(g+a)+' <span class="faint" style="font-weight:400">('+g+'G '+a+'A)</span>'):'–'}</td><td class="r mono">${p.val!=null?'€'+p.val+'m':'–'}</td><td class="r mono hide-s ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td></tr>`}).join('')}</tbody></table>${ps.length>lim?`<div style="padding:10px;text-align:center"><button class="btn sm" data-sh="plmore">Show more (${ps.length-lim} remaining)</button></div>`:''}`};
+  const sortBar=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)"><span class="faint" style="font-size:12px">${ps.length.toLocaleString()} top-flight footballers · sorted by ${sortBy==='val'?'market value':sortBy==='g'?'26/27 goals':'26/27 G+A'}</span><div class="seg"><button class="${sortBy==='val'?'on':''}" data-sh="plsort" data-v="val">Market value</button><button class="${sortBy==='ga'?'on':''}" data-sh="plsort" data-v="ga">26/27 G+A</button><button class="${sortBy==='g'?'on':''}" data-sh="plsort" data-v="g">Goals</button></div></div>`;
+  return sortBar+`<table class="ptbl"><thead><tr><th>Player</th><th class="hide-s">Pos</th><th class="hide-s">Age</th><th class="r">Value</th><th class="r">26/27 G+A</th><th class="hide-s">12m</th></tr></thead><tbody>
+   ${show.map(p=>{const L=plLatest(p);const g=L?L.g:0,a=L?L.a:0,apps=L?L.apps:0;return`<tr class="${p.i===state.psel?'sel':''}" data-act="player" data-i="${p.i}"><td><div style="display:flex;align-items:center;gap:10px">${playerAvatar(p,34)}<div><div class="pn">${esc(p.n)}</div><div class="pt">${crest(p.tk,14)} ${esc(p.team)}</div></div></div></td><td class="hide-s">${p.pos}</td><td class="hide-s mono">${p.age}</td><td class="r mono" style="font-weight:600">${p.val!=null?'€'+p.val+'m':'–'}</td><td class="r mono" title="${apps} apps · ${g}G ${a}A">${L?(isGK(p)?L.cs+' CS':(g+a)+' <span class="faint">('+g+'G '+a+'A)</span>'):'–'}</td><td class="r mono hide-s ${p.ch==null?'faint':p.ch>=0?'pos':'neg'}">${p.ch==null?'–':sgn(p.ch*100,0)+'%'}</td></tr>`}).join('')}</tbody></table>${ps.length>lim?`<div style="padding:10px;text-align:center"><button class="btn sm" data-sh="plmore">Show more (${ps.length-lim} remaining)</button></div>`:''}`};
 
 /* ---------- header, trending bar & floating sport competitions menu ---------- */
 const ICONS={
@@ -301,6 +307,8 @@ document.addEventListener('click',e=>{
 
 /* ---------- delegated click actions ---------- */
 document.addEventListener('click',e=>{
+  const prow=e.target.closest&&e.target.closest('[data-act="player"]');
+  if(prow){setTimeout(()=>{const pd=document.getElementById('pdetail');if(pd)pd.scrollTop=0},0)}
   /* mobile tap on chevron inside sport pill toggles competitions dropdown */
   const chev=e.target.closest('.sp-ct');
   if(chev){e.preventDefault();e.stopPropagation();const b=chev.closest('.sp');const s=b&&b.dataset.v;if(s){if(_ddSport===s)hideDrop(false);else showDrop(s,b)}return}

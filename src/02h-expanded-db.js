@@ -99,7 +99,7 @@ function dbApplyExpanded(data) {
         existing.pos = np.pos || existing.pos;
         if (np.age) existing.age = np.age;
         if (np.h) existing.h = np.h;
-        if (np.nat) existing.nat = np.nat;
+        if (np.nat && !existing.nat) existing.nat = np.nat;
         existing.s1 = np.s1; existing.s2 = np.s2; existing.s3 = np.s3;
         existing.gp = np.gp || existing.gp;
         existing.ovr = np.ovr || existing.ovr;

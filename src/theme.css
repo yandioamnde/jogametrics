@@ -355,8 +355,14 @@ html .ac-code,
 html .ac-note,
 html .ac-form textarea,
 html .pr-priv{border-radius:2px}
-/* list-and-detail pages: give the table the room the navigation rail took */
+/* list-and-detail pages: give the table the room the navigation rail took, and let sticky detail panes scroll independently */
 .tblw th,.tblw td{padding-left:7px;padding-right:7px}
+@media (min-width:920px){
+  .sticky{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+}
+@media (min-width:920px) and (max-width:1099px){
+  .sticky{top:88px;max-height:calc(100vh - 104px)}
+}
 @media (min-width:1100px) and (max-width:1599px){.layout:has(.tblw){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 /* between phone and desktop the graph takes the full width and the inspector sits under it */
 @media (max-width:1099px){.cx-body{grid-template-columns:minmax(0,1fr)}.cx-side{border-left:0;border-top:1px solid var(--line)}}

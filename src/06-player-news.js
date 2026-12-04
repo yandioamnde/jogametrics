@@ -8,11 +8,90 @@ function commentsBox(key,title='Discussion'){const l=SD.comments[key]||[];
 function pollBox(key,q,opts){const mine=SD.polls[key];const r=rnd('poll'+key);const base=opts.map(()=>20+Math.floor(r()*60));
   const tot=sum(base)+(mine?40:0);const bonus=opts.map(o=>o===mine?40:0);
   return `<div class="card pad" style="margin-top:12px"><div class="blk-h">Quick poll ${DEMO}</div><div style="font-weight:600;margin-bottom:8px">${esc(q)}</div>${opts.map((o,i)=>{const v=Math.round((base[i]+bonus[i])/tot*100);return`<button class="poll ${mine===o?'on':''}" data-sh="poll" data-k="${esc(key)}" data-v="${esc(o)}"><i style="width:${mine?v:0}%"></i><span>${esc(o)}</span><b class="mono">${mine?v+'%':''}</b></button>`}).join('')}<div class="faint" style="font-size:11px">${mine?'Thanks, your vote is saved. The other votes are a demo audience.':'Vote to see the split.'}</div></div>`}
+/* ---------- sport & position specialization helpers ---------- */
+function footballSpec(p,L){
+  const pos=p.pos||'CM',gk=pos==='GK',apps=L?L.apps:0,g=L?L.g:0,a=L?L.a:0,cs=L?L.cs:0,ga=L?L.ga:0,yc=L?L.yc:0,rc=L?L.rc:0;
+  const gap=apps?(g+a)/apps:0,gp=apps?g/apps:0,ap=apps?a/apps:0;
+  const foot=(p.foot||'').toLowerCase();
+  const inv=(pos==='RW'&&foot==='left')||(pos==='LW'&&foot==='right');
+  const stage=p.age<=21?'U21 prodigy':p.age<=25?'rising prime':p.age<=29?'peak years':'veteran leader';
+  let role='Central Midfielder',summary='',axes=[],kpis=[];
+  const base=clamp(62+(p.val||15)/5,62,92);
+  if(gk){
+    role=p.h>=192?'Commanding Goalkeeper':'Agile Sweeper-Keeper';
+    summary=`${stage} (${p.age}y, ${p.h||'–'} cm) guarding goal for ${p.tk}${apps?` — ${cs} clean sheets and ${ga} conceded in ${apps} matches (${(ga/apps).toFixed(2)} GA/game)`:''}.`;
+    const csR=apps?cs/apps:0.3,gaR=apps?ga/apps:1.2;
+    axes=[['SAV','Shot-Stopping',Math.round(clamp(base+10-gaR*8,55,97))],['CS','Clean Sheets',Math.round(clamp(58+csR*75,50,96))],['DST','Distribution',Math.round(clamp(base-4+(p.age<28?5:0),52,93))],['CMD','Box Command',Math.round(clamp(62+(p.h-180)*1.1,54,95))],['POS','Positioning',Math.round(clamp(base+4,58,96))]];
+    kpis=[['Clean sheets',cs],['Goals conceded',ga],['GA / game',apps?(ga/apps).toFixed(2):'–'],['CS rate',apps?Math.round(cs/apps*100)+'%':'–']];
+  }else if(pos==='CB'){
+    role=p.h>=190?'Dominant Aerial Centre-Back':'Ball-Playing Centre-Back';
+    summary=`${stage} (${p.age}y, ${p.h||'–'} cm${foot?', '+foot+'-footed':''}) anchoring ${p.tk}'s backline${apps?` across ${apps} 2026–27 appearances (${g}G, ${yc}YC)`:''}.`;
+    axes=[['DEF','Defending',Math.round(clamp(base+7,60,96))],['AER','Aerial Duels',Math.round(clamp(62+(p.h-178)*1.3,55,96))],['PRG','Ball Progression',Math.round(clamp(base-4+ap*20,52,93))],['TAC','Positioning',Math.round(clamp(base+5,58,95))],['DSC','Discipline',Math.round(clamp(88-(apps?(yc+rc*3)/apps*35:10),50,95))]];
+    kpis=[['Appearances',apps],['Goals (set pieces)',g],['Assists',a],['Cards (Y/R)',`${yc} / ${rc}`]];
+  }else if(pos==='LB'||pos==='RB'){
+    role=ap>=0.15?'Attacking Wing-Back':'Balanced Full-Back';
+    summary=`${stage} providing width on the ${pos==='LB'?'left':'right'} flank for ${p.tk}${apps?` (${apps} apps, ${g}G, ${a}A in 2026–27)`:''}.`;
+    axes=[['PAC','Flank Recovery',Math.round(clamp(base+4,58,95))],['CRS','Crossing & Width',Math.round(clamp(62+ap*65+base*0.15,55,95))],['DEF','1v1 Defending',Math.round(clamp(base+2,56,94))],['PRG','Carry & Overlap',Math.round(clamp(base+1+gap*18,56,95))],['DSC','Discipline',Math.round(clamp(88-(apps?(yc+rc*3)/apps*32:8),52,95))]];
+    kpis=[['Appearances',apps],['Assists',a],['G+A total',g+a],['Cards (Y/R)',`${yc} / ${rc}`]];
+  }else if(pos==='DM'||pos==='CM'||pos==='AM'){
+    role=pos==='DM'?'Holding Anchor / #6':pos==='AM'?'Creative Playmaker / #10':'Box-to-Box Midfielder';
+    summary=`${stage} controlling midfield phases for ${p.tk}${apps?` — ${g} goals and ${a} assists (${gap.toFixed(2)} G+A/game) in ${apps} matches`:''}.`;
+    axes=[['CRE','Creativity',Math.round(clamp(62+ap*75+(pos==='AM'?10:0)+base*0.18,55,98))],['PRG','Progression',Math.round(clamp(base+3,58,95))],['CTL','Tempo Control',Math.round(clamp(base+5,58,96))],['WRK','Defensive Work',Math.round(clamp(pos==='DM'?base+8:pos==='AM'?base-12:base,48,95))],['FIN','End Product',Math.round(clamp(56+gp*80+gap*18,50,96))]];
+    kpis=[['Appearances',apps],['Goals + Assists',`${g+a} (${g}G ${a}A)`],['G+A / game',apps?gap.toFixed(2):'–'],['Cards (Y/R)',`${yc} / ${rc}`]];
+  }else if(pos==='LW'||pos==='RW'){
+    role=inv?'Inverted Wide Forward':'Touchline Winger';
+    summary=`${stage} (${p.age}y${foot?', '+foot+'-footed':''}) attacking from the ${pos==='RW'?'right':'left'} wing for ${p.tk}${inv?', cutting inside onto his stronger foot':''}${apps?` — ${g}G & ${a}A (${g+a} G+A, ${gap.toFixed(2)}/game) in 2026–27`:''}.`;
+    axes=[['FIN','Finishing',Math.round(clamp(60+gp*58+base*0.22,55,98))],['CRE','Creation',Math.round(clamp(60+ap*62+base*0.22,55,98))],['DRB','Carrying',Math.round(clamp(base+8,62,98))],['MOV','Movement',Math.round(clamp(base+5+gap*10,58,97))],['IMP','Output',Math.round(clamp(58+gap*32+base*0.18,55,99))]];
+    kpis=[['26/27 G + A',g+a],['Goals / game',apps?gp.toFixed(2):'–'],['Assists / game',apps?ap.toFixed(2):'–'],['G+A / game',apps?gap.toFixed(2):'–']];
+  }else{
+    role=p.h>=188?'Target & Box Striker':'Mobile Centre-Forward';
+    summary=`${stage} leading the line for ${p.tk}${apps?` — ${g} goals and ${a} assists (${g+a} G+A, ${gp.toFixed(2)} goals/game) across ${apps} 2026–27 appearances`:''}.`;
+    axes=[['FIN','Finishing',Math.round(clamp(64+gp*52+base*0.2,58,99))],['BOX','Box Movement',Math.round(clamp(base+6+gp*14,58,97))],['LNK','Link-Up Play',Math.round(clamp(56+ap*70+base*0.2,52,95))],['PHY','Physical Presence',Math.round(clamp(60+(p.h-175)*1.2,54,95))],['IMP','G+A Impact',Math.round(clamp(60+gap*30+base*0.18,56,99))]];
+    kpis=[['26/27 Goals',g],['26/27 G + A',g+a],['Goals / game',apps?gp.toFixed(2):'–'],['G+A / game',apps?gap.toFixed(2):'–']];
+  }
+  return{role,summary,axes,kpis};
+}
+
+function msPlayerSpec(mp){
+  const sp=mp.sport,o=mp.ovr||78,pos=String(mp.pos||''),r=rnd('msat'+mp.id);
+  if(sp==='basketball'){
+    const ppg=+mp.s1||0,rpg=+mp.s2||0,apg=+mp.s3||0,pra=(ppg+rpg+apg).toFixed(1);
+    const role=/PG/.test(pos)?'Primary Ball-Handler / Floor General':/SG/.test(pos)?'Scoring Perimeter Guard':/C/.test(pos)?'Interior Anchor & Rim Protector':/PF/.test(pos)?'Stretch / Power Forward':/SF|F/.test(pos)?'Two-Way Wing':'Combo Guard';
+    const summary=`${mp.team}${mp.gp?` · ${mp.gp} games in 2026–27`:''}, averaging ${ppg.toFixed(1)} PTS, ${rpg.toFixed(1)} REB and ${apg.toFixed(1)} AST (${pra} PRA per game).`;
+    const axes=[['SCR','Scoring',Math.round(clamp(54+ppg*1.35,52,99))],['REB','Rebounding',Math.round(clamp(48+rpg*3.8,46,98))],['PLY','Playmaking',Math.round(clamp(48+apg*4.9,46,98))],['DEF','Defense',Math.round(clamp(o-8+(r()-.5)*12,55,95))],['EFF','Efficiency',Math.round(clamp(54+(ppg+rpg+apg)*0.88,54,99))]];
+    const kpis=[['PPG',ppg.toFixed(1)],['RPG',rpg.toFixed(1)],['APG',apg.toFixed(1)],['PRA / game',pra]];
+    return{role,summary,axes,kpis,labs:['PPG','RPG','APG']};
+  }
+  if(sp==='hockey'){
+    const g=+mp.s1||0,a=+mp.s2||0,pts=+mp.s3||0,gp=+mp.gp||0,ppg=gp?(pts/gp).toFixed(2):'–';
+    const role=/^C/.test(pos)?'Two-Way Centre':/LW|RW/.test(pos)?'Scoring Wing':/^D/.test(pos)?'Blueline Defenseman':/^G/.test(pos)?'Starting Goaltender':'Forward';
+    const summary=`${mp.team}${gp?` · ${gp} games in 2026–27`:''}: ${g} goals, ${a} assists and ${pts} total points (${ppg} pts/game).`;
+    const axes=[['FIN','Finishing',Math.round(clamp(54+g*2.1,50,99))],['PLY','Playmaking',Math.round(clamp(54+a*1.4,50,99))],['PAC','Points Pace',Math.round(clamp(52+(gp?pts/gp*32:20),50,99))],['TWO','Two-Way',Math.round(clamp(o-7+(r()-.5)*12,54,95))],['IMP','Impact',Math.round(clamp(56+pts*0.65,54,98))]];
+    const kpis=[['Goals',g],['Assists',a],['Points',pts],['Pts / game',ppg]];
+    return{role,summary,axes,kpis,labs:['GOALS','ASSISTS','POINTS']};
+  }
+  if(sp==='tennis'){
+    const rk=parseInt(String(mp.s1).replace(/\D/g,''),10)||99;
+    const tour=/WTA/i.test(pos+' '+mp.team)?'WTA':'ATP';
+    const role=rk<=10?`${tour} Top-10 Title Contender`:rk<=32?`${tour} Grand Slam Seed`:rk<=100?`${tour} Main-Draw Regular`:`${tour} Tour Contender`;
+    const summary=`${mp.nat||'International'}${mp.age?' · '+mp.age+'y':''} — currently ranked ${mp.s1} with ${mp.s2} (${mp.s3}).`;
+    const axes=[['SRV','Serve',Math.round(clamp(o-2+(r()-.5)*10,58,98))],['RET','Return',Math.round(clamp(o-3+(r()-.5)*10,58,98))],['RLY','Baseline',Math.round(clamp(o-1+(r()-.5)*8,60,98))],['NET','Net Play',Math.round(clamp(o-6+(r()-.5)*12,55,95))],['RNK','Standing',Math.round(clamp(99-Math.log2(Math.max(1,rk))*4.2,62,99))]];
+    const kpis=[['World Rank',mp.s1],['Ranking Pts',mp.s2],['Previous',mp.s3],['Tour',tour]];
+    return{role,summary,axes,kpis,labs:mp.live?['RANK','POINTS','PREVIOUS']:['WINS','TITLES','WIN %']};
+  }
+  /* volleyball */
+  const lp=pos.toLowerCase();
+  const role=/setter/.test(lp)?'Setter · Tempo & Distribution':/libero/.test(lp)?'Libero · Reception & Back-Row Defence':/middle/.test(lp)?'Middle Blocker · Net Read & Quick Attack':/opposite/.test(lp)?'Opposite Hitter · Primary Finisher':/outside/.test(lp)?'Outside Hitter · Six-Rotation Attacker':'Pro Volleyball Athlete';
+  const summary=`${mp.team}${mp.nat?' ('+mp.nat+')':''}${mp.h?' · '+mp.h:''}.`;
+  const axes=[['ATK','Attack',Math.round(clamp(/libero|setter/.test(lp)?o-14:o+2+(r()-.5)*8,50,97))],['BLK','Blocking',Math.round(clamp(/middle/.test(lp)?o+6:/libero/.test(lp)?45:o-4+(r()-.5)*10,45,97))],['SRV','Serving',Math.round(clamp(o-2+(r()-.5)*10,56,96))],['RCV','Reception',Math.round(clamp(/libero|outside/.test(lp)?o+5:o-8+(r()-.5)*10,50,97))],['DIG','Defence',Math.round(clamp(/libero|setter/.test(lp)?o+6:o-4+(r()-.5)*10,52,97))]];
+  const kpis=[['Role',mp.pos||'Pro'],['Height',mp.h||'–'],['Club',cut(mp.team,16)],['Nation',mp.nat||'–']];
+  return{role,summary,axes,kpis,labs:mp.live?['ROLE','HEIGHT','INFO']:['PTS/MATCH','BLOCKS/S','ATK %']};
+}
+
 /* ---------- multi-sport player profile ---------- */
 function vMsPlayer(mp){
-  const labs=mp.live&&mp.sport==='tennis'?['RANK','POINTS','PREVIOUS']:mp.live&&mp.sport==='volleyball'?['ROLE','HEIGHT','INFO']:{basketball:['PPG','RPG','APG'],tennis:['WINS','TITLES','WIN %'],hockey:['GOALS','ASSISTS','POINTS'],volleyball:['PTS/MATCH','BLOCKS/S','ATK %']}[mp.sport]||['STAT 1','STAT 2','STAT 3'];
-  const r=rnd('msat'+mp.id);const o=mp.ovr;
-  const axes=[['ATT','Attacking',Math.round(clamp(o-3+(r()-.5)*10,55,98))],['CRE','Creativity',Math.round(clamp(o-5+(r()-.5)*12,50,97))],['DEF','Defending',Math.round(clamp(o-10+(r()-.5)*16,45,95))],['TAC','Tactical',Math.round(clamp(o-4+(r()-.5)*10,55,97))],['TEC','Technical',Math.round(clamp(o-2+(r()-.5)*8,58,98))]];
+  const spec=msPlayerSpec(mp);
+  const labs=spec.labs,axes=spec.axes;
   const sc=(mp.ovr/10).toFixed(1),fan=clamp((mp.ovr-48)/10,3.2,4.9).toFixed(1);
   const cObj=typeof coachOf==='function'?coachOf(mp.team):null;
   const liveBadge=mp.live?REAL:DEMO;
@@ -22,6 +101,7 @@ function vMsPlayer(mp){
       <div class="pl-bio">
         <div class="pl-club-line">${crest(mp.team,24)} <span>${esc(mp.team)}</span> <span class="bdg ok">${esc(mp.pos)}</span></div>
         <div class="pl-name-row"><h1>${esc(mp.n)}</h1><span class="pl-num mono">${esc(SPORTS[mp.sport])}</span></div>
+        <div class="note" style="margin:8px 0 10px;font-size:12.5px"><b>${esc(spec.role)}</b> — ${esc(spec.summary)}</div>
         <div class="pl-meta">
           ${mp.age?`<div><span class="gold-l">Age:</span> ${mp.age}</div>`:''}
           ${mp.h?`<div><span class="gold-l">Height:</span> ${esc(mp.h)}</div>`:''}
@@ -36,7 +116,8 @@ function vMsPlayer(mp){
       </div>
       <div class="pl-valcol">
         <div class="price-row"><div class="price-pill"><div class="faint" style="font-size:11px">Overall Impact Rating ${DERIVED}</div><div class="price-big mono">${sc} / 10</div></div><div class="price-arrow up">↑</div></div>
-        <div class="attr-list" style="margin-top:14px">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>
+        <div class="facts" style="margin:10px 0">${spec.kpis.map(([l,v])=>`<div class="fact"><div class="l">${esc(l)}</div><div class="v" style="font-size:14px">${esc(String(v))}</div></div>`).join('')}</div>
+        <div class="attr-list" style="margin-top:8px">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>
       </div>
       <div class="pl-photocol"><div class="halo-stage"><div class="halo-disc"></div>${mp.img?`<img class="halo-img portrait" src="${esc(mp.img)}" alt="${esc(mp.n)}" referrerpolicy="no-referrer" data-onerror="rm">`:''}</div></div>
     </div>
@@ -66,11 +147,13 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   if(tab==='dossier')body=skDossier(p);
   if(tab==='skills')body=skProBlock(p);
   if(tab==='health')body=hlProBlock(p);
+  const spec=footballSpec(p,L);
   if(tab==='overview'){const by=pseasons(p);const show=UI.pss?by:by.slice(0,6);const tot=by.reduce((t,g)=>{t.apps+=g.apps;t.g+=g.g;t.a+=g.a;t.cs+=g.cs;t.ga+=g.ga;t.yc+=g.yc;t.rc+=g.rc;return t},{apps:0,g:0,a:0,cs:0,ga:0,yc:0,rc:0});
-    const axes=playerAttrs(p);
+    const axes=spec.axes;
     const form=lastOf(p.tk,12);
-    body=`<div class="cgrid"><div class="card pad">${blkH('Attribute Overview (ATT · CRE · DEF · TAC · TEC) '+DERIVED,'0–99 scale')}<div style="max-width:290px;margin:0 auto">${radar(axes,'var(--accent)',260)}</div><div class="attr-list">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div></div>
-    <div class="card pad">${blkH('Zone map '+DEMO,'illustrative, no tracking data')}<div style="max-width:200px;margin:0 auto">${heatmap(p.pos,p.id)}</div><div class="faint" style="font-size:11px;text-align:center;margin-top:6px">Typical zones for a ${esc(p.posFull)}</div></div></div>
+    body=`<div class="card pad" style="margin-bottom:12px;border-left:3px solid var(--btn)">${blkH(esc(spec.role)+' · Tactical & Role Profile '+DERIVED,esc(p.posFull)+' · '+esc(p.tk))}<p style="margin:0 0 10px;color:var(--ink-2)">${esc(spec.summary)}</p><div class="facts" style="margin:0">${spec.kpis.map(([l,v])=>`<div class="fact"><div class="l">${esc(l)}</div><div class="v">${esc(String(v))}</div></div>`).join('')}</div></div>
+    <div class="cgrid"><div class="card pad">${blkH(esc(p.posFull)+' Profile ('+axes.map(x=>x[0]).join(' · ')+') '+DERIVED,'0–99 position scale')}<div style="max-width:290px;margin:0 auto">${radar(axes,'var(--accent)',260)}</div><div class="attr-list">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div></div>
+    <div class="card pad">${blkH('Zone map '+DEMO,'illustrative, no tracking data')}<div style="max-width:200px;margin:0 auto">${heatmap(p.pos,p.id)}</div><div class="faint" style="font-size:11px;text-align:center;margin-top:6px">Typical zones for a ${esc(p.posFull)} (${esc(spec.role)})</div></div></div>
     <div class="card pad" style="margin-top:12px">${blkH('Season statistics '+REAL,'all competitions')}<div class="facts" style="margin-top:0"><div class="fact"><div class="l">Apps</div><div class="v">${tot.apps}</div></div><div class="fact"><div class="l">${gk?'Clean sheets':'Goals'}</div><div class="v">${gk?tot.cs:tot.g}</div></div><div class="fact"><div class="l">${gk?'Conceded':'Assists'}</div><div class="v">${gk?tot.ga:tot.a}</div></div></div>
     <div class="tblw"><table class="stbl"><thead><tr><th>Season</th><th>Club</th><th>Apps</th><th>${gk?'CS':'G'}</th><th>${gk?'GA':'A'}</th><th>Cards</th></tr></thead><tbody>${show.map(g=>`<tr><td>${esc(fmtSeason(g.s))}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(g.teams.join(', '))}</td><td>${g.apps}</td><td class="w">${gk?g.cs:g.g}</td><td>${gk?g.ga:g.a}</td><td>${g.yc}${g.rc?' · '+g.rc+' red':''}</td></tr>`).join('')}</tbody></table></div>${by.length>6?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-sh="pss">${UI.pss?'Fewer seasons':'All '+by.length+' seasons'}</button></div>`:''}
     ${L?`<div class="blk-h" style="margin-top:14px">${esc(fmtSeason(L.s))} by competition</div>${L.rows.map(r=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r.comp)} <span class="faint">· ${esc(r.team)}</span></span><span class="mono">${r.apps} apps · ${gk?r.cs+' CS':r.g+' G · '+r.a+' A'}</span></div>`).join('')}`:''}
@@ -98,7 +181,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const byAll=pseasons(p),Lyc=L?L.yc:0,Lrc=L?L.rc:0,Lapps=L?L.apps:0,Lg=L?L.g:0,La=L?L.a:0,Lcs=L?L.cs:0;
   const hasVal=p.val!=null&&isFinite(p.val);
   const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
-  const axes=playerAttrs(p);
+  const axes=spec.axes;
   const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
   const photoHtml=pUrl
     ?`<div class="halo-stage"><div class="halo-disc"></div><img class="halo-img ${isCut?'cutout':'portrait'}" src="${esc(pUrl)}" alt="${esc(p.n)}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="halo-fb" style="display:none">${fig}</div></div>`
@@ -121,6 +204,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
       <div class="pl-bio">
         <div class="pl-club-line">${crest(p.tk,24)} ${teamLink(p.tk)} <span class="bdg ok">${esc(p.pos)}</span></div>
         <div class="pl-name-row"><h1>${esc(p.n)}</h1><span class="pl-num mono">${sNum?'#'+esc(sNum):esc(p.pos)}</span></div>
+        <div class="note" style="margin:6px 0 8px;font-size:12.5px"><b>${esc(spec.role)}</b> — ${esc(spec.summary)}</div>
         <div class="pl-meta">
           <div><span class="gold-l">Age:</span> ${p.age}${pm.dob?' <span class="faint">('+esc(pm.dob)+')</span>':''}</div>
           <div><span class="gold-l">Height:</span> ${esc(p.h||'–')} cm</div>

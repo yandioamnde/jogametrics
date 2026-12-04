@@ -58,13 +58,42 @@ function llPerson(x,club,league){
 function llGoals(sm){const by={};const add=(id,k,g)=>{if(!id)return;(by[id]=by[id]||{goals:[],assists:[]})[k].push(g)};
   (sm.keyEvents||[]).filter(e=>e.scoringPlay&&!e.shootout).forEach(e=>{
     const p=e.participants||[],ath=i=>((p[i]||{}).athlete)||{},t=String(e.text||''),own=/own/i.test(((e.type||{}).type||'')+((e.type||{}).text||''));
+    const num=v=>Number.isFinite(+v)&&v!==null&&v!==''?+v:null;
     const g={min:(e.clock||{}).displayValue||'',kind:(e.type||{}).text||'Goal',own,scorer:ath(0).displayName||'',assist:own?'':ath(1).displayName||'',
-      score:((t.match(/([^.!?]+? \d+, [^.!?]+? \d+)\./)||[])[1]||'').trim(),how:own?'':((t.match(/\)\s([^.]+)\./)||[])[1]||'').trim()};
+      score:((t.match(/([^.!?]+? \d+, [^.!?]+? \d+)\./)||[])[1]||'').trim(),how:own?'':((t.match(/\)\s([^.]+)\./)||[])[1]||'').trim(),
+      x:num(e.fieldPositionX),y:num(e.fieldPositionY),gy:num(e.goalPositionY!=null?e.goalPositionY:e.fieldPosition2Y),
+      spot:((t.match(/\bto the ((?:bottom|top|high|centre|middle)[^.]*)/i)||[])[1]||'').trim()};
     add(String(ath(0).id||''),'goals',g);if(!own)add(String(ath(1).id||''),'assists',g)});
   return by}
+/* how a goal was scored, seen from behind the scorer: the last 31 m of the pitch (longer shots sit on its edge) with the shot spot,
+   its path and where it crossed the goal line, plus a front view of the goal. Positions come from the
+   source (percent of pitch length and width; 100 is the goal being attacked, a higher width value is
+   the scorer's left). The source gives no height, so the front view takes it from the report's words
+   ("bottom left corner", "top right") and is left out when they say nothing. */
+const LLP={k:4,top:12,from:70};
+function llShotSvg(g){
+  if(g.x==null||g.y==null||g.gy==null)return'';
+  const {k,top}=LLP,W=68*k,H=top+(100-LLP.from)*1.05*k;
+  const sx=y=>(100-y)/100*68*k,sy=x=>top+(100-x)/100*105*k,m=v=>v*k,c=34*k,f=v=>v.toFixed(1);
+  const x0=sx(Math.min(99,Math.max(1,g.y))),y0=sy(Math.min(99.5,Math.max(LLP.from+1,g.x))),x1=sx(g.gy),y1=top;
+  const dist=Math.round(Math.hypot((100-g.x)*1.05,(g.y-50)*.68));const ax=m(Math.sqrt(9.15**2-5.5**2));
+  const lines=`<rect class="gd-l" x="${f(c-m(20.16))}" y="${top}" width="${f(m(40.32))}" height="${f(m(16.5))}"/><rect class="gd-l" x="${f(c-m(9.16))}" y="${top}" width="${f(m(18.32))}" height="${f(m(5.5))}"/>
+    <path class="gd-l" d="M${f(c-ax)} ${f(top+m(16.5))} A${f(m(9.15))} ${f(m(9.15))} 0 0 0 ${f(c+ax)} ${f(top+m(16.5))}"/><circle class="gd-dot" cx="${c}" cy="${f(top+m(11))}" r="1.6"/>
+    <line class="gd-l" x1="0" y1="${top}" x2="${W}" y2="${top}"/><rect class="gd-net" x="${f(c-m(3.66))}" y="${top-8}" width="${f(m(7.32))}" height="8"/>`;
+  const pitch=`<svg class="gd-pitch" viewBox="0 0 ${W} ${f(H)}" role="img" aria-label="${esc(`${g.own?'Own goal':'Shot'} from ${dist} metres${g.spot?', into the '+g.spot:''}`)}">
+    <rect class="gd-bg" width="${W}" height="${f(H)}"/>${lines}
+    <line class="gd-path" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/><circle class="gd-from" cx="${f(x0)}" cy="${f(y0)}" r="5"/><circle class="gd-ball" cx="${f(x1)}" cy="${f(y1-3)}" r="3.6"/></svg>`;
+  let face='';
+  if(g.spot){const s=24,gw=7.32*s,gh=2.44*s,pad=8,hgt=/bottom|low/i.test(g.spot)?.2:/top|high/i.test(g.spot)?.8:.5;
+    const bx=pad+Math.min(.95,Math.max(.05,(55.38-g.gy)/10.76))*gw,by=pad+gh*(1-hgt);
+    face=`<svg class="gd-face" viewBox="0 0 ${f(gw+pad*2)} ${f(gh+pad+4)}" role="img" aria-label="${esc('Into the '+g.spot)}">
+      <rect class="gd-netface" x="${pad}" y="${pad}" width="${f(gw)}" height="${f(gh)}"/><path class="gd-post" d="M${pad} ${f(gh+pad+4)}V${pad}H${f(gw+pad)}V${f(gh+pad+4)}"/>
+      <line class="gd-l" x1="0" y1="${f(gh+pad+3)}" x2="${f(gw+pad*2)}" y2="${f(gh+pad+3)}"/><circle class="gd-ball" cx="${f(bx)}" cy="${f(by)}" r="6"/></svg>`}
+  return `<div class="gd">${pitch}${face?`<div class="gd-side">${face}<div class="faint">${esc(g.spot)}</div></div>`:''}</div>
+    <div class="faint gd-cap">${g.own?'Own goal, position as recorded':`${dist} m out`} · seen from behind the ${g.own?'player':'scorer'}</div>`}
 function llGoalCard(P,G){const og=G.goals.filter(g=>g.own).length,n=G.goals.length-og,a=G.assists.length;
   const head=[n?`${n} ${n>1?'goals':'goal'}`:'',og?`${og} ${og>1?'own goals':'own goal'}`:'',a?`${a} ${a>1?'assists':'assist'}`:''].filter(Boolean).join(' · ');
-  const row=(g,asst)=>`<li><span class="ll-gmin mono">${esc(g.min)}</span><div>${asst?`<b>Assist</b> for ${esc(g.scorer)}`:`<b>${esc(g.own?'Own goal':g.kind)}</b>${g.how?` · ${esc(g.how)}`:''}${g.assist?`<div class="faint">Assist: ${esc(g.assist)}</div>`:''}`}${g.score?`<div class="faint mono">${esc(g.score)}</div>`:''}</div></li>`;
+  const row=(g,asst)=>`<li><span class="ll-gmin mono">${esc(g.min)}</span><div>${asst?`<b>Assist</b> for ${esc(g.scorer)}`:`<b>${esc(g.own?'Own goal':g.kind)}</b>${g.how?` · ${esc(g.how)}`:''}${g.assist?`<div class="faint">Assist: ${esc(g.assist)}</div>`:''}`}${g.score?`<div class="faint mono">${esc(g.score)}</div>`:''}${llShotSvg(g)}</div></li>`;
   return `<div class="ll-gcard card" data-gfor="${esc(P.aid)}" role="dialog" aria-label="${esc(P.name)}: ${esc(head)}" hidden>
     <div class="ll-gcard-h">${llAv(P,34)}</span><div><b>${esc(P.name)}</b><div class="faint">${esc(head)}</div></div><button class="btn sm" data-llclose aria-label="Close">✕</button></div>
     <ul>${G.goals.map(g=>row(g,false)).join('')}${G.assists.map(g=>row(g,true)).join('')}</ul>

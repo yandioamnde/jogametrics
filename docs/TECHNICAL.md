@@ -39,7 +39,7 @@ The catalog is in `lib/catalog.mjs`. To add a league, add one line there. `npm r
 | Output safety | Every upstream string is HTML-escaped. Image/link URLs must be `https` on an allowlisted host. External links use `noopener noreferrer`. |
 | Static server | Blocks path traversal and dotfiles, serves only known file types, and sets request timeouts. |
 
-Run `npm test` to exercise all of this (53 checks).
+Run `npm test` to exercise all of this (54 checks).
 
 ## Run locally
 

@@ -61,6 +61,14 @@ await t('a Google key takes precedence and is sent only to Google (fake model)',
   eq(new URL(sent[0].url).host, 'generativelanguage.googleapis.com', 'host'); eq(sent[0].init.headers['x-goog-api-key'], 'google-test', 'key header'); eq(sent[0].init.headers['x-api-key'], undefined, 'no other key');
   eq((await aiReport('g2', async () => FINISHED, { env, fetchImpl: gemini('x', { finishReason: 'SAFETY' }) })).status, 502, 'blocked');
 });
+await t('a slow model gives a clean error, and Gemini is asked to think briefly', async () => {
+  const { aiReport } = await import('../lib/ai.mjs'); const seen = [];
+  const env = { GEMINI_API_KEY: 'google-test' };
+  const slow = async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); };
+  eq((await aiReport('t1', async () => FINISHED, { env, fetchImpl: slow })).status, 502, 'status');
+  await aiReport('t2', async () => FINISHED, { env, fetchImpl: gemini('Report', {}, seen) });
+  eq(JSON.parse(seen[0].init.body).generationConfig.thinkingConfig.thinkingLevel, 'low', 'thinking level');
+});
 await t('video playback limited to local files', async () => { const csp = (await get('/')).headers.get('content-security-policy'); if (!csp.includes("media-src 'self' blob:;")) throw new Error('unexpected media-src'); });
 await t('rejects unknown league', async () => eq((await get('/api/scoreboard?sport=soccer&league=evil.com')).status, 400, 'status'));
 await t('rejects non-numeric id', async () => eq((await get('/api/roster?sport=hockey&league=nhl&id=1%2F..%2F..')).status, 400, 'status'));

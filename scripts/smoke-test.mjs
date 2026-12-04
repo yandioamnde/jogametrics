@@ -57,7 +57,7 @@ await t('a Google key takes precedence and is sent only to Google (fake model)',
   const { aiReport } = await import('../lib/ai.mjs'); const sent = [];
   const env = { GEMINI_API_KEY: 'google-test', ANTHROPIC_API_KEY: 'test-key' };
   const ok = await aiReport('g1', async () => FINISHED, { env, fetchImpl: gemini('Report', {}, sent) });
-  eq(ok.status, 200, 'status'); eq(ok.body.text, 'Report', 'thoughts left out'); eq(ok.body.model, 'gemini-3.8-flash', 'model');
+  eq(ok.status, 200, 'status'); eq(ok.body.text, 'Report', 'thoughts left out'); eq(ok.body.model, 'gemini-3.5-flash-lite', 'model');
   eq(new URL(sent[0].url).host, 'generativelanguage.googleapis.com', 'host'); eq(sent[0].init.headers['x-goog-api-key'], 'google-test', 'key header'); eq(sent[0].init.headers['x-api-key'], undefined, 'no other key');
   eq((await aiReport('g2', async () => FINISHED, { env, fetchImpl: gemini('x', { finishReason: 'SAFETY' }) })).status, 502, 'blocked');
 });

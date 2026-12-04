@@ -195,6 +195,13 @@ body>header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:n
 .vl-rating{margin-top:12px}
 .vl-over{display:flex;gap:16px;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--line)}
 .vl-over b{font-size:44px;line-height:1;color:var(--accent)}.vl-over strong{display:block;font-size:15px}.vl-over span{font-size:12px;display:block;overflow-wrap:anywhere}
+/* goal card on the line-up pitch */
+.ll-gcard{position:absolute;z-index:5;width:min(300px,calc(100% - 12px));padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.45);color:var(--ink)}
+.ll-gcard[hidden]{display:none}
+.ll-gcard-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.ll-gcard-h>div{flex:1;min-width:0}.ll-gcard-h .faint{font-size:12px}
+.ll-gcard ul{list-style:none;margin:0 0 10px;padding:0}.ll-gcard li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.ll-gcard li .faint{font-size:12px;margin-top:2px}
+.ll-gmin{min-width:34px;color:var(--link);font-weight:700}
+.pn-node.has-goal{cursor:pointer}
 .vl-skill{padding:10px 0;border-bottom:1px solid var(--line)}.vl-skill.off{opacity:.55}
 .vl-radar{display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border-bottom:1px solid var(--line)}.vl-radar .radar{width:min(280px,100%);height:auto}
 .vl-scout{padding:12px 0;border-bottom:1px solid var(--line)}.vl-scout p{margin:4px 0 8px}

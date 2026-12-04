@@ -1417,6 +1417,13 @@ body>header{background:var(--hdr);backdrop-filter:none;-webkit-backdrop-filter:n
 .vl-rating{margin-top:12px}
 .vl-over{display:flex;gap:16px;align-items:center;padding:6px 0 12px;border-bottom:1px solid var(--line)}
 .vl-over b{font-size:44px;line-height:1;color:var(--link)}.vl-over strong{display:block;font-size:15px}.vl-over span{font-size:12px;display:block;overflow-wrap:anywhere}
+/* goal card on the line-up pitch */
+.ll-gcard{position:absolute;z-index:5;width:min(300px,calc(100% - 12px));padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.45);color:var(--ink)}
+.ll-gcard[hidden]{display:none}
+.ll-gcard-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.ll-gcard-h>div{flex:1;min-width:0}.ll-gcard-h .faint{font-size:12px}
+.ll-gcard ul{list-style:none;margin:0 0 10px;padding:0}.ll-gcard li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.ll-gcard li .faint{font-size:12px;margin-top:2px}
+.ll-gmin{min-width:34px;color:var(--link);font-weight:700}
+.pn-node.has-goal{cursor:pointer}
 .vl-skill{padding:10px 0;border-bottom:1px solid var(--line)}.vl-skill.off{opacity:.55}
 .vl-radar{display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;border-bottom:1px solid var(--line)}.vl-radar .radar{width:min(280px,100%);height:auto}
 .vl-scout{padding:12px 0;border-bottom:1px solid var(--line)}.vl-scout p{margin:4px 0 8px}
@@ -5502,8 +5509,24 @@ function llPerson(x,club,league){
   const photo=rp&&typeof playerPhotoUrl==='function'&&playerPhotoUrl(rp.id)||(a.id&&DH_ID.test(a.id)?`https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png`:'');
   const href=rp?lk('player',rp.id):(a.id&&DH_ID.test(a.id)?lk('dplayer','soccer',league,a.id):'#data');
   const name=a.displayName||a.fullName||'';
-  return{club,name,short:cut(a.lastName||lastNames(name),13),num:x.jersey||'',pos:(x.position&&x.position.abbreviation)||'',photo,href,st:dhStatMap(x.stats),subIn:!!x.subbedIn,subOut:!!x.subbedOut,rp};
+  return{club,name,aid:String(a.id||''),short:cut(a.lastName||lastNames(name),13),num:x.jersey||'',pos:(x.position&&x.position.abbreviation)||'',photo,href,st:dhStatMap(x.stats),subIn:!!x.subbedIn,subOut:!!x.subbedOut,rp};
 }
+/* goals from the match summary, keyed by the scorer's and the assister's athlete id.
+   The source's sentence gives the score at that moment ("Everton 0, Liverpool 1") and how it was scored. */
+function llGoals(sm){const by={};const add=(id,k,g)=>{if(!id)return;(by[id]=by[id]||{goals:[],assists:[]})[k].push(g)};
+  (sm.keyEvents||[]).filter(e=>e.scoringPlay&&!e.shootout).forEach(e=>{
+    const p=e.participants||[],ath=i=>((p[i]||{}).athlete)||{},t=String(e.text||''),own=/own/i.test(((e.type||{}).type||'')+((e.type||{}).text||''));
+    const g={min:(e.clock||{}).displayValue||'',kind:(e.type||{}).text||'Goal',own,scorer:ath(0).displayName||'',assist:own?'':ath(1).displayName||'',
+      score:((t.match(/([^.!?]+? \d+, [^.!?]+? \d+)\./)||[])[1]||'').trim(),how:own?'':((t.match(/\)\s([^.]+)\./)||[])[1]||'').trim()};
+    add(String(ath(0).id||''),'goals',g);if(!own)add(String(ath(1).id||''),'assists',g)});
+  return by}
+function llGoalCard(P,G){const og=G.goals.filter(g=>g.own).length,n=G.goals.length-og,a=G.assists.length;
+  const head=[n?`${n} ${n>1?'goals':'goal'}`:'',og?`${og} ${og>1?'own goals':'own goal'}`:'',a?`${a} ${a>1?'assists':'assist'}`:''].filter(Boolean).join(' · ');
+  const row=(g,asst)=>`<li><span class="ll-gmin mono">${esc(g.min)}</span><div>${asst?`<b>Assist</b> for ${esc(g.scorer)}`:`<b>${esc(g.own?'Own goal':g.kind)}</b>${g.how?` · ${esc(g.how)}`:''}${g.assist?`<div class="faint">Assist: ${esc(g.assist)}</div>`:''}`}${g.score?`<div class="faint mono">${esc(g.score)}</div>`:''}</div></li>`;
+  return `<div class="ll-gcard card" data-gfor="${esc(P.aid)}" role="dialog" aria-label="${esc(P.name)}: ${esc(head)}" hidden>
+    <div class="ll-gcard-h">${llAv(P,34)}</span><div><b>${esc(P.name)}</b><div class="faint">${esc(head)}</div></div><button class="btn sm" data-llclose aria-label="Close">✕</button></div>
+    <ul>${G.goals.map(g=>row(g,false)).join('')}${G.assists.map(g=>row(g,true)).join('')}</ul>
+    <a class="btn sm pri" href="${P.href}">Player page →</a></div>`}
 function llRate(P,res){const s=P.st,gk=P.pos==='G';
   const v=6.4+(+s.totalGoals||0)*1.0+(+s.goalAssists||0)*0.6+(+s.shotsOnTarget||0)*0.12+(+s.saves||0)*0.22-(+s.yellowCards||0)*0.35-(+s.redCards||0)*1.6-(+s.ownGoals||0)*0.8-(gk?(+s.goalsConceded||0)*0.2:0)+res;
   return Math.round(clamp(v,4.5,9.9)*10)/10}
@@ -5518,7 +5541,7 @@ function llSide(name,r,league,done,res){
   const bench=(r.roster||[]).filter(x=>!x.starter).map(x=>llPerson(x,name,league));
   return{name,form:r.formation||'',nodes,bench,avgR:done&&nodes.length?avg(nodes,n=>n.rating):null};
 }
-function llNode(N,side,isMotm,done){
+function llNode(N,side,isMotm,done,G){
   const xPct=N.rows>1?6+N.li*(40/(N.rows-1)):10;let y=10+(N.i+1)/(N.n+1)*80;
   const X=side==='h'?xPct:100-xPct;if(side==='a')y=100-y;
   const P=N.P,s=done?P.st:{},ev=[];
@@ -5529,16 +5552,18 @@ function llNode(N,side,isMotm,done){
   if(+s.redCards)ev.push('<span class="pn-ev yc" style="background:#e03131" title="Red card"></span>');
   if(done&&P.subOut)ev.push('<span class="pn-ev sub" title="Substituted off">⇄</span>');
   const pill=N.rating!=null?`<span class="pn-rate" style="background:${rateColor(N.rating)}">${N.rating.toFixed(1)}</span>`:`<span class="pn-rate" style="background:#2c3546;color:#e5e9f0" title="Position">${esc(P.pos==='G'?'GK':P.pos)}</span>`;
-  return `<a class="pn-node" href="${P.href}" style="left:${X}%;top:${y}%" title="${esc(P.name+(P.pos?' · '+P.pos:''))}">${llAv(P)}${ev.join('')}</span>${pill}<span class="pn-lbl"><span class="faint">${esc(P.num)}</span> ${esc(P.short)}</span></a>`;
+  const gk=done&&G&&P.aid&&G[P.aid]?` data-llgoal="${esc(P.aid)}"`:'';
+  return `<a class="pn-node${gk?' has-goal':''}" href="${P.href}"${gk} style="left:${X}%;top:${y}%" title="${esc(P.name+(P.pos?' · '+P.pos:''))}">${llAv(P)}${ev.join('')}</span>${pill}<span class="pn-lbl"><span class="faint">${esc(P.num)}</span> ${esc(P.short)}</span></a>`;
 }
 function llCoach(team){const c=typeof coachOf==='function'?coachOf(team):null;
   return `<a class="coach-pill" href="${lk('coach',team)}">${c&&c.img?`<img class="coach-av" src="${esc(c.img)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" data-onerror="rm">`:`<span class="coach-av fb">${esc(initials(c?c.name:team).slice(0,2))}</span>`}<div><div class="faint" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em">Manager</div><b>${esc(c?c.name:'Head coach')}</b></div></a>`}
-function llBench(S,title,done){
+function llBench(S,title,done,G){
   return `<div class="card" style="overflow:hidden"><div class="grp-h">${crest(S.name,16)} ${esc(S.name)} · ${esc(title)} (${S.bench.length})</div>
-    ${S.bench.length?`<div class="sq-grid">${S.bench.map(P=>`<a class="sq-item" href="${P.href}">${dhPic(P.photo,P.name,32,'',{s:'soccer',c:P.club})}<div style="min-width:0;flex:1"><div class="pn" style="font-size:13px">${esc(P.name)}</div><div class="faint" style="font-size:11px">${esc([P.num?'#'+P.num:'',P.pos==='G'?'GK':P.pos].filter(Boolean).join(' · '))}${done&&P.subIn?' · <b class="pos">came on ↑</b>':''}</div></div></a>`).join('')}</div>`:'<div class="empty">No substitutes listed.</div>'}</div>`}
+    ${S.bench.length?`<div class="sq-grid">${S.bench.map(P=>`<a class="sq-item" href="${P.href}"${done&&G&&P.aid&&G[P.aid]?` data-llgoal="${esc(P.aid)}"`:''}>${dhPic(P.photo,P.name,32,'',{s:'soccer',c:P.club})}<div style="min-width:0;flex:1"><div class="pn" style="font-size:13px">${esc(P.name)}</div><div class="faint" style="font-size:11px">${esc([P.num?'#'+P.num:'',P.pos==='G'?'GK':P.pos].filter(Boolean).join(' · '))}${done&&P.subIn?' · <b class="pos">came on ↑</b>':''}</div></div></a>`).join('')}</div>`:'<div class="empty">No substitutes listed.</div>'}</div>`}
 
 function llRender(m,H,A,info){
   const done=info.kind==='match'&&info.state!=='pre';
+  const G=info.goals||{};
   const nodes=[...H.nodes.map(n=>[n,'h']),...A.nodes.map(n=>[n,'a'])];
   const motm=done?nodes.slice().sort((a,b)=>b[0].rating-a[0].rating)[0]:null;
   const avgPill=S=>S.avgR!=null?`<span class="hp-avg" style="background:${rateColor(S.avgR)}">${S.avgR.toFixed(2)}</span>`:'';
@@ -5561,11 +5586,12 @@ function llRender(m,H,A,info){
           <rect x="864" y="128" width="136" height="304" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
           <rect x="948" y="206" width="52" height="148" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
         </svg>
-        ${nodes.map(([n,s])=>llNode(n,s,motm&&motm[0]===n,done)).join('')}
+        ${nodes.map(([n,s])=>llNode(n,s,motm&&motm[0]===n,done,G)).join('')}
+        ${done?[...H.nodes,...A.nodes].map(n=>n.P).concat(H.bench,A.bench).filter(P=>P.aid&&G[P.aid]).map(P=>llGoalCard(P,G[P.aid])).join(''):''}
       </div>
-      <div class="hpitch-coaches">${llCoach(m.h)}<div class="faint" style="font-size:11px;text-align:center">${done?'★ MOTM · ● Goal · A Assist · ⇄ Subbed off':'Pills show each player\'s listed position'}</div>${llCoach(m.a)}</div>
+      <div class="hpitch-coaches">${llCoach(m.h)}<div class="faint" style="font-size:11px;text-align:center">${done?`★ MOTM · ● Goal · A Assist · ⇄ Subbed off${Object.keys(G).length?' · click a scorer for goal details':''}`:'Pills show each player\'s listed position'}</div>${llCoach(m.a)}</div>
     </div>
-    <div class="cgrid" style="margin-top:12px">${llBench(H,info.kind==='match'?'Substitutes':'Bench in last match',done)}${llBench(A,info.kind==='match'?'Substitutes':'Bench in last match',done)}</div>`;
+    <div class="cgrid" style="margin-top:12px">${llBench(H,info.kind==='match'?'Substitutes':'Bench in last match',done,G)}${llBench(A,info.kind==='match'?'Substitutes':'Bench in last match',done,G)}</div>`;
 }
 
 function llFallback(m,why){
@@ -5614,10 +5640,31 @@ renderSoccerLineups=function(m){
       const done=st.state&&st.state!=='pre';
       const sc=id=>{const c=((((sm.header||{}).competitions||[])[0]||{}).competitors||[]).find(c=>String(c.team&&c.team.id)===String(id));return c?+c.score:0};
       const res=(a,b)=>!done?0:sc(a)>sc(b)?0.35:sc(a)<sc(b)?-0.3:0;
-      return llRender(m,llSide(m.h,rH,league,done,res(hit.hId,hit.aId)),llSide(m.a,rA,league,done,res(hit.aId,hit.hId)),{kind:'match',state:st.state,date:hit.e.date,league,id:hit.e.id});
+      return llRender(m,llSide(m.h,rH,league,done,res(hit.hId,hit.aId)),llSide(m.a,rA,league,done,res(hit.aId,hit.hId)),{kind:'match',state:st.state,date:hit.e.date,league,id:hit.e.id,goals:llGoals(sm)});
     },dhSkel(6));
   },dhSkel(6))}</div>`;
 };
+
+/* clicking a player who scored or assisted opens their goal card instead of leaving the page;
+   the card links on to the player page. Clicking elsewhere or Escape closes it. */
+function llCloseCards(){document.querySelectorAll('.ll-gcard:not([hidden])').forEach(c=>{c.hidden=true})}
+if(typeof document!=='undefined'){ // the smoke test loads this file without a page
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('[data-llclose]')){llCloseCards();return}
+  const trig=t.closest('[data-llgoal]');
+  if(!trig){if(!t.closest('.ll-gcard'))llCloseCards();return}
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
+  const root=trig.closest('.ll'),card=root&&root.querySelector(`.ll-gcard[data-gfor="${CSS.escape(trig.dataset.llgoal)}"]`);
+  if(!card)return;e.preventDefault();
+  const was=!card.hidden;llCloseCards();if(was)return;
+  const pitch=card.parentElement,W=pitch.clientWidth,Hh=pitch.clientHeight;card.hidden=false;
+  const cw=card.offsetWidth,ch=card.offsetHeight;let x=W/2-cw/2,y=Hh/2-ch/2;
+  if(pitch.contains(trig)){const r=trig.getBoundingClientRect(),p=pitch.getBoundingClientRect();x=r.left-p.left+r.width/2-cw/2;y=r.bottom-p.top+6;if(y+ch>Hh)y=r.top-p.top-ch-6}
+  card.style.left=Math.max(6,Math.min(W-cw-6,x))+'px';card.style.top=Math.max(6,Math.min(Hh-ch-6,y))+'px';
+  if(!pitch.contains(trig))pitch.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const b=card.querySelector('[data-llclose]');if(b)b.focus({preventScroll:true})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')llCloseCards()});
+}
 
 /* ---------------- results sync ----------------
    The embedded fixtures are a snapshot. On load, every fixture from the last 200 days that

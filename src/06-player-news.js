@@ -10,46 +10,40 @@ function pollBox(key,q,opts){const mine=SD.polls[key];const r=rnd('poll'+key);co
   return `<div class="card pad" style="margin-top:12px"><div class="blk-h">Quick poll ${DEMO}</div><div style="font-weight:600;margin-bottom:8px">${esc(q)}</div>${opts.map((o,i)=>{const v=Math.round((base[i]+bonus[i])/tot*100);return`<button class="poll ${mine===o?'on':''}" data-sh="poll" data-k="${esc(key)}" data-v="${esc(o)}"><i style="width:${mine?v:0}%"></i><span>${esc(o)}</span><b class="mono">${mine?v+'%':''}</b></button>`}).join('')}<div class="faint" style="font-size:11px">${mine?'Thanks, your vote is saved. The other votes are a demo audience.':'Vote to see the split.'}</div></div>`}
 /* ---------- sport & position specialization helpers ---------- */
 function footballSpec(p,L){
-  const pos=p.pos||'CM',gk=pos==='GK',apps=L?L.apps:0,g=L?L.g:0,a=L?L.a:0,cs=L?L.cs:0,ga=L?L.ga:0,yc=L?L.yc:0,rc=L?L.rc:0;
+  const pos=p.pos||'CM',gk=pos==='GK',apps=L?L.apps:0,g=L?L.g:0,a=L?L.a:0,cs=L?L.cs:0,yc=L?L.yc:0,rc=L?L.rc:0,ga=L?L.ga:0;
   const gap=apps?(g+a)/apps:0,gp=apps?g/apps:0,ap=apps?a/apps:0;
   const foot=(p.foot||'').toLowerCase();
   const inv=(pos==='RW'&&foot==='left')||(pos==='LW'&&foot==='right');
   const stage=p.age<=21?'U21 prodigy':p.age<=25?'rising prime':p.age<=29?'peak years':'veteran leader';
-  let role='Central Midfielder',summary='',axes=[],kpis=[];
+  let role='Central Midfielder',summary='',axes=[];
   const base=clamp(62+(p.val||15)/5,62,92);
   if(gk){
     role=p.h>=192?'Commanding Goalkeeper':'Agile Sweeper-Keeper';
-    summary=`${stage} (${p.age}y, ${p.h||'–'} cm) guarding goal for ${p.tk}${apps?` — ${cs} clean sheets and ${ga} conceded in ${apps} matches (${(ga/apps).toFixed(2)} GA/game)`:''}.`;
+    summary=`${stage} (${p.age}y, ${p.h||'–'} cm) guarding goal for ${p.tk}.`;
     const csR=apps?cs/apps:0.3,gaR=apps?ga/apps:1.2;
     axes=[['SAV','Shot-Stopping',Math.round(clamp(base+10-gaR*8,55,97))],['CS','Clean Sheets',Math.round(clamp(58+csR*75,50,96))],['DST','Distribution',Math.round(clamp(base-4+(p.age<28?5:0),52,93))],['CMD','Box Command',Math.round(clamp(62+(p.h-180)*1.1,54,95))],['POS','Positioning',Math.round(clamp(base+4,58,96))]];
-    kpis=[['Clean sheets',cs],['Goals conceded',ga],['GA / game',apps?(ga/apps).toFixed(2):'–'],['CS rate',apps?Math.round(cs/apps*100)+'%':'–']];
   }else if(pos==='CB'){
     role=p.h>=190?'Dominant Aerial Centre-Back':'Ball-Playing Centre-Back';
-    summary=`${stage} (${p.age}y, ${p.h||'–'} cm${foot?', '+foot+'-footed':''}) anchoring ${p.tk}'s backline${apps?` across ${apps} 2026–27 appearances (${g}G, ${yc}YC)`:''}.`;
+    summary=`${stage} (${p.age}y, ${p.h||'–'} cm${foot?', '+foot+'-footed':''}) anchoring ${p.tk}'s backline.`;
     axes=[['DEF','Defending',Math.round(clamp(base+7,60,96))],['AER','Aerial Duels',Math.round(clamp(62+(p.h-178)*1.3,55,96))],['PRG','Ball Progression',Math.round(clamp(base-4+ap*20,52,93))],['TAC','Positioning',Math.round(clamp(base+5,58,95))],['DSC','Discipline',Math.round(clamp(88-(apps?(yc+rc*3)/apps*35:10),50,95))]];
-    kpis=[['Appearances',apps],['Goals (set pieces)',g],['Assists',a],['Cards (Y/R)',`${yc} / ${rc}`]];
   }else if(pos==='LB'||pos==='RB'){
     role=ap>=0.15?'Attacking Wing-Back':'Balanced Full-Back';
-    summary=`${stage} providing width on the ${pos==='LB'?'left':'right'} flank for ${p.tk}${apps?` (${apps} apps, ${g}G, ${a}A in 2026–27)`:''}.`;
+    summary=`${stage} providing width on the ${pos==='LB'?'left':'right'} flank for ${p.tk}.`;
     axes=[['PAC','Flank Recovery',Math.round(clamp(base+4,58,95))],['CRS','Crossing & Width',Math.round(clamp(62+ap*65+base*0.15,55,95))],['DEF','1v1 Defending',Math.round(clamp(base+2,56,94))],['PRG','Carry & Overlap',Math.round(clamp(base+1+gap*18,56,95))],['DSC','Discipline',Math.round(clamp(88-(apps?(yc+rc*3)/apps*32:8),52,95))]];
-    kpis=[['Appearances',apps],['Assists',a],['G+A total',g+a],['Cards (Y/R)',`${yc} / ${rc}`]];
   }else if(pos==='DM'||pos==='CM'||pos==='AM'){
     role=pos==='DM'?'Holding Anchor / #6':pos==='AM'?'Creative Playmaker / #10':'Box-to-Box Midfielder';
-    summary=`${stage} controlling midfield phases for ${p.tk}${apps?` — ${g} goals and ${a} assists (${gap.toFixed(2)} G+A/game) in ${apps} matches`:''}.`;
+    summary=`${stage} controlling midfield phases for ${p.tk}.`;
     axes=[['CRE','Creativity',Math.round(clamp(62+ap*75+(pos==='AM'?10:0)+base*0.18,55,98))],['PRG','Progression',Math.round(clamp(base+3,58,95))],['CTL','Tempo Control',Math.round(clamp(base+5,58,96))],['WRK','Defensive Work',Math.round(clamp(pos==='DM'?base+8:pos==='AM'?base-12:base,48,95))],['FIN','End Product',Math.round(clamp(56+gp*80+gap*18,50,96))]];
-    kpis=[['Appearances',apps],['Goals + Assists',`${g+a} (${g}G ${a}A)`],['G+A / game',apps?gap.toFixed(2):'–'],['Cards (Y/R)',`${yc} / ${rc}`]];
   }else if(pos==='LW'||pos==='RW'){
     role=inv?'Inverted Wide Forward':'Touchline Winger';
-    summary=`${stage} (${p.age}y${foot?', '+foot+'-footed':''}) attacking from the ${pos==='RW'?'right':'left'} wing for ${p.tk}${inv?', cutting inside onto his stronger foot':''}${apps?` — ${g}G & ${a}A (${g+a} G+A, ${gap.toFixed(2)}/game) in 2026–27`:''}.`;
+    summary=`${stage} (${p.age}y${foot?', '+foot+'-footed':''}) attacking from the ${pos==='RW'?'right':'left'} wing for ${p.tk}${inv?', cutting inside onto his stronger foot':''}.`;
     axes=[['FIN','Finishing',Math.round(clamp(60+gp*58+base*0.22,55,98))],['CRE','Creation',Math.round(clamp(60+ap*62+base*0.22,55,98))],['DRB','Carrying',Math.round(clamp(base+8,62,98))],['MOV','Movement',Math.round(clamp(base+5+gap*10,58,97))],['IMP','Output',Math.round(clamp(58+gap*32+base*0.18,55,99))]];
-    kpis=[['26/27 G + A',g+a],['Goals / game',apps?gp.toFixed(2):'–'],['Assists / game',apps?ap.toFixed(2):'–'],['G+A / game',apps?gap.toFixed(2):'–']];
   }else{
     role=p.h>=188?'Target & Box Striker':'Mobile Centre-Forward';
-    summary=`${stage} leading the line for ${p.tk}${apps?` — ${g} goals and ${a} assists (${g+a} G+A, ${gp.toFixed(2)} goals/game) across ${apps} 2026–27 appearances`:''}.`;
+    summary=`${stage} leading the line for ${p.tk}.`;
     axes=[['FIN','Finishing',Math.round(clamp(64+gp*52+base*0.2,58,99))],['BOX','Box Movement',Math.round(clamp(base+6+gp*14,58,97))],['LNK','Link-Up Play',Math.round(clamp(56+ap*70+base*0.2,52,95))],['PHY','Physical Presence',Math.round(clamp(60+(p.h-175)*1.2,54,95))],['IMP','G+A Impact',Math.round(clamp(60+gap*30+base*0.18,56,99))]];
-    kpis=[['26/27 Goals',g],['26/27 G + A',g+a],['Goals / game',apps?gp.toFixed(2):'–'],['G+A / game',apps?gap.toFixed(2):'–']];
   }
-  return{role,summary,axes,kpis};
+  return{role,summary,axes};
 }
 
 function msPlayerSpec(mp){
@@ -148,16 +142,14 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   if(tab==='skills')body=skProBlock(p);
   if(tab==='health')body=hlProBlock(p);
   const spec=footballSpec(p,L);
-  if(tab==='overview'){const by=pseasons(p);const show=UI.pss?by:by.slice(0,6);const tot=by.reduce((t,g)=>{t.apps+=g.apps;t.g+=g.g;t.a+=g.a;t.cs+=g.cs;t.ga+=g.ga;t.yc+=g.yc;t.rc+=g.rc;return t},{apps:0,g:0,a:0,cs:0,ga:0,yc:0,rc:0});
+  if(tab==='overview'){const by=pseasons(p);const show=UI.pss?by:by.slice(0,6);
     const axes=spec.axes;
     const form=lastOf(p.tk,12);
-    body=`<div class="card pad" style="margin-bottom:12px;border-left:3px solid var(--btn)">${blkH(esc(spec.role)+' · Tactical & Role Profile '+DERIVED,esc(p.posFull)+' · '+esc(p.tk))}<p style="margin:0 0 10px;color:var(--ink-2)">${esc(spec.summary)}</p><div class="facts" style="margin:0">${spec.kpis.map(([l,v])=>`<div class="fact"><div class="l">${esc(l)}</div><div class="v">${esc(String(v))}</div></div>`).join('')}</div></div>
+    body=`${pstBlock(p)}
     <div class="cgrid"><div class="card pad">${blkH(esc(p.posFull)+' Profile ('+axes.map(x=>x[0]).join(' · ')+') '+DERIVED,'0–99 position scale')}<div style="max-width:290px;margin:0 auto">${radar(axes,'var(--accent)',260)}</div><div class="attr-list">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div></div>
     <div class="card pad">${blkH('Zone map '+DEMO,'illustrative, no tracking data')}<div style="max-width:200px;margin:0 auto">${heatmap(p.pos,p.id)}</div><div class="faint" style="font-size:11px;text-align:center;margin-top:6px">Typical zones for a ${esc(p.posFull)} (${esc(spec.role)})</div></div></div>
-    <div class="card pad" style="margin-top:12px">${blkH('Season statistics '+REAL,'all competitions')}<div class="facts" style="margin-top:0"><div class="fact"><div class="l">Apps</div><div class="v">${tot.apps}</div></div><div class="fact"><div class="l">${gk?'Clean sheets':'Goals'}</div><div class="v">${gk?tot.cs:tot.g}</div></div><div class="fact"><div class="l">${gk?'Conceded':'Assists'}</div><div class="v">${gk?tot.ga:tot.a}</div></div></div>
-    <div class="tblw"><table class="stbl"><thead><tr><th>Season</th><th>Club</th><th>Apps</th><th>${gk?'CS':'G'}</th><th>${gk?'GA':'A'}</th><th>Cards</th></tr></thead><tbody>${show.map(g=>`<tr><td>${esc(fmtSeason(g.s))}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(g.teams.join(', '))}</td><td>${g.apps}</td><td class="w">${gk?g.cs:g.g}</td><td>${gk?g.ga:g.a}</td><td>${g.yc}${g.rc?' · '+g.rc+' red':''}</td></tr>`).join('')}</tbody></table></div>${by.length>6?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-sh="pss">${UI.pss?'Fewer seasons':'All '+by.length+' seasons'}</button></div>`:''}
-    ${L?`<div class="blk-h" style="margin-top:14px">${esc(fmtSeason(L.s))} by competition</div>${L.rows.map(r=>`<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(r.comp)} <span class="faint">· ${esc(r.team)}</span></span><span class="mono">${r.apps} apps · ${gk?r.cs+' CS':r.g+' G · '+r.a+' A'}</span></div>`).join('')}`:''}
-    <div class="faint" style="font-size:11px;margin-top:8px">Shots, passes, tackles, xG and minutes are not tracked, so they are not shown.</div></div>
+    <div class="card pad" style="margin-top:12px">${blkH('Career by season '+REAL,'all competitions')}
+    <div class="tblw"><table class="stbl"><thead><tr><th>Season</th><th>Club</th><th>Apps</th><th>${gk?'CS':'G'}</th><th>${gk?'GA':'A'}</th><th>Cards</th></tr></thead><tbody>${show.map(g=>`<tr><td>${esc(fmtSeason(g.s))}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(g.teams.join(', '))}</td><td>${g.apps}</td><td class="w">${gk?g.cs:g.g}</td><td>${gk?g.ga:g.a}</td><td>${g.yc}${g.rc?' · '+g.rc+' red':''}</td></tr>`).join('')}</tbody></table></div>${by.length>6?`<div class="btns" style="margin-top:6px"><button class="btn sm" data-sh="pss">${UI.pss?'Fewer seasons':'All '+by.length+' seasons'}</button></div>`:''}</div>
     <div class="card pad" style="margin-top:12px">${blkH('Last 12 games of '+esc(p.tk),'team results: player match logs are not in the data')}${form.map(m=>`<a class="hrow" href="${lk('match',m.id)}" style="text-decoration:none;color:inherit"><span class="mono faint">${esc(shortDate(m.ko))}</span><span class="tn ${m.hs>m.as?'w':''}">${esc(m.h)}</span><b class="mono">${m.hs}–${m.as}</b><span class="tn ${m.as>m.hs?'w':''}">${esc(m.a)}</span><span class="faint mono">${esc(m.short)}</span><span>${pill(outcome({h:m.h,a:m.a,hs:m.hs,as:m.as},p.tk))}</span></a>`).join('')||'<div class="faint">No recent games.</div>'}</div>
     ${p.d.nat&&p.d.nat[0]?`<div class="card pad" style="margin-top:12px">${blkH('International')}<div class="attr" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(p.d.nat[4]||p.nat)}${p.d.nat[2]?` <span class="faint">· debut ${esc(fmtD(p.d.nat[2]))}</span>`:''}</span><span class="mono">${p.d.nat[0]} caps · ${p.d.nat[1]} goals</span></div></div>`:''}`}
   if(tab==='transfers'){const tr=(p.d.tr||[]);const opts=rumorOptions(p);const mine=SD.rumor['p'+p.id];
@@ -178,11 +170,9 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
   const isCut=typeof playerIsCutout==='function'&&playerIsCutout(p.id);
   const sNum=(typeof PLAYER_NUMS!=='undefined'&&PLAYER_NUMS[p.id])||'';
   const pm=(typeof PLAYER_META!=='undefined'&&PLAYER_META[String(p.id)])||{};
-  const byAll=pseasons(p),Lyc=L?L.yc:0,Lrc=L?L.rc:0,Lapps=L?L.apps:0,Lg=L?L.g:0,La=L?L.a:0,Lcs=L?L.cs:0;
   const hasVal=p.val!=null&&isFinite(p.val);
   const predVal=hasVal?Math.max(1,Math.round(p.val*(1+clamp((p.ch||0)*0.35,-0.2,0.35)))):0;
   const axes=spec.axes;
-  const gPart=Lapps?clamp(Math.round(((gk?Lcs:(Lg+La))/Math.max(1,Lapps))*100),5,98):0;
   /* data-hn/data-hc: when the saved photo is missing or fails, the photo finder looks one up (10c-photos.js) */
   const hAt=` data-hn="${esc(p.n)}" data-hs="${esc(p.sport||'soccer')}" data-hc="${esc(p.team||'')}"`;
   const photoHtml=pUrl
@@ -195,11 +185,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
       </div>
       <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Current market value (${esc(fmtMonth(p.asOf))}):</span><div class="mono" style="font-size:20px;font-weight:700">€ ${p.val} M <span class="${(p.ch||0)>=0?'pos':'neg'}" style="font-size:12px">${p.ch==null?'':(ds>=0?'+':'−')+'€'+Math.abs(ds).toFixed(0)+'m ('+sgn(p.ch*100,0)+'%)'}</span></div></div>
       ${valueChartHero(p)}`
-    :`<div class="price-row">
-        <div class="price-pill"><div class="faint" style="font-size:11px">2026–27 ${gk?'Clean Sheets':'G + A'} ${REAL}</div><div class="price-big mono">${gk?Lcs:(Lg+La)}</div></div>
-      </div>
-      <div style="margin:10px 0 4px"><span class="faint" style="font-size:11px">Per match (${Lapps} apps):</span><div class="mono" style="font-size:20px;font-weight:700">${Lapps?((gk?Lcs:(Lg+La))/Lapps).toFixed(2):'0.00'} ${gk?'CS/G':'G+A/G'}</div></div>
-      <div class="attr-list" style="margin-top:10px">${axes.slice(0,4).map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>`;
+    :`<div class="attr-list">${axes.map(([code,full,val])=>`<div class="attr"><span class="muted"><b>${code}</b> ${esc(full)}</span><span class="bar"><i style="width:${val}%;background:var(--accent)"></i></span><span class="mono" style="text-align:right;font-weight:700">${val}</span></div>`).join('')}</div>`;
   return `<div class="crumb"><a href="#players">Players</a> / ${teamLink(p.tk)} / ${esc(p.n)}</div>
   <section class="card pl-showcase">
     <div class="pl-grid">
@@ -216,7 +202,7 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
           ${pm.ag?`<div><span class="gold-l">Agent:</span> ${esc(pm.ag)}</div>`:''}
           <div><span class="gold-l">Status:</span> ${status}</div>
         </div>
-        <div class="pl-icons-row">${footIcon(p.foot)}${cardsIcon(Lyc,Lrc)}</div>
+        <div class="pl-icons-row">${footIcon(p.foot)}</div>
         <div class="btns" style="margin-top:10px">
           <button class="btn sm ${SD.subs.players.includes(p.id)?'':'pri'}" data-sh="subp" data-id="${p.id}">${SD.subs.players.includes(p.id)?'✓ Following':'♥ Follow'}</button>
           <button class="btn sm ${watch?'':'pri'}" data-sh="watch" data-id="${p.id}">${watch?'✓ Watchlist':'+ Watchlist'}</button>
@@ -227,17 +213,10 @@ function vPlayer(id){if(typeof MS_BY_ID!=='undefined'&&MS_BY_ID[id])return vMsPl
       <div class="pl-valcol">${valColHtml}</div>
       <div class="pl-photocol">${photoHtml}</div>
     </div>
-    <div class="pl-bottom">
-      <div class="pl-counters">
-        <div class="pl-cnt"><span class="pl-ci">⚽</span><span>${gk?'CLEAN SHEETS':'GOALS'}</span><b class="mono">${gk?Lcs:Lg}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">🎯</span><span>${gk?'CONCEDED':'ASSISTS'}</span><b class="mono">${gk?(L?L.ga:0):La}</b></div>
-        <div class="pl-cnt"><span class="pl-ci">🏟</span><span>APPEAR.</span><b class="mono">${Lapps}</b></div>
-        <div class="faint" style="font-size:11px">${L?'Season '+esc(fmtSeason(L.s)):'Latest season'} · ${REAL}</div>
-      </div>
+    <div class="pl-bottom two">
       <div class="pl-rings">
         ${donutRing(Math.round(score*10),'Rating Score',score.toFixed(1)+' / 10')}
         ${donutRing(Math.round((fan.v/5)*100),'Fan Rating',fan.v.toFixed(1)+' ★')}
-        ${donutRing(gPart,gk?'Clean Sheet %':'Goal Contrib.',Lapps?Lapps+' apps':'–')}
       </div>
       <div class="pl-radar-mini">${radar(axes,'var(--accent)',230)}</div>
     </div>

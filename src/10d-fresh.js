@@ -154,8 +154,8 @@ transfersBlock=function(){const sp=state.sport;
 
 
 /* ---------------- one source for every football stat line ----------------
-   Competition "Leaders" tabs, player pages and the Ratings player table now read the same
-   live 2026-27 ESPN leaders as the dashboard, so the numbers agree everywhere. */
+   Competition "Leaders" tabs and the Ratings player table read the same live 2026-27
+   ESPN leaders as the dashboard. Player pages add up match records (10h-playerstats.js). */
 const LIVE_COMPS=['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa'];
 const frScoreTxt=v=>v.toFixed(1);
 function frTop(lab,rows,f,fmt){return `<div class="card pad"><div class="blk-h">${lab}<span>2026-27</span></div>${rows.slice().sort((a,b)=>f(b)-f(a)||a.m-b.m).slice(0,8).map((r,i)=>`<a class="rk-row" href="${frHref(r)}"><span class="mono faint">${i+1}</span>${frAvatar(r,24)}<span style="min-width:0"><b>${esc(r.name)}</b><br><span class="faint" style="font-size:12px">${esc(r.club)} · ${r.m} apps</span></span><span class="hide-s"></span><span class="mono" style="font-weight:700">${(fmt||String)(f(r))}</span></a>`).join('')}</div>`}
@@ -165,22 +165,9 @@ function liveCompLeaders(compId){const lg=LL_COMP[compId];
     const rows=frLeaders([d],[lg]);
     if(!rows.length)return notice('Player leaders for this competition are not published yet.');
     return `<div class="cgrid">${frTop('Top scorers',rows,r=>r.g)}${frTop('Top assists',rows,r=>r.a)}${frTop('Best rated (derived)',rows.filter(r=>r.m>=3),r=>r.s,frScoreTxt)}</div>`+
-      notice(`Live 2026-27 figures (top 50 scorers and assist providers), as of ${esc(dhDay(Date.now()))}. The same source feeds the dashboard and player pages.`);
+      notice(`Live 2026-27 figures (top 50 scorers and assist providers), as of ${esc(dhDay(Date.now()))}. The same source feeds the dashboard.`);
   },dhSkel(6));
 }
-function livePlayerSeason(p){
-  return dhAsync(LIVE_COMPS.map(l=>['leaders',{sport:'soccer',league:l}]),(...ds)=>{
-    const rows=[];ds.forEach((d,i)=>{if(dhBad(d))return;frLeaders([d],[LIVE_COMPS[i]]).forEach(r=>{const rp=llMatchRP({displayName:r.name},r.club);if((rp&&rp.id===p.id)||phSame(r.name,p.n))rows.push(r)})});
-    if(!rows.length)return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live</span></div><div class="faint" style="font-size:13px">Not yet among the top-50 scorers or assist providers in the top five leagues or European cups this season. The season table below is the 2025-26 snapshot.</div></div>`;
-    const T=rows.reduce((t,r)=>({m:t.m+r.m,g:t.g+r.g,a:t.a+r.a}),{m:0,g:0,a:0});
-    return `<div class="card pad live-season"><div class="blk-h">2026-27 season <span>live · as of ${esc(dhDay(Date.now()))}</span></div>
-      <div class="facts">${[['Apps',T.m],['Goals',T.g],['Assists',T.a],['G+A / game',(T.m?((T.g+T.a)/T.m).toFixed(2):'–')]].map(([l,v])=>`<div class="fact"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
-      <table class="ptbl" style="margin-top:8px"><thead><tr><th>Competition</th><th class="r">Apps</th><th class="r">G</th><th class="r">A</th></tr></thead><tbody>${rows.map(r=>`<tr style="cursor:default"><td>${esc(frLgName(r.lg))}</td><td class="r mono">${r.m}</td><td class="r mono">${r.g}</td><td class="r mono">${r.a}</td></tr>`).join('')}</tbody></table></div>`;
-  },`<div class="card pad">${dhSkel(2)}</div>`);
-}
-const _frVPlayer=vPlayer;
-vPlayer=function(id){const h=_frVPlayer(id);const p=typeof PLI!=='undefined'&&PLI[+id];if(!p||(p.sport&&p.sport!=='soccer'))return h;
-  const blk=livePlayerSeason(p);const i=h.indexOf('<div class="tabbody');return i>=0?h.slice(0,i)+blk+h.slice(i):h+blk};
 const _frRatingsPlayers=ratingsPlayers;
 ratingsPlayers=function(){const sp=state.sport;if(sp!=='all'&&sp!=='soccer')return _frRatingsPlayers();
   const mode=curTab('rpm','top');
@@ -188,6 +175,6 @@ ratingsPlayers=function(){const sp=state.sport;if(sp!=='all'&&sp!=='soccer')retu
     let l=frLeaders(ds).filter(r=>r.m>=4).map(r=>{const rp=llMatchRP({displayName:r.name},r.club);const f=rp?plFan(rp).v:Math.round(clamp(r.s/2+(rnd('lf'+r.id)()-.5)*.9,1,5)*10)/10;return{r,s:r.s,f,gap:f-r.s/2}});
     if(!l.length)return _frRatingsPlayers();
     l=mode==='over'?l.sort((a,b)=>b.gap-a.gap):mode==='under'?l.sort((a,b)=>a.gap-b.gap):l.sort((a,b)=>b.s-a.s);
-    return `${tabs('rpm',[['top','Top scores'],['over','Overrated by fans'],['under','Underrated by fans']],'top')}${notice('Scores come from live 2026-27 goals and assists per game (top five leagues), the same figures as the dashboard and player pages. Fan ratings are demo values.')}<div class="card" style="overflow:hidden"><div class="tblw"><table class="ptbl"><thead><tr><th>#</th><th>Player</th><th class="r hide-s">Apps</th><th class="r">G</th><th class="r">A</th><th class="r">Score ${DERIVED}</th><th class="r">Fans ${DEMO}</th><th class="r">Gap</th></tr></thead><tbody>${l.slice(0,50).map((x,i)=>`<tr data-go="${esc(frHref(x.r))}"><td class="mono faint">${i+1}</td><td><div class="pn">${esc(x.r.name)}</div><div class="pt">${esc(x.r.club)}</div></td><td class="r mono hide-s">${x.r.m}</td><td class="r mono">${x.r.g}</td><td class="r mono">${x.r.a}</td><td class="r mono">${x.s.toFixed(1)}</td><td class="r mono">${x.f.toFixed(1)} ★</td><td class="r mono ${x.gap>=0?'pos':'neg'}">${sgn(x.gap,1)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    return `${tabs('rpm',[['top','Top scores'],['over','Overrated by fans'],['under','Underrated by fans']],'top')}${notice('Scores come from live 2026-27 goals and assists per game (top five leagues), the same figures as the dashboard. Fan ratings are demo values.')}<div class="card" style="overflow:hidden"><div class="tblw"><table class="ptbl"><thead><tr><th>#</th><th>Player</th><th class="r hide-s">Apps</th><th class="r">G</th><th class="r">A</th><th class="r">Score ${DERIVED}</th><th class="r">Fans ${DEMO}</th><th class="r">Gap</th></tr></thead><tbody>${l.slice(0,50).map((x,i)=>`<tr data-go="${esc(frHref(x.r))}"><td class="mono faint">${i+1}</td><td><div class="pn">${esc(x.r.name)}</div><div class="pt">${esc(x.r.club)}</div></td><td class="r mono hide-s">${x.r.m}</td><td class="r mono">${x.r.g}</td><td class="r mono">${x.r.a}</td><td class="r mono">${x.s.toFixed(1)}</td><td class="r mono">${x.f.toFixed(1)} ★</td><td class="r mono ${x.gap>=0?'pos':'neg'}">${sgn(x.gap,1)}</td></tr>`).join('')}</tbody></table></div></div>`;
   },dhSkel(6));
 };

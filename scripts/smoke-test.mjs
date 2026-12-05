@@ -40,6 +40,26 @@ await t('page has language, head metadata and favicon', async () => { const h = 
 await t('frames limited to the privacy-friendly YouTube host', async () => { const csp = (await get('/')).headers.get('content-security-policy'); for (const x of ['frame-src https://www.youtube-nocookie.com;', "frame-ancestors 'none'"]) if (!csp.includes(x)) throw new Error('missing ' + x); });
 const FINISHED = { header: { competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', score: '1', team: { displayName: 'A' } }, { homeAway: 'away', score: '0', team: { displayName: 'B' } }] }] } };
 const PRE_NBA = { header: { competitions: [{ status: { type: { state: 'pre' } }, competitors: [{ homeAway: 'home', score: '0', team: { displayName: 'Lakers' } }, { homeAway: 'away', score: '0', team: { displayName: 'Celtics' } }] }] } };
+await t('player statistics route validates its parameters', async () => { eq((await get('/api/playerstats?id=abc')).status, 400, 'id'); eq((await get('/api/playerstats')).status, 400, 'missing'); eq((await get('/api/playerstats?id=1&url=x')).status, 400, 'extra param'); });
+await t('player statistics add up match records per competition (fake source)', async () => {
+  const { playerStats } = await import('../lib/playerstats.mjs'); const asked = [];
+  const ref = (lg, ev, who = 77) => ({ played: true, statistics: { $ref: `http://sports.core.api.espn.com/v2/sports/soccer/leagues/${lg}/events/${ev}/competitions/${ev}/competitors/5/roster/${who}/statistics/0?lang=en` } });
+  const items = [ref('esp.1', 1), ref('esp.1', 2), ref('fifa.friendly', 3), ref('esp.1', 4), ref('esp.1', 5, 88), { played: false }];
+  const rec = o => ({ splits: { categories: [{ stats: Object.entries(o).map(([name, value]) => ({ name, value })) }] } });
+  const records = { 1: rec({ appearances: 1, totalGoals: 1, touches: 40, wonContest: 2, expectedGoals: 0.5, expectedAssists: 0.1 }), 2: rec({ appearances: 1, touches: 30, expectedGoals: 0.25 }), 3: rec({ appearances: 1, totalGoals: 2, touches: 20, goalsPrevented: -3 }), 4: rec({ appearances: 1, totalGoals: 9 }) };
+  const fake = async url => { asked.push(url); let body;
+    if (url.includes('eventlog')) body = { events: { items } };
+    else { const ev = +url.match(/events\/(\d+)/)[1]; body = url.includes('/statistics/') ? records[ev] : { date: ev === 4 ? '2026-05-01T18:00Z' : '2026-09-0' + ev + 'T18:00Z' }; }
+    return new Response(JSON.stringify(body), { status: 200 }); };
+  const r = await playerStats('77', { fetchImpl: fake, now: Date.parse('2026-12-05T00:00Z') });
+  eq(r.status, 200, 'status'); eq(r.body.season, '2026-27', 'season');
+  const [liga, friendly] = r.body.comps; eq(liga.name, 'LaLiga', 'name'); eq(liga.games, 2, 'last season left out'); eq(liga.inTotal, true, 'counts');
+  eq(liga.stats.totalGoals.join(), '1,2', 'an omitted zero still counts the match'); eq(liga.stats.wonContest.join(), '2,2', 'dribbles'); eq(liga.stats.expectedGoals.join(), '0.75,2', 'xG');
+  eq(friendly.inTotal, false, 'friendlies apart'); eq(friendly.stats.expectedGoals, undefined, 'unmeasured xG is not zero'); eq(friendly.stats.goalsPrevented, undefined, 'no model, no goals prevented');
+  if (asked.some(u => !u.startsWith('https://sports.core.api.espn.com/') || u.includes('/roster/88/'))) throw new Error('unexpected upstream address');
+  eq((await playerStats('1; x', { fetchImpl: fake })).status, 400, 'bad id');
+});
+await t('player statistics via gateway (live)', async () => { const r = await get('/api/playerstats?id=252107'); eq(r.status, 200, 'status'); const j = await r.json(); if (!Array.isArray(j.comps) || !j.comps.length) throw new Error('no competitions'); });
 await t('AI route is off without a server key', async () => eq((await get('/api/aireport?sport=soccer&league=eng.1&id=401879225')).status, 501, 'status'));
 await t('AI route validates its parameters', async () => { eq((await get('/api/aireport?sport=curling&league=nba&id=1')).status, 400, 'sport'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=abc')).status, 400, 'id'); eq((await get('/api/aireport?sport=soccer&league=eng.1&id=1&prompt=hi')).status, 400, 'extra param'); eq((await get('/api/aireport?sport=basketball&league=nba&id=1')).status, 501, 'basketball allowed'); });
 await t('AI request shape, caching, multi-sport and pre-match handling (fake model)', async () => {

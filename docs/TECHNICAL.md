@@ -39,7 +39,7 @@ The catalog is in `lib/catalog.mjs`. To add a league, add one line there. `npm r
 | Output safety | Every upstream string is HTML-escaped. Image/link URLs must be `https` on an allowlisted host. External links use `noopener noreferrer`. |
 | Static server | Blocks path traversal and dotfiles, serves only known file types, and sets request timeouts. |
 
-Run `npm test` to exercise all of this (57 checks).
+Run `npm test` to exercise all of this (61 checks).
 
 ## Run locally
 
@@ -76,6 +76,7 @@ api/proxy.mjs          Vercel function entry
 lib/catalog.mjs        sports, competitions, sources (single source of truth)
 lib/routes.mjs         allowlisted upstream routes, param validators, image hosts
 lib/proxy.mjs          gateway: validation, rate limits, cache
+lib/playerstats.mjs    footballer season statistics added up from ESPN match records
 lib/security.mjs       CSP (script hashing) + security headers
 src/*.js, src/*.css    app modules (10-datahub.js = Live Data Hub)
 legacy/                original built file (base template with embedded datasets)
@@ -92,6 +93,7 @@ scripts/               smoke tests + source health check
 - **Live scores (`src/10g-autorefresh.js`):** while the tab is visible, Live Data Hub blocks built from `scoreboard` or `summary` are re-fetched in place (every 30 s while a game is on or about to start, otherwise every 5 min, never for a finished past day), and built-in football fixtures in play pick up the live score and minute. A block is not redrawn while the visitor is typing in it or playing a video in it.
 - **Coaches:** run `node scripts/update-coaches.mjs`, `node scripts/update-coach-details.mjs` and then `node build.mjs` to pull current head coaches from Wikidata. Coach cards show a "✓ Checked" mark and the appointment date. `scripts/coaches-checked.mjs` lists teams read from their own Wikidata item (national sides and some clubs) and hand-checked appointments Wikidata lacks; each of those carries a source link, shown on `#sources`.
 - **Season stats:** the Best performers and Player of the season blocks read ESPN's live 2026-27 league leaders.
+- **Footballer statistics (`lib/playerstats.mjs`, `src/10h-playerstats.js`):** `GET /api/playerstats?id=<ESPN athlete id>` reads the athlete's match log for every competition on `sports.core.api.espn.com`, then each match record, and adds them up per competition (cached 30 minutes; it costs four rate-limit tokens). "All competitions" leaves out friendlies and the 2026 World Cup. ESPN omits many zeroes, so a missing value counts as 0 unless the record has nothing of that kind (friendlies have no xG, which shows as "–"). The route needs the Node or Vercel server; on static hosting the page shows the saved totals.
 - **Goal cards (`src/10b-live-lineups.js`):** on a played match's line-up pitch, clicking a player who scored, scored an own goal or assisted opens a card with the minute, type, how it was scored, the assist and the score at that moment, taken from the ESPN summary's key events, plus a diagram: the last 31 m of the pitch seen from behind the scorer with the shot spot and path to where it crossed the goal line (`fieldPositionX/Y`, `goalPositionY`), and a front view of the goal whose height comes from the report's words ("bottom left corner"), since the source gives no height. The source records no pass or dribble positions, so the build-up (pass from a corner, cross, through ball, fast break or plain assist; a dribble for a solo goal) is **sketched** from the report's words around the real shot spot (`llSketch`) and labelled as an illustration in the legend, caption and screen-reader text. Penalties, direct free kicks and own goals get no sketch; the card links on to the player page. Other players still open their page directly.
 - **Photos:** missing player photos are looked up on TheSportsDB, which needs the same name, sport and club, then on Wikipedia, which needs the same name and the sport in the page description, and last through a Wikipedia search (route `wikifind`), which also needs the club named in the article's opening paragraph, or a single matching article when the club is unknown. Results are cached in the browser.
 

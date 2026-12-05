@@ -18,7 +18,7 @@ Read `README.md` (Russian) and `docs/TECHNICAL.md` (English) before changing any
 ## Work loop
 ```
 node build.mjs      # writes public/index.html and vercel.json (CSP hash)
-npm test            # 57 checks; needs network; never calls a paid model or real database
+npm test            # 61 checks; needs network; never calls a paid model or real database
 node server.mjs     # http://localhost:8080
 ```
 Commit the rebuilt `public/index.html` and `vercel.json` together with the source change.
